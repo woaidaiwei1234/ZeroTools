@@ -1,0 +1,62 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" AllowDrop="True">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,15">
+    <Button x:Name="Scan" Style="{DynamicResource Primary}" DockPanel.Dock="Right" Content="开始分析" Margin="9,0,0,0"/>
+    <Button x:Name="Browse" Content="选择目录" DockPanel.Dock="Right" Margin="9,0,0,0"/>
+    <Grid>
+      <TextBox x:Name="Root" AllowDrop="False" ToolTip="粘贴本机路径，或将一个文件夹拖到这里" AutomationProperties.Name="要分析的目录"/>
+      <TextBlock x:Name="Watermark" IsHitTestVisible="False" Text="把一个文件夹拖进来，或粘贴本机路径" Margin="12,0" Style="{DynamicResource Note}"/>
+    </Grid>
+  </DockPanel>
+  <Border Grid.Row="1" Style="{DynamicResource Card}" Padding="19,17,19,13">
+    <Grid>
+      <StackPanel x:Name="Intro" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Viewbox Height="135" Margin="0,0,0,13">
+          <Canvas Width="220" Height="144">
+            <Ellipse Width="179" Height="19" Fill="{DynamicResource Control}" Canvas.Left="20" Canvas.Top="117"/>
+            <Path Fill="#9579E5" Data="M24,106 L21,38 Q21,26 32,26 L80,26 Q88,26 93,35 L101,44 L167,44 Q178,44 178,55 L172,112 Q172,121 161,121 L35,121 Q24,121 24,106Z"/>
+            <Path Fill="#E9E1FF" Data="M37,59 L40,26 Q42,17 53,16 L143,8 Q153,7 154,16 L157,62 Z"/>
+            <Path Stroke="#AD97E6" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M59,32 L115,27 M57,44 L133,38"/>
+            <Path Fill="#C2B2FA" Data="M30,112 L16,67 Q13,55 26,55 L173,55 Q186,55 181,68 L169,113 Q167,123 156,123 L43,123 Q33,123 30,112Z"/>
+            <Ellipse Width="84" Height="84" Fill="White" Canvas.Left="114" Canvas.Top="42"/>
+            <Path Fill="#7756D5" Data="M151,51 A33,33 0 1 0 186,93 L151,93Z"/>
+            <Path Fill="#5CBEAF" Data="M158,51 L158,86 L189,86 Q189,55 158,51"/>
+            <Path Fill="#9C87EA" Data="M191,16 Q191,29 205,30 Q191,32 191,44 Q189,32 177,30 Q189,29 191,16"/>
+          </Canvas>
+        </Viewbox>
+        <TextBlock Style="{DynamicResource H2}" FontSize="21" HorizontalAlignment="Center" Text="找出最占空间的文件"/>
+        <TextBlock Style="{DynamicResource Note}" Margin="0,10,0,21" HorizontalAlignment="Center" Text="先看目录大小，需要时再比对重复内容。全程只读。"/>
+        <Button x:Name="StartPick" Content="选择一个文件夹" HorizontalAlignment="Center" Style="{DynamicResource Primary}" Padding="22,10"/>
+      </StackPanel>
+      <Grid x:Name="Results" Visibility="Collapsed">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <DockPanel>
+          <Button x:Name="Up" DockPanel.Dock="Right" Content="↑  上一层" Margin="12,0,0,0"/>
+          <TextBlock x:Name="Size" DockPanel.Dock="Left" FontFamily="Segoe UI Semibold" FontSize="25" VerticalAlignment="Center" Margin="0,0,17,0"/>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="Subdir" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="Counts" Style="{DynamicResource Note}" Margin="0,3,0,0"/>
+          </StackPanel>
+        </DockPanel>
+        <Border Grid.Row="1" Margin="0,15,0,13" Background="{DynamicResource Track}" CornerRadius="8" Height="16">
+          <Grid x:Name="Segments"/>
+        </Border>
+        <DockPanel Grid.Row="2" Margin="0,0,0,11">
+          <Button x:Name="Folders" Style="{DynamicResource Tab}" Content="按目录" Tag="selected" DockPanel.Dock="Left"/>
+          <Button x:Name="Largest" Style="{DynamicResource Tab}" Content="大文件" DockPanel.Dock="Left" Margin="4,0"/>
+          <Button x:Name="Matches" Style="{DynamicResource Tab}" Content="查找重复" ToolTip="按整个扫描范围比对内容" DockPanel.Dock="Left"/>
+          <TextBox x:Name="Filter" AutomationProperties.Name="筛选名称或路径" ToolTip="输入名称或路径的一部分" Width="135" DockPanel.Dock="Right"/>
+          <TextBlock Style="{DynamicResource Note}" HorizontalAlignment="Right" Text="筛选" Margin="0,0,8,0"/>
+        </DockPanel>
+        <DataGrid Grid.Row="3" x:Name="Table" AutomationProperties.Name="空间占用明细"/>
+        <TextBlock Grid.Row="3" x:Name="Empty" Style="{DynamicResource Note}" HorizontalAlignment="Center" Margin="0,25,0,0"/>
+        <DockPanel Grid.Row="4" Margin="0,11,0,0">
+          <Button x:Name="Open" DockPanel.Dock="Right" Content="在资源管理器中定位" IsEnabled="False" Padding="12,6"/>
+          <Button x:Name="Enter" DockPanel.Dock="Right" Content="查看下层" Margin="0,0,7,0" IsEnabled="False" Padding="12,6"/>
+          <TextBlock x:Name="Detail" Style="{DynamicResource Note}" Margin="0,0,9,0"/>
+        </DockPanel>
+      </Grid>
+    </Grid>
+  </Border>
+  <TextBlock Grid.Row="2" x:Name="Status" Margin="2,12,0,0" Style="{DynamicResource Note}" Text="只分析所选目录。统计逻辑大小，跳过子目录链接和未下载的云端占位文件。"/>
+</Grid>

@@ -1,0 +1,72 @@
+# Build all executables, run checks, then package only the eight approved
+# binaries and the two text files. The script never uploads anything.
+[CmdletBinding()]
+param()
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$version = '1.1.0'
+$label = "ZeroTools-$version-win-x64"
+$dist = Join-Path $root 'dist'
+$target = Join-Path $dist $label
+$zip = "$target.zip"
+foreach ($path in @($target,$zip,"$zip.sha256")) {
+    if (Test-Path -LiteralPath $path) { throw "Move the previous output before building again. Found $path" }
+}
+Push-Location -LiteralPath $root
+try {
+    & .\build.cmd test
+    if ($LASTEXITCODE -ne 0) { throw 'Verification failed. No release created.' }
+    $null = New-Item -Path (Join-Path $target 'Standalone') -ItemType Directory
+    $entries = @('ZeroTools.exe','LICENSE','QuickStart.txt')
+    foreach ($name in @('Pulse','Space','Names','Focus','Clean','Images','Tiles')) {
+        $entries += "Standalone/Zero$name.exe"
+    }
+    foreach ($item in $entries) {
+        $file = [IO.Path]::GetFileName($item)
+        $to = Join-Path $target $item
+        if ($item.EndsWith('.exe')) {
+            $from = Join-Path $root "bin\$file"
+            $info = [Reflection.AssemblyName]::GetAssemblyName($from)
+            if ($info.Version.ToString(3) -ne $version -or $info.Name -ne [IO.Path]::GetFileNameWithoutExtension($file)) {
+                throw "Wrong assembly or version at $from"
+            }
+            Copy-Item -LiteralPath $from -Destination $to
+        } elseif ($item -eq 'QuickStart.txt') {
+            $body = [IO.File]::ReadAllText((Join-Path $root $item))
+            [IO.File]::WriteAllText($to, $body.Replace("`r`n","`n").Replace("`n","`r`n"), [Text.UTF8Encoding]::new($true))
+        } else {
+            Copy-Item -LiteralPath (Join-Path $root $file) -Destination $to
+        }
+    }
+    $hashes = foreach ($item in $entries) {
+        $sum = (Get-FileHash -LiteralPath (Join-Path $target $item) -Algorithm SHA256).Hash.ToLowerInvariant()
+        "$sum  $item"
+    }
+    [IO.File]::WriteAllLines((Join-Path $target 'SHA256SUMS.txt'),[string[]]$hashes,[Text.Encoding]::ASCII)
+    $entries += 'SHA256SUMS.txt'
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $archive = [IO.Compression.ZipFile]::Open($zip,[IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($item in $entries) {
+            $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,(Join-Path $target $item),"$label/$item",[IO.Compression.CompressionLevel]::Optimal)
+        }
+    } finally { $archive.Dispose() }
+    $reader = [IO.Compression.ZipFile]::OpenRead($zip)
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        if ($reader.Entries.Count -ne $entries.Count) { throw 'Unexpected archive member count' }
+        foreach ($item in $entries) {
+            $stream = $reader.GetEntry("$label/$item").Open()
+            try { $digest = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') }
+            finally { $stream.Dispose() }
+            if ($digest -ne (Get-FileHash -LiteralPath (Join-Path $target $item) -Algorithm SHA256).Hash) {
+                throw "Archive verification failed for $item"
+            }
+        }
+    } finally { $reader.Dispose(); $sha.Dispose() }
+    $zipHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+    [IO.File]::WriteAllText("$zip.sha256","$zipHash  $label.zip`n",[Text.Encoding]::ASCII)
+    Write-Output "Verified $($entries.Count) archive entries. SHA256 $zipHash"
+    Write-Output $zip
+} finally { Pop-Location }

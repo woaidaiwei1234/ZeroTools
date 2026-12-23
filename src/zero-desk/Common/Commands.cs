@@ -1,0 +1,221 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Shell;
+
+namespace Zero
+{
+    internal sealed partial class Desk
+    {
+        const string SearchGlyph="M15,9 A6,6 0 1 1 3,9 A6,6 0 1 1 15,9 M13.5,13.5 L20,20";
+        const string PinGlyph="M10,2 L20,12 M11,3 L7,9 3,10 12,19 13,15 19,11 M7.5,14.5 L2,20";
+        const string TransparencyGlyph="M2,8 L11,3 20,8 11,13 Z M2,12 L11,17 20,12 M2,16 L11,21 20,16";
+        const string NightGlyph="M10,2 A9.6,9.6 0 1 0 20,14 A8,8 0 0 1 10,2 Z";
+        const string DayGlyph="M16,11 A5,5 0 1 1 6,11 A5,5 0 1 1 16,11 M11,0 V2 M11,20 V22 M0,11 H2 M20,11 H22 M3,3 L4.5,4.5 M17.5,17.5 L19,19 M3,19 L4.5,17.5 M17.5,4.5 L19,3";
+        const string HelpGlyph="M21,11 A10,10 0 1 1 1,11 A10,10 0 1 1 21,11 M8,8 C8,4 14,4 14,8 Q14,10 11,11 V13 M11,16 V16.2";
+        readonly List<Button> hits = new List<Button>();
+        int cursor;
+        IInputElement returnFocus;
+
+        void IconButton(string id,string glyph,string tip,int size,bool on=false)
+        {
+            var button=Part<Button>(id);
+            var path=new Path { Data=Geometry.Parse(glyph), Stretch=Stretch.Uniform,
+                StrokeLineJoin=PenLineJoin.Round, StrokeStartLineCap=PenLineCap.Round, StrokeEndLineCap=PenLineCap.Round,
+                StrokeThickness=size<=14 ? 1.5 : 1.7, Width=size,Height=size,VerticalAlignment=VerticalAlignment.Center,
+                HorizontalAlignment=HorizontalAlignment.Center };
+            path.SetBinding(Path.StrokeProperty,new System.Windows.Data.Binding("Foreground") { Source=button });
+            button.Content=path;
+            button.ToolTip=tip;
+            button.Tag=on?"selected":null;
+            AutomationProperties.SetName(button,tip);
+        }
+        void WireCommands()
+        {
+            WindowChrome.SetIsHitTestVisibleInChrome(Part<StackPanel>("Tools"),true);
+            WindowChrome.SetIsHitTestVisibleInChrome(Part<Button>("Find"),true);
+            WindowChrome.SetIsHitTestVisibleInChrome(Part<Grid>("Overlay"),true);
+            IconButton("FindSmall",SearchGlyph,"搜索命令   Ctrl + K",17);
+            IconButton("Help",HelpGlyph,"使用说明   F1",18);
+            IconButton("HideWindow","M1,6 H13","最小化",13);
+            IconButton("Exit","M1,1 L13,13 M1,13 L13,1","关闭",13);
+            UpdateActions();
+            Part<Button>("HideWindow").Click+=delegate { SystemCommands.MinimizeWindow(this); };
+            Part<Button>("Exit").Click+=delegate { Close(); };
+            Part<Button>("Zoom").Click+=delegate {
+                if(WindowState==WindowState.Maximized) SystemCommands.RestoreWindow(this);
+                else SystemCommands.MaximizeWindow(this);
+            };
+            Part<Button>("Pin").Click+=delegate { TogglePin(); };
+            Part<Button>("Reduce").Click+=delegate { Appearance(Glass.Dark,!Glass.Solid); };
+            Part<Button>("Night").Click+=delegate { Appearance(!Glass.Dark,Glass.Solid); };
+            Part<Button>("Help").Click+=delegate { OpenSheet(false); };
+            Part<Button>("Find").Click+=delegate { OpenSheet(true); };
+            Part<Button>("FindSmall").Click+=delegate { OpenSheet(true); };
+            Part<Button>("Dismiss").Click+=delegate { CloseSheet(); };
+            Part<Border>("Veil").MouseLeftButtonDown+=delegate(object s,MouseButtonEventArgs e){ e.Handled=true; CloseSheet(); };
+            Part<TextBox>("Query").TextChanged+=delegate { BuildResults(); };
+        }
+        void TogglePin()
+        {
+            Topmost=!Topmost;
+            UpdateActions();
+        }
+        void UpdateActions()
+        {
+            bool max=WindowState==WindowState.Maximized;
+            IconButton("Zoom",max?"M1,4 H10 V13 H1 Z M4,4 V1 H13 V10 H10":"M1,1 H13 V13 H1 Z",max?"还原":"最大化",13);
+            IconButton("Pin",PinGlyph,Topmost?"取消置顶":"窗口置顶",17,Topmost);
+            IconButton("Reduce",TransparencyGlyph,Glass.Solid?"开启玻璃效果":"减少透明度",18,Glass.Solid);
+            IconButton("Night",Glass.Dark?DayGlyph:NightGlyph,Glass.Dark?"切换到浅色":"切换到深色",18);
+        }
+        bool SheetOpen { get { return Part<Grid>("Overlay").Visibility==Visibility.Visible; } }
+        bool Searching { get { return SheetOpen && Part<StackPanel>("Palette").Visibility==Visibility.Visible; } }
+        internal void OpenSheet(bool isSearch)
+        {
+            if(!SheetOpen) returnFocus=Keyboard.FocusedElement;
+            Part<Grid>("Overlay").Visibility=Visibility.Visible;
+            Part<Border>("Rail").IsEnabled=Part<Grid>("Body").IsEnabled=false;
+            Part<StackPanel>("Palette").Visibility=isSearch?Visibility.Visible:Visibility.Collapsed;
+            Part<ScrollViewer>("HelpPane").Visibility=isSearch?Visibility.Collapsed:Visibility.Visible;
+            Part<TextBlock>("DialogTitle").Text=isSearch ? "快速切换" : Current.Title+"  ·  使用说明";
+            if(isSearch)
+            {
+                var query=Part<TextBox>("Query");
+                query.Clear();
+                BuildResults();
+                query.Focus();
+            }
+            else
+            {
+                Part<TextBlock>("HelpText").Text=Current.Help+
+                    "\n\nCtrl + K 搜索工具和操作。Ctrl + F 定位本页筛选框（如有）。"+(Pages.Count>1?"Ctrl + 1 到 "+Pages.Count+" 切换工具。":"")+
+                    "\n切换外观仅在本次运行中有效。双击顶部空白处可最大化或还原窗口。"+
+                    "\n\nZeroTools 1.1.0   ·   本机处理，无需登录。";
+                Part<ScrollViewer>("HelpPane").ScrollToTop();
+                Part<Button>("Dismiss").Focus();
+            }
+        }
+        internal void CloseSheet()
+        {
+            if(!SheetOpen) return;
+            Part<Grid>("Overlay").Visibility=Visibility.Collapsed;
+            Part<Border>("Rail").IsEnabled=Part<Grid>("Body").IsEnabled=true;
+            var restore=returnFocus as UIElement;
+            returnFocus=null;
+            if(restore!=null && restore.IsEnabled && restore.IsVisible) restore.Focus();
+            else Focus();
+        }
+        static string Keywords(string key)
+        {
+            switch(key)
+            {
+                case "Pulse": return "cpu ram memory process 内存 性能 监控 进程 磁盘 处理器 任务管理器";
+                case "Space": return "查重 重复文件 大文件 文件夹 空间 清理 占用 硬盘 磁盘 duplicate disk";
+                case "Names": return "文件 批量 重命名 序号 替换 撤销 rename";
+                case "Focus": return "倒计时 番茄钟 定时 唤醒 休眠 常亮 睡眠 awake timer";
+                case "Clean": return "去重 空格 换行 空行 文字 剪贴板 text";
+                case "Images": return "照片 压缩 缩小 缩放 尺寸 转换 图片 png jpg jpeg resize";
+                case "Tiles": return "布局 多屏 排版 还原 恢复 排布 窗口 分屏 tiling screen snap";
+                default: return "";
+            }
+        }
+        void BuildResults()
+        {
+            var query=Part<TextBox>("Query");
+            Part<TextBlock>("Hint").Visibility=query.Text.Length==0?Visibility.Visible:Visibility.Collapsed;
+            Part<StackPanel>("Matches").Children.Clear();
+            hits.Clear();
+            string[] words=query.Text.Split(new[]{' ','\t','　'},StringSplitOptions.RemoveEmptyEntries);
+            for(int i=0;i<Pages.Count;i++)
+            {
+                int index=i;
+                var p=Pages[i];
+                AddHit(words,p.Title,p.ToolKey,p.Icon,p.Description+" "+Keywords(p.ToolKey),
+                    p==Current?"当前工具":("Ctrl + "+(i+1)),delegate { ShowPage(index); },!Current.Writing || p==Current);
+            }
+            AddHit(words,Topmost?"取消置顶":"窗口置顶","Pin",PinGlyph,"保持在前 最前 topmost","窗口",TogglePin,true);
+            AddHit(words,Glass.Dark?"切换到浅色":"切换到深色","Theme",Glass.Dark?DayGlyph:NightGlyph,
+                "亮色 夜间模式 暗色 dark light 外观","外观",delegate { Appearance(!Glass.Dark,Glass.Solid); },true);
+            AddHit(words,Glass.Solid?"开启玻璃效果":"减少透明度","Glass",TransparencyGlyph,
+                "半透明 毛玻璃 液态 solid 外观","外观",delegate { Appearance(Glass.Dark,!Glass.Solid); },true);
+            AddHit(words,"本页使用说明","Help",HelpGlyph,"帮助 快捷键 关于","F1",delegate { OpenSheet(false); },true);
+            Part<TextBlock>("NoMatch").Visibility=hits.Count==0?Visibility.Visible:Visibility.Collapsed;
+            Part<ScrollViewer>("Results").ScrollToTop();
+            Highlight(0);
+        }
+        void AddHit(string[] words,string title,string key,string icon,string extra,string tip,Action run,bool enabled)
+        {
+            string full=title+" Zero"+key+" "+extra;
+            if(!words.All(word=>full.IndexOf(word,StringComparison.OrdinalIgnoreCase)>=0)) return;
+            var b=ToolButton(title,key,icon,enabled?tip:"操作进行中");
+            b.Height=43;
+            b.Margin=new Thickness(2,0,4,3);
+            b.IsEnabled=enabled;
+            b.Click+=delegate { CloseSheet(); run(); };
+            Part<StackPanel>("Matches").Children.Add(b);
+            if(enabled) hits.Add(b);
+        }
+        void Highlight(int index)
+        {
+            if(hits.Count==0) return;
+            cursor=(index+hits.Count)%hits.Count;
+            for(int i=0;i<hits.Count;i++)
+            {
+                hits[i].SetResourceReference(Button.BackgroundProperty,i==cursor?"Select":"Panel");
+                hits[i].FontWeight=i==cursor?FontWeights.SemiBold:FontWeights.Normal;
+            }
+        }
+        internal bool Handle(Key key,ModifierKeys mods)
+        {
+            if(key==Key.Escape && SheetOpen) { CloseSheet(); return true; }
+            if(key==Key.F1) { OpenSheet(false); return true; }
+            if(key==Key.K && mods==ModifierKeys.Control)
+            {
+                if(Searching) CloseSheet(); else OpenSheet(true);
+                return true;
+            }
+            if(SheetOpen)
+            {
+                if(Searching && mods==ModifierKeys.None && hits.Count>0)
+                {
+                    if(key==Key.Up || key==Key.Down)
+                    {
+                        Highlight(cursor+(key==Key.Up?-1:1));
+                        hits[cursor].BringIntoView();
+                        Part<TextBox>("Query").Focus();
+                        return true;
+                    }
+                    if(key==Key.Enter && !(Keyboard.FocusedElement is Button))
+                    {
+                        hits[cursor].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        return true;
+                    }
+                }
+                return false;
+            }
+            if(key==Key.F && mods==ModifierKeys.Control)
+            {
+                var filter=Current.View.FindName("Filter") as TextBox;
+                if(filter==null || !filter.IsVisible) filter=Current.View.FindName("Root") as TextBox;
+                if(filter==null || !filter.IsVisible || !filter.IsEnabled) return false;
+                filter.Focus();
+                filter.SelectAll();
+                return true;
+            }
+            if(mods!=ModifierKeys.Control || key<Key.D1 || key>Key.D7) return false;
+            ShowPage((int)key-(int)Key.D1);
+            return true;
+        }
+        void Shortcut(object sender,KeyEventArgs e)
+        {
+            if(Handle(e.Key,Keyboard.Modifiers)) e.Handled=true;
+        }
+    }
+}

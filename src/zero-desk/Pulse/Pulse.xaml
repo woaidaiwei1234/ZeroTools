@@ -1,0 +1,94 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.Resources>
+    <Style x:Key="Meter" TargetType="ProgressBar">
+      <Setter Property="Height" Value="6"/>
+      <Setter Property="Width" Value="80"/>
+      <Setter Property="Margin" Value="0,0,10,0"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="ProgressBar">
+          <Border x:Name="PART_Track" Background="{DynamicResource Track}" CornerRadius="3">
+            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="3" Background="{TemplateBinding Foreground}"/>
+          </Border>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <DataTemplate x:Key="UsageCell">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding Processor}">
+        <ProgressBar Style="{StaticResource Meter}" Value="{Binding Cpu,Mode=OneWay}" Foreground="{DynamicResource Plot}" AutomationProperties.Name="整机 CPU 占用百分比"/>
+        <TextBlock Text="{Binding Processor}"/>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="MemoryCell">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding MemoryInfo}">
+        <ProgressBar Style="{StaticResource Meter}" Value="{Binding MemoryShare,Mode=OneWay}" Foreground="{DynamicResource Mint}" AutomationProperties.Name="工作集占物理内存百分比"/>
+        <TextBlock Text="{Binding Ram}"/>
+      </StackPanel>
+    </DataTemplate>
+  </Grid.Resources>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="210"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,15">
+    <Button x:Name="SystemTask" DockPanel.Dock="Right" Content="任务管理器  ↗" Margin="8,0,0,0"/>
+    <Button x:Name="Pause" DockPanel.Dock="Right" Content="暂停采样" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Hairline}"/>
+    <Button x:Name="Compare" DockPanel.Dock="Right" Content="对比内存" Margin="0,0,8,0" IsEnabled="False" ToolTip="记下当前工作集。继续操作后，查看哪些同名组增长较多。"/>
+    <Ellipse x:Name="Light" Width="9" Height="9" Fill="{DynamicResource Success}" Margin="2,0,9,0" DockPanel.Dock="Left"/>
+    <TextBlock x:Name="Status" Style="{DynamicResource Note}" Text="正在读取本机数据…"/>
+  </DockPanel>
+  <Grid Grid.Row="1" Margin="0,0,0,15">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1.45*"/></Grid.ColumnDefinitions>
+    <Border Style="{DynamicResource Card}" Margin="0,0,12,0" Padding="0">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+        <TextBlock x:Name="CpuMean" FontSize="12" Foreground="{DynamicResource Violet}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,15,18,0"/>
+        <TextBlock Text="处理器" Margin="18,14,0,0" Style="{DynamicResource H2}"/>
+        <TextBlock x:Name="Cpu" Text="—" Style="{DynamicResource Metric}" Margin="18,0,0,0" Grid.Row="1"/>
+        <TextBlock x:Name="Cores" Style="{DynamicResource Note}" Margin="18,2,4,0" Grid.Row="2"/>
+        <Canvas x:Name="CpuPlot" Background="Transparent" Margin="14,7,14,13" Grid.Row="3" ClipToBounds="True"/>
+      </Grid>
+    </Border>
+    <Border Style="{DynamicResource Card}" Grid.Column="1" Margin="0,0,12,0" Padding="0">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+        <TextBlock x:Name="RamMean" FontSize="12" Foreground="{DynamicResource Mint}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,15,18,0"/>
+        <TextBlock Text="物理内存" Margin="18,14,0,0" Style="{DynamicResource H2}"/>
+        <TextBlock x:Name="Ram" Text="—" Style="{DynamicResource Metric}" Margin="18,0,0,0" Grid.Row="1"/>
+        <TextBlock x:Name="RamMeta" Style="{DynamicResource Note}" Margin="18,2,4,0" Grid.Row="2"/>
+        <Canvas x:Name="RamPlot" Background="Transparent" Margin="14,7,14,13" Grid.Row="3" ClipToBounds="True"/>
+      </Grid>
+    </Border>
+    <Border Style="{DynamicResource Card}" Grid.Column="2" Padding="17,14,17,12">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+          <TextBlock x:Name="DrivesHint" Style="{DynamicResource Note}" DockPanel.Dock="Right" Text="剩余空间"/>
+          <TextBlock Style="{DynamicResource H2}" Text="本机磁盘"/>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="DriveList"/>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+  <Border Grid.Row="2" Style="{DynamicResource Card}" Padding="17,14,17,10">
+    <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+      <DockPanel Margin="0,0,0,12">
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+          <Button x:Name="ByCpu" Style="{DynamicResource Tab}" Content="按 CPU" Tag="selected"/>
+          <Button x:Name="ByRam" Style="{DynamicResource Tab}" Content="按内存" Margin="4,0,8,0"/>
+          <Button x:Name="ByGrowth" Style="{DynamicResource Tab}" Content="按增量" Margin="0,0,10,0" Visibility="Collapsed"/>
+          <Grid Width="172">
+            <TextBox x:Name="Filter" AutomationProperties.Name="查找进程" MaxLength="120" ToolTip="输入进程名的一部分"/>
+            <StackPanel Orientation="Horizontal" x:Name="SearchHint" Margin="10,0,0,0" IsHitTestVisible="False">
+              <Path Data="M12.5,7 A5.5,5.5 0 1 1 1.5,7 A5.5,5.5 0 1 1 12.5,7 M11,11 L15,15" Stroke="{DynamicResource Quiet}" StrokeThickness="1.5" StrokeEndLineCap="Round" VerticalAlignment="Center"/>
+              <TextBlock Style="{DynamicResource Note}" Text="查找进程" Margin="8,0,0,0"/>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+        <TextBlock Style="{DynamicResource H2}" Text="应用与进程" DockPanel.Dock="Left"/>
+        <TextBlock x:Name="GroupCount" Style="{DynamicResource Note}" Margin="12,0,0,0"/>
+      </DockPanel>
+      <DataGrid x:Name="Table" Grid.Row="1" RowHeight="39" AutomationProperties.Name="按同名合并的进程列表"/>
+      <TextBlock x:Name="Empty" Grid.Row="1" Text="暂时没有进程数据" Style="{DynamicResource Note}" HorizontalAlignment="Center"/>
+    </Grid>
+  </Border>
+  <TextBlock x:Name="Footer" Grid.Row="3" Style="{DynamicResource Note}" Margin="1,12,0,0" Text="同名进程按组显示，内存列统计工作集。"/>
+</Grid>
