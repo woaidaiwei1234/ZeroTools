@@ -10,6 +10,7 @@ using System.Windows.Automation;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Microsoft.Win32;
 
 namespace Zero
 {
@@ -17,14 +18,15 @@ namespace Zero
     {
         readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         readonly List<double> cpu = new List<double>(), memory = new List<double>();
-        readonly DataGrid table;
+        readonly DataGrid table, portsTable, locksTable;
         Sample previous;
         Metrics latest;
-        enum Order { ByCpu, ByRam, ByGrowth }
+        List<PortRow> portRows = new List<PortRow>();
+        enum Order { ByCpu, ByRam, ByGrowth, ByPorts, ByLocks }
         Order order, previousOrder;
         Dictionary<string,long> baseline;
         DateTime sampledAt, comparedAt;
-        bool paused, active, reading;
+        bool paused, active, reading, readingPorts;
         int epoch;
         public override string Help
         {
@@ -32,18 +34,32 @@ namespace Zero
                 + "\n\nCPU 按整机累计处理器时间的差值计算。首个采样、刚启动或无权读取的进程以 — 标记，* 表示同名组内只有部分进程可比较。"
                 + "\n\n内存为各进程工作集的和，共享页可能重复计入。上方物理内存单独取系统数据。任务管理器的统计口径可能不同。"
                 + "\n\n点「对比内存」记下同名组的工作集。打开文件或执行任务后，查看当前读数相对记录时刻的变化。新出现的组没有可比读数，退出的组不再显示。进程重启或数量变化都会影响差值，单次上升无法判断内存泄漏。"
+                + "\n\n切换到「监听端口」可查看本机 TCP/UDP 监听端口及对应进程；切换到「文件占用」可拖入删不掉的文件，通过 Windows Restart Manager 查询锁定进程。"
                 + "\n\n这里只读查看，不结束进程。可以先保存工作，再自行退出不用的程序。"; }
         }
-        public PulsePage() : base("Pulse","资源速览","查看正在占用处理器和内存的程序，留意磁盘余量。",
+        public PulsePage() : base("Pulse","系统速览","查看处理器、内存、磁盘、监听端口与文件占用。",
             "M1,12 L6,12 10,3 15,21 18,12 23,12")
         {
             table = Get<DataGrid>("Table");
+            portsTable = Get<DataGrid>("PortsTable");
+            locksTable = Get<DataGrid>("LocksTable");
             Ui.Column(table,"进程名称","Name",-1);
             Ui.Column(table,"进程数","Count",78);
             table.Columns.Add(new DataGridTemplateColumn { Header="CPU 占用", Width=182, CellTemplate=(DataTemplate)View.FindResource("UsageCell") });
             table.Columns.Add(new DataGridTemplateColumn { Header="内存工作集", Width=206, CellTemplate=(DataTemplate)View.FindResource("MemoryCell") });
             Ui.Column(table,"工作集变化","Change",120,null,"ChangeTone");
             table.Columns[4].Visibility=Visibility.Collapsed;
+
+            Ui.Column(portsTable,"端口","PortText",88);
+            Ui.Column(portsTable,"协议","Protocol",78,null,"Tone");
+            Ui.Column(portsTable,"监听地址","Address",-1.1,"Endpoint");
+            Ui.Column(portsTable,"PID","PidText",84);
+            Ui.Column(portsTable,"进程名称","ProcessName",-1.2);
+
+            Ui.Column(locksTable,"PID","PidText",84);
+            Ui.Column(locksTable,"进程名称","Name",-0.9);
+            Ui.Column(locksTable,"应用描述","AppTitle",-1.0);
+            Ui.Column(locksTable,"可执行文件","PathText",-1.45,"Executable");
             Btn("Compare").Click+=delegate { ToggleComparison(); };
 #if SUITE
             Text("DrivesHint").Text="点选磁盘分析   ·   剩余空间";
@@ -64,6 +80,35 @@ namespace Zero
             Btn("ByCpu").Click += delegate { Sort(Order.ByCpu); };
             Btn("ByRam").Click += delegate { Sort(Order.ByRam); };
             Btn("ByGrowth").Click += delegate { Sort(Order.ByGrowth); };
+            Btn("ByPorts").Click += delegate { Sort(Order.ByPorts); RefreshPorts(); };
+            Btn("ByLocks").Click += delegate { Sort(Order.ByLocks); };
+            Btn("PickLock").Click += delegate {
+                var dlg = new OpenFileDialog { Title = "选择要排查占用的文件", CheckFileExists = true, DereferenceLinks = false };
+                if (dlg.ShowDialog(Owner) == true) { Field("LockPath").Text = dlg.FileName; InspectLocks(); }
+            };
+            Btn("CheckLock").Click += delegate { InspectLocks(); };
+            locksTable.SelectionChanged += delegate {
+                var h = locksTable.SelectedItem as LockHolder;
+                Btn("OpenLockExe").IsEnabled = h != null && !String.IsNullOrEmpty(h.Executable) && File.Exists(h.Executable);
+            };
+            Btn("OpenLockExe").Click += delegate {
+                var h = locksTable.SelectedItem as LockHolder;
+                if (h != null && !String.IsNullOrEmpty(h.Executable)) Ui.OpenExplorer(View, h.Executable);
+            };
+            View.PreviewDragOver += delegate(object s, DragEventArgs e) {
+                e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
+                e.Handled = true;
+            };
+            View.PreviewDrop += delegate(object s, DragEventArgs e) {
+                e.Handled = true;
+                string[] dropped = e.Data.GetData(DataFormats.FileDrop) as string[];
+                if (dropped != null && dropped.Length > 0 && File.Exists(dropped[0]))
+                {
+                    Sort(Order.ByLocks);
+                    Field("LockPath").Text = dropped[0];
+                    InspectLocks();
+                }
+            };
             Get<Canvas>("CpuPlot").SizeChanged += delegate { Draw(); };
             Get<Canvas>("RamPlot").SizeChanged += delegate { Draw(); };
         }
@@ -78,7 +123,7 @@ namespace Zero
             bool begin=baseline==null;
             if(begin)
             {
-                previousOrder=order;
+                previousOrder=(order==Order.ByPorts||order==Order.ByLocks)?Order.ByCpu:order;
                 comparedAt=sampledAt;
                 baseline=latest.Rows.ToDictionary(r=>r.Name,r=>r.Resident,StringComparer.OrdinalIgnoreCase);
             }
@@ -91,8 +136,53 @@ namespace Zero
         void Sort(Order next)
         {
             order=next;
-            Ui.SelectTab(Btn(next.ToString()), Btn("ByCpu"), Btn("ByRam"), Btn("ByGrowth"));
+            Ui.SelectTab(Btn(next.ToString()), Btn("ByCpu"), Btn("ByRam"), Btn("ByGrowth"), Btn("ByPorts"), Btn("ByLocks"));
+            bool ports = order == Order.ByPorts;
+            bool locks = order == Order.ByLocks;
+            table.Visibility = (!ports && !locks) ? Visibility.Visible : Visibility.Collapsed;
+            portsTable.Visibility = ports ? Visibility.Visible : Visibility.Collapsed;
+            Get<Grid>("LocksPane").Visibility = locks ? Visibility.Visible : Visibility.Collapsed;
+            Text("TableHeading").Text = locks ? "文件占用排查" : ports ? "本机监听端口" : "应用与进程";
+            Text("SearchHintText").Text = ports ? "端口或进程名" : "查找进程";
             RenderRows();
+        }
+        async void InspectLocks()
+        {
+            string raw = Field("LockPath").Text.Trim();
+            if (raw.Length == 0) return;
+            Btn("CheckLock").IsEnabled = false;
+            Text("LockSummary").Text = "正在通过 Restart Manager 查询…";
+            try
+            {
+                var found = await Task.Run(() => FileLocks.WhoLocks(raw));
+                locksTable.ItemsSource = found;
+                Text("LockEmpty").Visibility = found.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                Text("LockEmpty").Text = found.Count == 0 ? "当前没有检测到进程锁定该文件。" : "";
+                Text("LockSummary").Text = found.Count == 0
+                    ? "未发现占用进程（部分内核驱动或系统级句柄可能不向 Restart Manager 公开）。"
+                    : "发现 " + found.Count + " 个进程正在占用此文件，可定位程序或在任务管理器中关闭。";
+            }
+            catch (Exception ex)
+            {
+                locksTable.ItemsSource = null;
+                Text("LockEmpty").Visibility = Visibility.Visible;
+                Text("LockEmpty").Text = Ui.Line(ex.Message);
+                Text("LockSummary").Text = "查询失败：" + Ui.Line(ex.Message);
+            }
+            finally { Btn("CheckLock").IsEnabled = true; }
+        }
+        async void RefreshPorts()
+        {
+            if (readingPorts) return;
+            readingPorts = true;
+            try
+            {
+                var found = await Task.Run(() => Ports.Read());
+                portRows = found;
+                if (order == Order.ByPorts) RenderRows();
+            }
+            catch { }
+            finally { readingPorts = false; }
         }
         public override void SetActive(bool value)
         {
@@ -253,8 +343,31 @@ namespace Zero
         }
         void RenderRows()
         {
-            if (latest == null) return;
             string filter = Field("Filter").Text.Trim();
+            if (order == Order.ByLocks)
+            {
+                Text("Empty").Visibility = Visibility.Collapsed;
+                Text("GroupCount").Text = locksTable.Items.Count + " 个占用";
+                SetText("Footer", "拖入删不掉的文件即可定位占用进程，对标 PowerToys File Locksmith。");
+                return;
+            }
+            if (order == Order.ByPorts)
+            {
+                var matched = portRows.Where(p =>
+                    filter.Length == 0 ||
+                    p.PortText.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    p.Address.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    p.Protocol.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    p.ProcessName.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    p.PidText.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+                portsTable.ItemsSource = matched;
+                Text("GroupCount").Text = matched.Count + " 个端口";
+                Text("Empty").Visibility = matched.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                Text("Empty").Text = filter.Length == 0 ? "正在读取或暂无监听端口" : "没有匹配的端口或进程";
+                SetText("Footer", "只读列出本机 TCP/UDP 监听端口及对应进程，再次点击「监听端口」可刷新。");
+                return;
+            }
+            if (latest == null) return;
             var rows = latest.Rows.Where(p => p.Name.IndexOf(filter,StringComparison.OrdinalIgnoreCase) >= 0);
             if(baseline!=null)
             {

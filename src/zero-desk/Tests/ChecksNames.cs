@@ -127,6 +127,23 @@ namespace Zero
             plan=Planning.Preview(Planning.Read(new[]{a,b}),rules);
             File.AppendAllText(a," changed");
             Check(!RenameBatch.Apply(plan).Ok && !File.Exists(b2),"changed source invalidates stored preview");
+            // Two-phase chained renumbering (002, 003 -> 001, 002) and undo
+            string c1 = Path.Combine(temp, "shot_002.txt"), c2 = Path.Combine(temp, "shot_003.txt");
+            File.WriteAllText(c1, "first");
+            File.WriteAllText(c2, "second");
+            var chainFiles = Planning.Read(new[] { c1, c2 });
+            var chainPlan = Planning.Preview(chainFiles, new Rules { Number = true, Label = "shot_", Start = 1, Digits = 3 });
+            Check(chainPlan.All(s => s.Reason == "") && chainPlan[0].To == "shot_001.txt" && chainPlan[1].To == "shot_002.txt",
+                "chained renumbering allowed in preview");
+            var chainRes = RenameBatch.Apply(chainPlan);
+            Check(chainRes.Ok && chainRes.Applied.Count == 2
+                && File.ReadAllText(Path.Combine(temp, "shot_001.txt")) == "first"
+                && File.ReadAllText(Path.Combine(temp, "shot_002.txt")) == "second"
+                && !File.Exists(c2), "two-phase chained rename preserves contents without collision");
+            var chainUndo = RenameBatch.Apply(chainPlan.Select(s => s.Reverse()).ToList());
+            Check(chainUndo.Ok && File.ReadAllText(c1) == "first" && File.ReadAllText(c2) == "second"
+                && !File.Exists(Path.Combine(temp, "shot_001.txt")), "two-phase undo restores chained names");
+            File.Delete(c1); File.Delete(c2);
             Check(File.ReadAllText(other)=="untouched","unrelated file unchanged");
             File.Delete(a); File.Delete(b); File.Delete(other); Directory.Delete(temp);
         }

@@ -18,10 +18,9 @@
 
 ## 源码地图
 
-- `src/zero-desk/Common` 负责窗口、托管资源、命令搜索、主题、绘图和本地文件检查。主题配色在 `Glass.cs`，视图结构在 `Shell.xaml` 和 `Theme.xaml`。
-- `src/zero-desk/Pulse`、`Space`、`Names`、`Focus`、`Clean`、`Images` 各含一个工具的渲染和领域逻辑。
-- `src/zero-tiles` 分离布局几何、窗口状态与历史记录、Windows 接口、预览和控制行为。
-- 两处 `Tests` 目录覆盖示例交互、磁盘与内存数据、撤销、图像方向、计时状态机、分屏边界和独立版启动。
+- `src/zero-desk/Common` 负责窗口、顶栏防休眠、命令搜索、主题、绘图和本地文件/回收站安全检查。主题配色在 `Glass.cs`，视图结构在 `Shell.xaml` 和 `Theme.xaml`。
+- `src/zero-desk/Sweep`、`Space`、`Apps`、`Startup`、`Convert`、`Names`、`Pulse` 各含一个高频工具的界面与领域逻辑。
+- `src/zero-desk/Tests` 覆盖外壳与防休眠、C盘清理与24小时保护、空间地图与查重、应用卸载与残留、开机启动项、格式转换与图片缩放、两阶段批量改名、CPU/端口/Restart Manager 文件占用及全部独立版冒烟测试。
 
 ## 提交前
 

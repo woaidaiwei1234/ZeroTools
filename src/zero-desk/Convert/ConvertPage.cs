@@ -27,14 +27,14 @@ namespace Zero
         {
             get
             {
-                return "离线批量格式转换工具，始终在新建子文件夹中输出副本，不覆盖源文件。"
-                    + "\n\n1. 图片格式：零依赖支持 JPG、PNG、BMP、GIF、TIFF、ICO 互转。JPEG 自动铺白底并修正方向，ICO 生成标准 256×256 透明图标。"
-                    + "\n2. 文本与数据：自动识别 UTF-8 / UTF-8 BOM / GB18030 / UTF-16，支持编码互转、统一换行符、JSON 格式化/压缩、CSV 与 TSV 互转。"
-                    + "\n3. 音视频转换：自动探测本机 PATH 或程序目录下的 ffmpeg.exe，也可手动指定。无需联网，支持 MP4/MKV/WebM/GIF/MP3/WAV/FLAC/M4A。";
+                return "离线批量格式转换与图片压缩工具，支持直接拖入多个文件或文件夹，始终在新建子目录输出副本，绝不覆盖源文件。"
+                    + "\n\n1. 图片格式与压缩：零依赖支持 JPG、PNG、BMP、GIF、TIFF、标准 256×256 透明 ICO 互转；可填长边上限（160–4096，0 表示保持原尺寸）并先在内存中试算选中图片体积。"
+                    + "\n2. 文本与编码：自动识别 UTF-8 / BOM / GB18030 / UTF-16，支持编码互转、统一换行符、JSON 美化/压缩、CSV ↔ TSV 以及 Base64 编解码。"
+                    + "\n3. 音视频转换：自动探测本机 PATH 或程序目录下的 ffmpeg.exe，也可手动指定或一键复制 winget 安装命令。";
             }
         }
 
-        public ConvertPage() : base("Convert", "格式转换", "离线批量转换图片、文本编码数据，以及本机 FFmpeg 音视频。",
+        public ConvertPage() : base("Convert", "格式转换", "图片缩放压缩与多格式互转、文本编码整理，以及本机 FFmpeg 音视频转码。",
             "M4,7 H16 M13,4 L16,7 13,10 M20,17 H8 M11,14 L8,17 11,20")
         {
             table = Get<DataGrid>("Table");
@@ -51,8 +51,13 @@ namespace Zero
             Btn("Pick").Click += delegate { PickFiles(); };
             Btn("Clear").Click += delegate { ShowFiles(new List<ConvertItem>()); };
             Btn("Save").Click += delegate { ExportAll(); };
+            Btn("TryOne").Click += delegate { EstimateSelected(); };
             Btn("Reveal").Click += delegate { if (lastFolder != null) Ui.OpenExplorer(View, lastFolder); };
             Btn("PickFfmpeg").Click += delegate { PickFfmpeg(); };
+            Btn("CopyWinget").Click += delegate {
+                try { Clipboard.SetText("winget install Gyan.FFmpeg"); Note("Status", "已复制安装命令：winget install Gyan.FFmpeg", false); }
+                catch { Note("Status", "复制失败，请在终端运行：winget install Gyan.FFmpeg", true); }
+            };
             Btn("Cancel").Click += delegate {
                 if (job == null) return;
                 job.Cancel();
@@ -60,7 +65,9 @@ namespace Zero
                 Note("Status", "正在停止转换，已完成的文件会保留。", false);
             };
             targetBox.SelectionChanged += delegate { RefreshState(); };
+            Field("MaxEdge").TextChanged += delegate { RefreshState(); };
             Get<Slider>("Quality").ValueChanged += delegate { RefreshState(); };
+            table.SelectionChanged += delegate { UpdateTryButton(); };
             View.PreviewDragOver += delegate(object s, DragEventArgs e) {
                 e.Effects = job == null && e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
                 e.Handled = true;
@@ -83,9 +90,11 @@ namespace Zero
                 Btn("ModeImage"), Btn("ModeText"), Btn("ModeMedia"));
             targetBox.ItemsSource = ConvertEngine.TargetsFor(mode);
             targetBox.SelectedIndex = 0;
+            Get<StackPanel>("ResizeBox").Visibility = mode == ConvertKind.Image ? Visibility.Visible : Visibility.Collapsed;
             Get<StackPanel>("QualityBox").Visibility = mode == ConvertKind.Image ? Visibility.Visible : Visibility.Collapsed;
             Get<StackPanel>("TextHintBox").Visibility = mode == ConvertKind.Text ? Visibility.Visible : Visibility.Collapsed;
             Get<StackPanel>("FfmpegBox").Visibility = mode == ConvertKind.Media ? Visibility.Visible : Visibility.Collapsed;
+            Btn("TryOne").Visibility = mode == ConvertKind.Image ? Visibility.Visible : Visibility.Collapsed;
             UpdateFfmpegLabel();
             ShowFiles(new List<ConvertItem>());
         }
@@ -93,9 +102,17 @@ namespace Zero
         void UpdateFfmpegLabel()
         {
             if (String.IsNullOrEmpty(ffmpegPath))
-                Note("FfmpegState", "未在 PATH 中找到 ffmpeg.exe，请点击右上角手动指定。", true);
+                Note("FfmpegState", "未检测到本机 ffmpeg.exe，可指定路径或复制 winget 安装命令。", true);
             else
                 Note("FfmpegState", "已就绪：" + ffmpegPath, false);
+        }
+
+        bool TryParseEdge(out int edge)
+        {
+            edge = 0;
+            string raw = Field("MaxEdge").Text.Trim();
+            if (raw.Length == 0 || raw == "0") return true;
+            return Int32.TryParse(raw, out edge) && edge >= 160 && edge <= 4096;
         }
 
         void PickFfmpeg()
@@ -136,6 +153,7 @@ namespace Zero
         {
             lastFolder = null;
             Btn("Reveal").Visibility = Visibility.Collapsed;
+            Text("EstimateText").Text = "";
             items = list;
             bool any = items.Count > 0;
             Get<Grid>("Workspace").Visibility = any ? Visibility.Visible : Visibility.Collapsed;
@@ -143,17 +161,26 @@ namespace Zero
             Btn("Clear").IsEnabled = any;
             if (!any)
             {
-                Text("EmptyTitle").Text = mode == ConvertKind.Image ? "拖入要转换格式的图片"
-                    : mode == ConvertKind.Text ? "拖入文本、JSON 或 CSV/TSV 文件"
-                    : "拖入视频或音频文件";
-                Text("EmptyNote").Text = mode == ConvertKind.Image ? "支持 JPG / PNG / BMP / GIF / TIFF / ICO，转换副本绝不覆盖原图。"
-                    : mode == ConvertKind.Text ? "自动探测 UTF-8 / GB18030 / UTF-16，支持编码、换行与数据格式互转。"
+                Text("EmptyTitle").Text = mode == ConvertKind.Image ? "拖入图片或文件夹批量转换与压缩"
+                    : mode == ConvertKind.Text ? "拖入文本、JSON、CSV/TSV 或文件夹"
+                    : "拖入视频、音频或文件夹";
+                Text("EmptyNote").Text = mode == ConvertKind.Image ? "支持 JPG / PNG / BMP / GIF / TIFF / ICO，可限长边并先试算体积。"
+                    : mode == ConvertKind.Text ? "自动探测 UTF-8 / GB18030 / UTF-16，支持编码、换行、JSON/CSV 及 Base64。"
                     : "使用本机 FFmpeg 离线转码。支持 MP4 / MKV / WebM / GIF / MP3 / WAV / FLAC / M4A。";
             }
             SetText("Count", any ? items.Count + " 个文件   ·   可用 " + items.Count(i => i.Error == "") + " 个   ·   "
                 + Ui.Bytes(items.Where(i => i.Error == "").Sum(i => i.Stamp.Size)) : "");
             table.ItemsSource = items;
+            table.SelectedItem = items.FirstOrDefault(i => i.Error == "");
             RefreshState();
+        }
+
+        void UpdateTryButton()
+        {
+            int edge;
+            var sel = table.SelectedItem as ConvertItem;
+            Btn("TryOne").IsEnabled = mode == ConvertKind.Image && job == null && sel != null && sel.Error == ""
+                && targetBox.SelectedItem != null && TryParseEdge(out edge);
         }
 
         void RefreshState()
@@ -162,18 +189,23 @@ namespace Zero
             bool isJpg = mode == ConvertKind.Image && target != null && target.Key == "jpg";
             Get<Slider>("Quality").IsEnabled = isJpg;
             Text("QualityLabel").Text = isJpg ? ((int)Get<Slider>("Quality").Value).ToString() : "—";
+            int edge = 0;
+            bool edgeOk = mode != ConvertKind.Image || TryParseEdge(out edge);
             int good = items.Count(i => i.Error == "");
             bool engineReady = mode != ConvertKind.Media || (!String.IsNullOrEmpty(ffmpegPath) && File.Exists(ffmpegPath));
-            Btn("Save").IsEnabled = job == null && good > 0 && target != null && engineReady;
+            Btn("Save").IsEnabled = job == null && good > 0 && target != null && engineReady && edgeOk;
             foreach (var item in items)
             {
                 if (item.Error.Length > 0) item.State = item.Error;
                 else if (item.State == null || !item.State.StartsWith("已转换"))
-                    item.State = target == null ? "—" : "→  " + target.Label;
+                    item.State = target == null ? "—" : "→  " + target.Label + (mode == ConvertKind.Image && edgeOk && edge > 0 ? " (" + edge + "px)" : "");
             }
             table.Items.Refresh();
-            if (mode == ConvertKind.Media && !engineReady)
-                Note("Status", "未检测到本机 ffmpeg.exe，请先指定后再执行音视频转换。", true);
+            UpdateTryButton();
+            if (!edgeOk)
+                Note("Status", "长边上限请填 0（保持原尺寸）或 160 到 4096 像素。", true);
+            else if (mode == ConvertKind.Media && !engineReady)
+                Note("Status", "未检测到本机 ffmpeg.exe，请先指定路径或点击复制安装命令。", true);
             else if (good != items.Count)
                 Note("Status", (items.Count - good) + " 个文件不可用，转换时会自动跳过。", true);
             else
@@ -187,7 +219,7 @@ namespace Zero
             Btn("Cancel").Visibility = Visibility.Visible;
             Btn("Cancel").IsEnabled = true;
             Get<Grid>("Options").IsEnabled = Get<Grid>("Workspace").IsEnabled = false;
-            Btn("Pick").IsEnabled = Btn("Clear").IsEnabled = Btn("Save").IsEnabled = false;
+            Btn("Pick").IsEnabled = Btn("Clear").IsEnabled = Btn("Save").IsEnabled = Btn("TryOne").IsEnabled = false;
             Btn("ModeImage").IsEnabled = Btn("ModeText").IsEnabled = Btn("ModeMedia").IsEnabled = false;
             Note("Status", text, false);
             return job;
@@ -222,10 +254,37 @@ namespace Zero
             finally { End(); }
         }
 
+        async void EstimateSelected()
+        {
+            var sel = table.SelectedItem as ConvertItem;
+            var target = targetBox.SelectedItem as ConvertTarget;
+            int edge;
+            if (job != null || sel == null || sel.Error != "" || target == null || !TryParseEdge(out edge) || disposed) return;
+            int quality = (int)Get<Slider>("Quality").Value;
+            var local = Begin("正在内存中试算 " + sel.Name + " …", false);
+            try
+            {
+                byte[] bytes = await Task.Run(() => ConvertEngine.ConvertImage(sel, target, quality, local.Token, edge));
+                local.Token.ThrowIfCancellationRequested();
+                if (!disposed)
+                {
+                    double rate = sel.Stamp.Size > 0 ? 100.0 * (1.0 - (double)bytes.Length / sel.Stamp.Size) : 0;
+                    string summary = "试算 " + sel.Name + "：" + Ui.Bytes(sel.Stamp.Size) + " → " + Ui.Bytes(bytes.Length)
+                        + "（" + (rate >= 0 ? "减少 " : "增加 ") + Ui.Pct(Math.Abs(rate)) + "）";
+                    Text("EstimateText").Text = summary;
+                    Note("Status", summary + "，尚未写入磁盘。", false);
+                }
+            }
+            catch (OperationCanceledException) { if (!disposed) Note("Status", "已取消试算。", false); }
+            catch (Exception ex) { if (!disposed) Note("Status", "试算失败：" + Ui.Line(ex.Message), true); }
+            finally { End(); }
+        }
+
         async void ExportAll()
         {
             var target = targetBox.SelectedItem as ConvertTarget;
-            if (job != null || target == null || disposed) return;
+            int edge = 0;
+            if (job != null || target == null || disposed || (mode == ConvertKind.Image && !TryParseEdge(out edge))) return;
             string folder;
             using (var picker = new Forms.FolderBrowserDialog { Description = "选择存放转换结果的位置", ShowNewFolderButton = false })
             {
@@ -242,7 +301,7 @@ namespace Zero
             var progress = new Progress<string>(s => { if (local == job && !local.IsCancellationRequested) Note("Status", s, false); });
             try
             {
-                var report = await Task.Run(() => ConvertEngine.Export(items, target, quality, engine, folder, local.Token, progress));
+                var report = await Task.Run(() => ConvertEngine.Export(items, target, quality, engine, folder, local.Token, progress, edge));
                 if (disposed) return;
                 table.Items.Refresh();
                 if (report.Converted > 0)

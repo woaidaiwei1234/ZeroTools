@@ -445,7 +445,13 @@ namespace Zero
                 }
             }
 
-            // 3. Orphaned Uninstall registry key when uninstaller binary no longer exists.
+            // 3. Dead .lnk shortcuts on Desktop / Start Menu pointing into a missing install folder.
+            if (!app.IsStore && customRoots == null && !String.IsNullOrWhiteSpace(app.InstallLocation) && IsSafeInstallDirectory(app.InstallLocation))
+            {
+                ScanDeadShortcuts(app.InstallLocation, found, seen, token);
+            }
+
+            // 4. Orphaned Uninstall registry key when uninstaller binary no longer exists.
             if (!app.IsStore && !String.IsNullOrEmpty(app.RegistrySubKey) && customRoots == null)
             {
                 string exe, args;
@@ -523,6 +529,80 @@ namespace Zero
             {
                 root.DeleteSubKeyTree(subKey, false);
             }
+        }
+
+        static void ScanDeadShortcuts(string installDir, List<LeftoverItem> found, HashSet<string> seen, CancellationToken token)
+        {
+            string normalizedDir;
+            try { normalizedDir = LocalFiles.LocalPath(installDir).TrimEnd('\\') + "\\"; }
+            catch { return; }
+            Type shellType = Type.GetTypeFromProgID("WScript.Shell");
+            if (shellType == null) return;
+            object shell = null;
+            try
+            {
+                shell = Activator.CreateInstance(shellType);
+                string[] folders = new[] {
+                    Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                    Environment.GetFolderPath(Environment.SpecialFolder.Programs)
+                };
+                foreach (string dir in folders)
+                {
+                    if (String.IsNullOrEmpty(dir) || !Directory.Exists(dir)) continue;
+                    foreach (string lnk in Directory.EnumerateFiles(dir, "*.lnk", SearchOption.AllDirectories))
+                    {
+                        token.ThrowIfCancellationRequested();
+                        try
+                        {
+                            object sc = shellType.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { lnk });
+                            if (sc == null) continue;
+                            string target = sc.GetType().InvokeMember("TargetPath", System.Reflection.BindingFlags.GetProperty, null, sc, null) as string ?? "";
+                            if (target.Length > 0 && target.StartsWith(normalizedDir, StringComparison.OrdinalIgnoreCase) && !File.Exists(target) && seen.Add(lnk))
+                            {
+                                found.Add(new LeftoverItem {
+                                    Selected = true,
+                                    Path = lnk,
+                                    Kind = "快捷方式",
+                                    SizeBytes = new FileInfo(lnk).Length,
+                                    Reason = "指向已消失安装目录的失效快捷方式",
+                                    Risk = "低风险",
+                                    Status = "待确认"
+                                });
+                            }
+                        }
+                        catch { }
+                    }
+                }
+            }
+            catch { }
+            finally
+            {
+                if (shell != null) try { System.Runtime.InteropServices.Marshal.FinalReleaseComObject(shell); } catch { }
+            }
+        }
+
+        public static void ExportCsv(IList<AppEntry> apps, string path)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("应用名称,发布商,版本,安装日期,估算大小,来源,安装路径");
+            foreach (var a in apps)
+            {
+                sb.Append(CsvCell(a.Name)).Append(',')
+                  .Append(CsvCell(a.Publisher)).Append(',')
+                  .Append(CsvCell(a.Version)).Append(',')
+                  .Append(CsvCell(a.InstallDate)).Append(',')
+                  .Append(CsvCell(a.SizeText)).Append(',')
+                  .Append(CsvCell(a.SourceLabel)).Append(',')
+                  .AppendLine(CsvCell(a.InstallLocation));
+            }
+            File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
+        }
+
+        static string CsvCell(string value)
+        {
+            string s = value ?? "";
+            if (s.IndexOfAny(new[] { ',', '"', '\r', '\n' }) >= 0) return "\"" + s.Replace("\"", "\"\"") + "\"";
+            return s;
         }
     }
 }

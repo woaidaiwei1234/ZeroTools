@@ -3,25 +3,31 @@
   <DockPanel Margin="0,0,0,14">
     <Button x:Name="Scan" DockPanel.Dock="Left" Style="{DynamicResource Primary}" Content="扫描 C 盘可清理项"/>
     <Button x:Name="Cancel" DockPanel.Dock="Right" Content="停止" Visibility="Collapsed" Margin="8,0,0,0"/>
+    <Button x:Name="OpenSpace" DockPanel.Dock="Right" Content="空间地图查大文件" Margin="8,0,0,0" Visibility="Collapsed" ToolTip="带着 C:\ 跳转到空间地图排查大文件夹"/>
     <Button x:Name="SelectSafe" DockPanel.Dock="Right" Content="仅勾选安全项" Margin="8,0,0,0"/>
     <TextBlock x:Name="DriveInfoText" Style="{DynamicResource Note}" Margin="14,0,0,0"/>
   </DockPanel>
   <Border Grid.Row="1" Style="{DynamicResource Card}" Padding="18,13,18,14" Margin="0,0,0,14">
-    <Grid>
-      <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
-      <StackPanel>
-        <TextBlock Text="C 盘当前剩余" Style="{DynamicResource Note}"/>
-        <TextBlock x:Name="FreeMetric" Style="{DynamicResource Metric}" FontSize="26" Text="—" Margin="0,4,0,0"/>
-      </StackPanel>
-      <StackPanel Grid.Column="1">
-        <TextBlock Text="已扫描可清理总计" Style="{DynamicResource Note}"/>
-        <TextBlock x:Name="FoundMetric" Style="{DynamicResource Metric}" FontSize="26" Text="—" Margin="0,4,0,0"/>
-      </StackPanel>
-      <StackPanel Grid.Column="2">
-        <TextBlock Text="当前已勾选预计释放" Style="{DynamicResource Note}"/>
-        <TextBlock x:Name="SelectedMetric" Style="{DynamicResource Metric}" FontSize="26" Foreground="{DynamicResource Violet}" Text="—" Margin="0,4,0,0"/>
-      </StackPanel>
-    </Grid>
+    <StackPanel>
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Text="C 盘当前剩余" Style="{DynamicResource Note}"/>
+          <TextBlock x:Name="FreeMetric" Style="{DynamicResource Metric}" FontSize="25" Text="—" Margin="0,3,0,0"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1">
+          <TextBlock Text="已扫描可清理总计" Style="{DynamicResource Note}"/>
+          <TextBlock x:Name="FoundMetric" Style="{DynamicResource Metric}" FontSize="25" Text="—" Margin="0,3,0,0"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Text="当前已勾选预计释放" Style="{DynamicResource Note}"/>
+          <TextBlock x:Name="SelectedMetric" Style="{DynamicResource Metric}" FontSize="25" Foreground="{DynamicResource Violet}" Text="—" Margin="0,3,0,0"/>
+        </StackPanel>
+      </Grid>
+      <Border Margin="0,12,0,0" Background="{DynamicResource Track}" CornerRadius="6" Height="11">
+        <Grid x:Name="Segments"/>
+      </Border>
+    </StackPanel>
   </Border>
   <Grid Grid.Row="2">
     <Grid.ColumnDefinitions><ColumnDefinition Width="1.6*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
@@ -47,7 +53,8 @@
   </Grid>
   <DockPanel Grid.Row="3" Margin="0,14,0,0">
     <Button x:Name="Clean" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Content="开始清理所选项" IsEnabled="False"/>
-    <CheckBox x:Name="RecycleMode" DockPanel.Dock="Right" Content="优先移入回收站（更安全）" IsChecked="True" Margin="0,0,16,0"/>
+    <CheckBox x:Name="RecycleMode" DockPanel.Dock="Right" Content="优先移入回收站" IsChecked="True" Margin="0,0,14,0"/>
+    <CheckBox x:Name="SkipRecent" DockPanel.Dock="Right" Content="跳过 24 小时内新文件" IsChecked="True" Margin="0,0,14,0" ToolTip="保护刚生成或正在使用的临时文件与安装包"/>
     <TextBlock x:Name="Status" Style="{DynamicResource Note}" Margin="0,0,12,0"/>
   </DockPanel>
 </Grid>

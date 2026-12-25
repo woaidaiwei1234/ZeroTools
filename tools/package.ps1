@@ -5,7 +5,7 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$version = '1.2.0'
+$version = '2.0.0'
 $label = "ZeroTools-$version-win-x64"
 $dist = Join-Path $root 'dist'
 $target = Join-Path $dist $label
@@ -19,7 +19,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Verification failed. No release created.' }
     $null = New-Item -Path (Join-Path $target 'Standalone') -ItemType Directory
     $entries = @('ZeroTools.exe','LICENSE','QuickStart.txt')
-    foreach ($name in @('Pulse','Space','Names','Focus','Clean','Images','Tiles','Convert','Apps','Sweep')) {
+    foreach ($name in @('Sweep','Space','Apps','Startup','Convert','Names','Pulse')) {
         $entries += "Standalone/Zero$name.exe"
     }
     foreach ($item in $entries) {

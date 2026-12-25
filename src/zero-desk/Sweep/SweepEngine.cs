@@ -225,12 +225,13 @@ namespace Zero
             AddIfExists(dev.Roots, Path.Combine(local, @"Yarn\Cache"));
             list.Add(dev);
 
-            // 9. Windows Update download cache (opt-in)
+            // 9. Windows Update & Delivery Optimization cache (opt-in)
             var wu = new SweepCategory {
-                Id = "win-update", Name = "Windows 更新下载缓存", Group = "系统", Safety = "需确认", Selected = false,
-                Description = "SoftwareDistribution\\Download 更新包缓存（通常需要管理员权限清理）。", State = "待扫描"
+                Id = "win-update", Name = "Windows 更新与传递缓存", Group = "系统", Safety = "需确认", Selected = false,
+                Description = "SoftwareDistribution\\Download 与传递优化缓存（通常需要管理员权限清理）。", State = "待扫描"
             };
             AddIfExists(wu.Roots, Path.Combine(winDir, @"SoftwareDistribution\Download"));
+            AddIfExists(wu.Roots, Path.Combine(winDir, @"SoftwareDistribution\DeliveryOptimization\Cache"));
             list.Add(wu);
 
             // 10. Recycle Bin (opt-in)
@@ -263,8 +264,9 @@ namespace Zero
             return new List<SweepCategory> { c1, c2, c3, c4, c5, c6 };
         }
 
-        public static void Scan(IList<SweepCategory> categories, CancellationToken token, IProgress<string> progress)
+        public static void Scan(IList<SweepCategory> categories, CancellationToken token, IProgress<string> progress, bool skipRecent = false)
         {
+            DateTime cutoff = skipRecent ? DateTime.UtcNow.AddHours(-24) : DateTime.MaxValue;
             var watch = Stopwatch.StartNew();
             foreach (var cat in categories)
             {
@@ -293,7 +295,7 @@ namespace Zero
                 {
                     token.ThrowIfCancellationRequested();
                     if (!Directory.Exists(root)) continue;
-                    ScanDirectory(root, cat, top, token, watch, progress);
+                    ScanDirectory(root, cat, top, skipRecent, cutoff, token, watch, progress);
                 }
                 top.Sort((a, b) => b.Size.CompareTo(a.Size));
                 if (top.Count > MaxPreviewFiles) top.RemoveRange(MaxPreviewFiles, top.Count - MaxPreviewFiles);
@@ -302,7 +304,7 @@ namespace Zero
             }
         }
 
-        static void ScanDirectory(string root, SweepCategory cat, List<SweepFile> top, CancellationToken token, Stopwatch watch, IProgress<string> progress)
+        static void ScanDirectory(string root, SweepCategory cat, List<SweepFile> top, bool skipRecent, DateTime cutoff, CancellationToken token, Stopwatch watch, IProgress<string> progress)
         {
             var stack = new Stack<string>();
             stack.Push(root);
@@ -338,6 +340,7 @@ namespace Zero
                         {
                             var fi = new FileInfo(f);
                             if (LocalFiles.Skip(fi.Attributes)) { cat.SkippedCount++; continue; }
+                            if (skipRecent && fi.LastWriteTimeUtc > cutoff) { cat.SkippedCount++; continue; }
                             long sz = fi.Length;
                             cat.FileCount++;
                             cat.TotalBytes += sz;
@@ -368,8 +371,9 @@ namespace Zero
             }
         }
 
-        public static SweepSummary Clean(IList<SweepCategory> categories, bool toRecycleBin, CancellationToken token, IProgress<string> progress)
+        public static SweepSummary Clean(IList<SweepCategory> categories, bool toRecycleBin, CancellationToken token, IProgress<string> progress, bool skipRecent = false)
         {
+            DateTime cutoff = skipRecent ? DateTime.UtcNow.AddHours(-24) : DateTime.MaxValue;
             var summary = new SweepSummary();
             ReadSystemDrive(out summary.DriveCapacity, out summary.DriveFreeBefore);
             foreach (var cat in categories)
@@ -410,7 +414,7 @@ namespace Zero
                 {
                     if (token.IsCancellationRequested) { summary.Cancelled = true; break; }
                     if (!Directory.Exists(root)) continue;
-                    CleanDirectory(root, root, cat.Patterns, patternMode, toRecycleBin, token, ref catRemovedFiles, ref catSkipped, ref catRemovedBytes);
+                    CleanDirectory(root, root, cat.Patterns, patternMode, toRecycleBin, skipRecent, cutoff, token, ref catRemovedFiles, ref catSkipped, ref catRemovedBytes);
                 }
 
                 summary.RemovedFiles += catRemovedFiles;
@@ -430,7 +434,7 @@ namespace Zero
             return summary;
         }
 
-        static void CleanDirectory(string root, string current, string[] patterns, bool patternMode, bool toRecycleBin,
+        static void CleanDirectory(string root, string current, string[] patterns, bool patternMode, bool toRecycleBin, bool skipRecent, DateTime cutoff,
             CancellationToken token, ref int removed, ref int skipped, ref long bytes)
         {
             if (token.IsCancellationRequested) return;
@@ -460,6 +464,7 @@ namespace Zero
                     {
                         var fi = new FileInfo(f);
                         if (LocalFiles.Skip(fi.Attributes)) { skipped++; continue; }
+                        if (skipRecent && fi.LastWriteTimeUtc > cutoff) { skipped++; continue; }
                         long sz = fi.Length;
                         bool ok;
                         if (toRecycleBin) ok = LocalFiles.MoveToRecycleBin(f);
@@ -484,7 +489,7 @@ namespace Zero
                         try
                         {
                             if (LocalFiles.Skip(File.GetAttributes(sub))) { skipped++; continue; }
-                            CleanDirectory(root, sub, patterns, false, toRecycleBin, token, ref removed, ref skipped, ref bytes);
+                            CleanDirectory(root, sub, patterns, false, toRecycleBin, skipRecent, cutoff, token, ref removed, ref skipped, ref bytes);
                             if (!String.Equals(sub, root, StringComparison.OrdinalIgnoreCase) &&
                                 !Directory.EnumerateFileSystemEntries(sub).Any())
                             {

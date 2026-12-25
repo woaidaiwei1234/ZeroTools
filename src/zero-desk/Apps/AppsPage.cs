@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using Microsoft.Win32;
 
 namespace Zero
 {
@@ -16,7 +17,8 @@ namespace Zero
         List<AppEntry> allApps = new List<AppEntry>();
         List<LeftoverItem> leftovers = new List<LeftoverItem>();
         CancellationTokenSource job;
-        bool sortBySize, writing, disposed;
+        int sortMode; // 0 = name, 1 = size, 2 = date
+        bool writing, disposed;
 
         public override bool Writing { get { return writing; } }
         public override string Help
@@ -39,9 +41,10 @@ namespace Zero
 
             Ui.Column(table, "应用名称", "Name", -1.45, "InstallLocation");
             Ui.Column(table, "发布商", "PublisherText", -0.85);
-            Ui.Column(table, "版本", "VersionText", 92);
-            Ui.Column(table, "估算大小", "SizeText", 96);
-            Ui.Column(table, "来源", "SourceLabel", 86, null, "Tone");
+            Ui.Column(table, "版本", "VersionText", 86);
+            Ui.Column(table, "安装日期", "DateText", 92);
+            Ui.Column(table, "估算大小", "SizeText", 90);
+            Ui.Column(table, "来源", "SourceLabel", 80, null, "Tone");
 
             var checkCol = new DataGridCheckBoxColumn {
                 Header = "清理",
@@ -60,10 +63,17 @@ namespace Zero
             Btn("TabApps").Click += delegate { ShowTab(true); };
             Btn("TabLeftovers").Click += delegate { ShowTab(false); };
             Btn("BackToApps").Click += delegate { ShowTab(true); };
-            Btn("SortName").Click += delegate { sortBySize = false; RenderApps(); };
-            Btn("SortSize").Click += delegate { sortBySize = true; RenderApps(); };
+            Btn("SortName").Click += delegate { sortMode = 0; RenderApps(); };
+            Btn("SortSize").Click += delegate { sortMode = 1; RenderApps(); };
+            Btn("SortDate").Click += delegate { sortMode = 2; RenderApps(); };
+            Btn("ExportList").Click += delegate { ExportAppsCsv(); };
             Field("Filter").TextChanged += delegate { RenderApps(); };
             table.SelectionChanged += delegate { UpdateAppButtons(); };
+            table.MouseDoubleClick += delegate {
+                var app = table.SelectedItem as AppEntry;
+                if (app != null && !app.IsExample && !String.IsNullOrEmpty(app.InstallLocation) && Directory.Exists(app.InstallLocation))
+                    Ui.OpenExplorer(View, app.InstallLocation);
+            };
             leftoverTable.SelectionChanged += delegate { UpdateLeftoverButtons(); };
             leftoverTable.CurrentCellChanged += delegate { UpdateLeftoverButtons(); };
             Btn("OpenFolder").Click += delegate {
@@ -100,18 +110,38 @@ namespace Zero
         internal void PresentApps(List<AppEntry> entries, bool example)
         {
             allApps = entries ?? new List<AppEntry>();
+            Btn("Load").Content = example ? "读取本机应用" : "刷新列表";
             RenderApps();
             if (!example)
             {
                 long total = allApps.Sum(a => a.EstimatedBytes);
                 SetText("Summary", "共 " + allApps.Count + " 个已装应用   ·   已登记估算体积 " + Ui.Bytes(total));
-                Note("Status", "读取完成。可按名称或大小排序，卸载后点击「扫描残留」核对目录。", false);
+                Note("Status", "读取完成。双击可定位安装目录，卸载后点「扫描残留」核对目录与失效快捷方式。", false);
             }
+        }
+
+        void ExportAppsCsv()
+        {
+            if (allApps.Count == 0) return;
+            var dlg = new SaveFileDialog {
+                Title = "导出应用清单",
+                Filter = "CSV 表格|*.csv",
+                FileName = "ZeroApps-" + DateTime.Now.ToString("yyyyMMdd") + ".csv"
+            };
+            if (dlg.ShowDialog(Owner) != true) return;
+            try
+            {
+                AppCatalog.ExportCsv(allApps, dlg.FileName);
+                Note("Status", "已导出 " + allApps.Count + " 条应用记录到 " + dlg.FileName, false);
+            }
+            catch (Exception ex) { Note("Status", "导出失败：" + Ui.Line(ex.Message), true); }
         }
 
         void RenderApps()
         {
-            Ui.SelectTab(sortBySize ? Btn("SortSize") : Btn("SortName"), Btn("SortName"), Btn("SortSize"));
+            Ui.SelectTab(
+                sortMode == 1 ? Btn("SortSize") : sortMode == 2 ? Btn("SortDate") : Btn("SortName"),
+                Btn("SortName"), Btn("SortSize"), Btn("SortDate"));
             string q = Field("Filter").Text.Trim();
             IEnumerable<AppEntry> rows = allApps;
             if (q.Length > 0)
@@ -120,8 +150,10 @@ namespace Zero
                     (a.Name != null && a.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) ||
                     (a.Publisher != null && a.Publisher.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0));
             }
-            var list = sortBySize
+            var list = sortMode == 1
                 ? rows.OrderByDescending(a => a.EstimatedBytes).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList()
+                : sortMode == 2
+                ? rows.OrderByDescending(a => a.InstallDate ?? "", StringComparer.Ordinal).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList()
                 : rows.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList();
             table.ItemsSource = list;
             UpdateAppButtons();

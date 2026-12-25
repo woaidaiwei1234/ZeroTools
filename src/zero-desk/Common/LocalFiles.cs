@@ -1,4 +1,4 @@
-#if SUITE || SPACE || NAMES || IMAGES || CONVERT || APPS || SWEEP
+#if SUITE || PULSE || SPACE || NAMES || CONVERT || APPS || SWEEP || STARTUP
 using System;
 using System.ComponentModel;
 using System.IO;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -14,7 +15,11 @@ namespace Zero
     internal sealed partial class Desk
     {
         const string SearchGlyph="M15,9 A6,6 0 1 1 3,9 A6,6 0 1 1 15,9 M13.5,13.5 L20,20";
+        const string AwakeGlyph="M4,8 H15 V14 A4,4 0 0 1 11,18 H8 A4,4 0 0 1 4,14 Z M15,9 H17.5 A2,2 0 0 1 17.5,13 H15 M6,4 V6 M10,3 V6 M13,4 V6";
         const string PinGlyph="M10,2 L20,12 M11,3 L7,9 3,10 12,19 13,15 19,11 M7.5,14.5 L2,20";
+        const uint EsContinuous = 0x80000000, EsSystem = 0x1, EsDisplay = 0x2;
+        [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint flags);
+        internal bool AwakeOn { get; private set; }
         const string TransparencyGlyph="M2,8 L11,3 20,8 11,13 Z M2,12 L11,17 20,12 M2,16 L11,21 20,16";
         const string NightGlyph="M10,2 A9.6,9.6 0 1 0 20,14 A8,8 0 0 1 10,2 Z";
         const string DayGlyph="M16,11 A5,5 0 1 1 6,11 A5,5 0 1 1 16,11 M11,0 V2 M11,20 V22 M0,11 H2 M20,11 H22 M3,3 L4.5,4.5 M17.5,17.5 L19,19 M3,19 L4.5,17.5 M17.5,4.5 L19,3";
@@ -52,6 +57,7 @@ namespace Zero
                 if(WindowState==WindowState.Maximized) SystemCommands.RestoreWindow(this);
                 else SystemCommands.MaximizeWindow(this);
             };
+            Part<Button>("Awake").Click+=delegate { ToggleAwake(); };
             Part<Button>("Pin").Click+=delegate { TogglePin(); };
             Part<Button>("Reduce").Click+=delegate { Appearance(Glass.Dark,!Glass.Solid); };
             Part<Button>("Night").Click+=delegate { Appearance(!Glass.Dark,Glass.Solid); };
@@ -62,6 +68,27 @@ namespace Zero
             Part<Border>("Veil").MouseLeftButtonDown+=delegate(object s,MouseButtonEventArgs e){ e.Handled=true; CloseSheet(); };
             Part<TextBox>("Query").TextChanged+=delegate { BuildResults(); };
         }
+        internal void ToggleAwake()
+        {
+            SetAwake(!AwakeOn);
+        }
+        internal void SetAwake(bool enable)
+        {
+            if (AwakeOn == enable) return;
+            uint flags = enable ? (EsContinuous | EsSystem | EsDisplay) : EsContinuous;
+            if (!Testing && SetThreadExecutionState(flags) == 0 && enable)
+            {
+                Ui.ShowInfo(root, "无法开启防休眠", "系统拒绝了保持唤醒请求。");
+                return;
+            }
+            AwakeOn = enable;
+            SideNote(AwakeOn ? "防休眠已开启" : "本机运行", AwakeOn ? "保持屏幕与系统唤醒" : "不驻留 · 不联网");
+            UpdateActions();
+        }
+        internal void ReleaseAwake()
+        {
+            if (AwakeOn) SetAwake(false);
+        }
         void TogglePin()
         {
             Topmost=!Topmost;
@@ -71,6 +98,7 @@ namespace Zero
         {
             bool max=WindowState==WindowState.Maximized;
             IconButton("Zoom",max?"M1,4 H10 V13 H1 Z M4,4 V1 H13 V10 H10":"M1,1 H13 V13 H1 Z",max?"还原":"最大化",13);
+            IconButton("Awake",AwakeGlyph,AwakeOn?"关闭防休眠":"保持不休眠（Awake）",17,AwakeOn);
             IconButton("Pin",PinGlyph,Topmost?"取消置顶":"窗口置顶",17,Topmost);
             IconButton("Reduce",TransparencyGlyph,Glass.Solid?"开启玻璃效果":"减少透明度",18,Glass.Solid);
             IconButton("Night",Glass.Dark?DayGlyph:NightGlyph,Glass.Dark?"切换到浅色":"切换到深色",18);
@@ -95,9 +123,9 @@ namespace Zero
             else
             {
                 Part<TextBlock>("HelpText").Text=Current.Help+
-                    "\n\nCtrl + K 搜索工具和操作。Ctrl + F 定位本页筛选框（如有）。"+(Pages.Count>1?"Ctrl + 1 到 9 / 0 切换工具。":"")+
-                    "\n切换外观仅在本次运行中有效。双击顶部空白处可最大化或还原窗口。"+
-                    "\n\nZeroTools 1.2.0   ·   本机处理，无需登录。";
+                    "\n\nCtrl + K 搜索工具和操作。Ctrl + F 定位本页筛选框（如有）。"+(Pages.Count>1?"Ctrl + 1 到 "+Pages.Count+" 切换工具。":"")+
+                    "\n顶栏咖啡杯图标可一键保持系统与屏幕不休眠（关闭窗口自动释放）。切换外观仅在本次运行中有效。"+
+                    "\n\nZeroTools 2.0.0   ·   本机处理，无需登录。";
                 Part<ScrollViewer>("HelpPane").ScrollToTop();
                 Part<Button>("Dismiss").Focus();
             }
@@ -116,16 +144,13 @@ namespace Zero
         {
             switch(key)
             {
-                case "Pulse": return "cpu ram memory process 内存 性能 监控 进程 磁盘 处理器 任务管理器";
-                case "Space": return "查重 重复文件 大文件 文件夹 空间 清理 占用 硬盘 磁盘 duplicate disk";
-                case "Names": return "文件 批量 重命名 序号 替换 撤销 rename";
-                case "Focus": return "倒计时 番茄钟 定时 唤醒 休眠 常亮 睡眠 awake timer";
-                case "Clean": return "去重 空格 换行 空行 文字 剪贴板 text";
-                case "Images": return "照片 压缩 缩小 缩放 尺寸 转换 图片 png jpg jpeg resize";
-                case "Tiles": return "布局 多屏 排版 还原 恢复 排布 窗口 分屏 tiling screen snap";
-                case "Convert": return "格式 转换 图片 图标 文本 编码 音视频 utf8 gbk json csv tsv ico bmp tiff gif mp3 mp4 wav flac ffmpeg convert format";
-                case "Apps": return "卸载 应用 软件 删除 程序 残留 注册表 商店 uninstall app software leftover remove";
                 case "Sweep": return "c盘 清理 垃圾 缓存 临时 回收站 空间 释放 浏览器 temp cache junk sweep cleaner";
+                case "Space": return "查重 重复文件 大文件 文件夹 空间 清理 占用 硬盘 磁盘 duplicate disk wiztree";
+                case "Apps": return "卸载 应用 软件 删除 程序 残留 注册表 商店 快捷方式 uninstall app software leftover remove";
+                case "Startup": return "开机 启动 自启 加速 后台 autorun startup boot disable";
+                case "Convert": return "格式 转换 图片 压缩 缩放 尺寸 图标 文本 编码 音视频 utf8 gbk json csv tsv base64 ico bmp tiff gif mp3 mp4 wav flac ffmpeg convert resize";
+                case "Names": return "文件 批量 重命名 序号 替换 撤销 rename";
+                case "Pulse": return "cpu ram memory process port tcp udp netstat lock file locksmith 内存 性能 监控 进程 磁盘 处理器 任务管理器 端口 监听 文件占用 解除占用";
                 default: return "";
             }
         }
@@ -144,6 +169,7 @@ namespace Zero
                 AddHit(words,p.Title,p.ToolKey,p.Icon,p.Description+" "+Keywords(p.ToolKey),
                     p==Current?"当前工具":("Ctrl + "+slot),delegate { ShowPage(index); },!Current.Writing || p==Current);
             }
+            AddHit(words,AwakeOn?"关闭防休眠":"保持系统不休眠","Awake",AwakeGlyph,"唤醒 休眠 常亮 咖啡 awake sleep","电源",ToggleAwake,true);
             AddHit(words,Topmost?"取消置顶":"窗口置顶","Pin",PinGlyph,"保持在前 最前 topmost","窗口",TogglePin,true);
             AddHit(words,Glass.Dark?"切换到浅色":"切换到深色","Theme",Glass.Dark?DayGlyph:NightGlyph,
                 "亮色 夜间模式 暗色 dark light 外观","外观",delegate { Appearance(!Glass.Dark,Glass.Solid); },true);

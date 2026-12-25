@@ -80,7 +80,9 @@ namespace Zero
             new ConvertTarget { Key = "json-pretty", Label = "JSON 格式化缩进 (.json)", Extension = ".json", Kind = ConvertKind.Text },
             new ConvertTarget { Key = "json-min", Label = "JSON 压缩单行 (.json)", Extension = ".json", Kind = ConvertKind.Text },
             new ConvertTarget { Key = "csv-to-tsv", Label = "CSV 转为 TSV (.tsv)", Extension = ".tsv", Kind = ConvertKind.Text },
-            new ConvertTarget { Key = "tsv-to-csv", Label = "TSV 转为 CSV (.csv)", Extension = ".csv", Kind = ConvertKind.Text }
+            new ConvertTarget { Key = "tsv-to-csv", Label = "TSV 转为 CSV (.csv)", Extension = ".csv", Kind = ConvertKind.Text },
+            new ConvertTarget { Key = "base64-enc", Label = "Base64 编码 (.txt)", Extension = ".txt", Kind = ConvertKind.Text },
+            new ConvertTarget { Key = "base64-dec", Label = "Base64 解码 (.txt)", Extension = ".txt", Kind = ConvertKind.Text }
         };
 
         public static readonly ConvertTarget[] MediaTargets = new[] {
@@ -207,11 +209,48 @@ namespace Zero
             }
         }
 
+        static HashSet<string> AllowedExtensions(ConvertKind kind)
+        {
+            if (kind == ConvertKind.Image) return ImageExts;
+            if (kind == ConvertKind.Text) return TextExts;
+            return MediaExts;
+        }
+
+        // Expand dropped folders (top level only, skipping symlinks/cloud placeholders) into matching files.
+        internal static List<string> ExpandInputs(IEnumerable<string> paths, ConvertKind kind)
+        {
+            var exts = AllowedExtensions(kind);
+            var expanded = new List<string>();
+            foreach (string raw in paths)
+            {
+                if (expanded.Count > MaxFiles) break;
+                try
+                {
+                    if (Directory.Exists(raw) && !LocalFiles.Skip(File.GetAttributes(raw)))
+                    {
+                        foreach (string file in Directory.EnumerateFiles(raw))
+                        {
+                            if (expanded.Count > MaxFiles) break;
+                            string ext = Path.GetExtension(file);
+                            if (exts.Contains(ext) && !LocalFiles.Skip(File.GetAttributes(file)))
+                                expanded.Add(file);
+                        }
+                    }
+                    else
+                    {
+                        expanded.Add(raw);
+                    }
+                }
+                catch { expanded.Add(raw); }
+            }
+            return expanded.Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxFiles + 1).ToList();
+        }
+
         public static List<ConvertItem> InspectAll(IEnumerable<string> paths, ConvertKind kind, CancellationToken token)
         {
-            var names = paths.Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxFiles + 1).ToList();
+            var names = ExpandInputs(paths, kind);
             if (names.Count == 0 || names.Count > MaxFiles)
-                throw new ArgumentException("每次请选择 1 到 " + MaxFiles + " 个文件。");
+                throw new ArgumentException("每次请选择 1 到 " + MaxFiles + " 个匹配文件（拖入文件夹会自动展开一级目录）。");
             var list = new List<ConvertItem>();
             foreach (string path in names)
             {
@@ -426,6 +465,17 @@ namespace Zero
                 case "tsv-to-csv":
                     text = DelimitedConvert(text, '\t', ',');
                     break;
+                case "base64-enc":
+                    text = Convert.ToBase64String(new UTF8Encoding(false).GetBytes(text));
+                    break;
+                case "base64-dec":
+                    try
+                    {
+                        byte[] decoded = Convert.FromBase64String(text.Trim());
+                        text = DecodeText(decoded);
+                    }
+                    catch (FormatException) { throw new IOException("文件内容不是有效的 Base64 编码"); }
+                    break;
                 default:
                     throw new ArgumentException("未知的文本转换目标");
             }
@@ -441,6 +491,21 @@ namespace Zero
         static BitmapSource OrientPixels(BitmapSource input, int orientation, bool preserveAlpha, CancellationToken cancel)
         {
             int w = input.PixelWidth, h = input.PixelHeight;
+            bool opaqueSource = input.Format == PixelFormats.Bgr24 || input.Format == PixelFormats.Bgr32 ||
+                input.Format == PixelFormats.Rgb24 || input.Format == PixelFormats.Gray8;
+            if (orientation == 1 && (preserveAlpha || opaqueSource))
+            {
+                cancel.ThrowIfCancellationRequested();
+                PixelFormat fmt = preserveAlpha ? PixelFormats.Bgra32 : PixelFormats.Bgr24;
+                int bpp = preserveAlpha ? 4 : 3;
+                BitmapSource converted = input.Format == fmt ? input : new FormatConvertedBitmap(input, fmt, null, 0);
+                int stride = checked(w * bpp);
+                byte[] fresh = new byte[checked(h * stride)];
+                converted.CopyPixels(fresh, stride, 0);
+                var fast = BitmapSource.Create(w, h, 96, 96, fmt, null, fresh, stride);
+                fast.Freeze();
+                return fast;
+            }
             int width = orientation >= 5 ? h : w, height = orientation >= 5 ? w : h;
             int channels = preserveAlpha ? 4 : 3;
             var image = input.Format == PixelFormats.Bgra32 ? input : new FormatConvertedBitmap(input, PixelFormats.Bgra32, null, 0);
@@ -523,16 +588,23 @@ namespace Zero
             }
         }
 
-        public static byte[] ConvertImage(ConvertItem item, ConvertTarget target, int quality, CancellationToken token)
+        public static byte[] ConvertImage(ConvertItem item, ConvertTarget target, int quality, CancellationToken token, int maxLongEdge = 0)
         {
             token.ThrowIfCancellationRequested();
             if (quality < 50 || quality > 96) quality = 85;
+            if (maxLongEdge != 0 && (maxLongEdge < 160 || maxLongEdge > 4096))
+                throw new ArgumentException("长边上限请填 0（保持原尺寸）或 160 到 4096 像素。");
             BitmapSource frame;
             using (var stream = OpenChecked(item, MaxImageBytes, false))
             {
                 var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
                 if (decoder.Frames.Count == 0) throw new IOException("无法解码图片");
                 frame = decoder.Frames[0];
+                if (maxLongEdge > 0 && Math.Max(frame.PixelWidth, frame.PixelHeight) > maxLongEdge)
+                {
+                    double ratio = (double)maxLongEdge / Math.Max(frame.PixelWidth, frame.PixelHeight);
+                    frame = new TransformedBitmap(frame, new ScaleTransform(ratio, ratio));
+                }
                 frame.Freeze();
             }
             bool alpha = target.Key == "png" || target.Key == "tiff" || target.Key == "ico";
@@ -634,7 +706,7 @@ namespace Zero
             return (index + 1).ToString("D3", CultureInfo.InvariantCulture) + "_" + stem.Substring(0, n) + ext;
         }
 
-        public static ConvertReport Export(IList<ConvertItem> items, ConvertTarget target, int quality, string ffmpegPath, string folder, CancellationToken token, IProgress<string> progress)
+        public static ConvertReport Export(IList<ConvertItem> items, ConvertTarget target, int quality, string ffmpegPath, string folder, CancellationToken token, IProgress<string> progress, int maxLongEdge = 0)
         {
             if (items.Count == 0 || items.Count > MaxFiles) throw new ArgumentException("请选择 1 到 " + MaxFiles + " 个文件。");
             if (Directory.Exists(folder) || File.Exists(folder)) throw new IOException("目标已存在，请重新选择。");
@@ -660,7 +732,7 @@ namespace Zero
                     {
                         byte[] bytes;
                         if (target.Kind == ConvertKind.Image)
-                            bytes = ConvertImage(item, target, quality, token);
+                            bytes = ConvertImage(item, target, quality, token, maxLongEdge);
                         else
                         {
                             byte[] src;

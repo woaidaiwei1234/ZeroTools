@@ -5,35 +5,40 @@
     <Button x:Name="Cancel" Content="取消" DockPanel.Dock="Right" Visibility="Collapsed" Margin="8,0,0,0"/>
     <Button x:Name="Clear" Content="清空列表" DockPanel.Dock="Right" Margin="8,0,0,0"/>
     <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" Margin="14,0,0,0" VerticalAlignment="Center">
-      <Button x:Name="ModeImage" Style="{DynamicResource Tab}" Tag="selected" Content="图片格式" Padding="11,6"/>
-      <Button x:Name="ModeText" Style="{DynamicResource Tab}" Content="文本与数据" Padding="11,6" Margin="4,0"/>
+      <Button x:Name="ModeImage" Style="{DynamicResource Tab}" Tag="selected" Content="图片格式与压缩" Padding="11,6"/>
+      <Button x:Name="ModeText" Style="{DynamicResource Tab}" Content="文本与编码" Padding="11,6" Margin="4,0"/>
       <Button x:Name="ModeMedia" Style="{DynamicResource Tab}" Content="音视频 (FFmpeg)" Padding="11,6"/>
     </StackPanel>
   </DockPanel>
   <Border Grid.Row="1" Style="{DynamicResource Card}" Padding="17,13,17,14" Margin="0,0,0,14">
     <Grid x:Name="Options">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="1.45*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
-      <StackPanel Margin="0,0,20,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="0.75*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+      <StackPanel Margin="0,0,18,0">
         <TextBlock Text="目标格式" Style="{DynamicResource Note}" Margin="2,0,0,6"/>
         <ComboBox x:Name="Target" Height="36" AutomationProperties.Name="选择转换目标格式"/>
       </StackPanel>
-      <StackPanel x:Name="QualityBox" Grid.Column="1" VerticalAlignment="Center">
+      <StackPanel x:Name="ResizeBox" Grid.Column="1" Margin="0,0,18,0">
+        <TextBlock Text="长边上限（0 = 原尺寸）" Style="{DynamicResource Note}" Margin="2,0,0,6"/>
+        <TextBox x:Name="MaxEdge" MaxLength="4" Text="0" AutomationProperties.Name="图片长边像素上限" ToolTip="填 0 保持原尺寸，或输入 160 到 4096 自动缩小大图"/>
+      </StackPanel>
+      <StackPanel x:Name="QualityBox" Grid.Column="2" VerticalAlignment="Center">
         <DockPanel Margin="0,0,0,6">
           <TextBlock x:Name="QualityLabel" DockPanel.Dock="Right" Text="85" Foreground="{DynamicResource Violet}" FontWeight="SemiBold"/>
           <TextBlock Text="JPEG 质量" Style="{DynamicResource Note}"/>
         </DockPanel>
         <Slider x:Name="Quality" Minimum="50" Maximum="96" Value="85" IsSnapToTickEnabled="True" TickFrequency="1" Height="33" VerticalAlignment="Center" AutomationProperties.Name="JPEG 编码质量"/>
       </StackPanel>
-      <StackPanel x:Name="FfmpegBox" Grid.Column="1" Visibility="Collapsed">
+      <StackPanel x:Name="FfmpegBox" Grid.Column="1" Grid.ColumnSpan="2" Visibility="Collapsed">
         <DockPanel Margin="0,0,0,6">
-          <Button x:Name="PickFfmpeg" DockPanel.Dock="Right" Style="{DynamicResource Plain}" Content="指定 ffmpeg.exe" MinHeight="22" Padding="6,2"/>
+          <Button x:Name="CopyWinget" DockPanel.Dock="Right" Style="{DynamicResource Plain}" Content="复制安装命令" MinHeight="22" Padding="8,2" Margin="4,0,0,0" ToolTip="复制 winget install Gyan.FFmpeg"/>
+          <Button x:Name="PickFfmpeg" DockPanel.Dock="Right" Style="{DynamicResource Plain}" Content="指定 ffmpeg.exe" MinHeight="22" Padding="8,2"/>
           <TextBlock Text="本机 FFmpeg 引擎" Style="{DynamicResource Note}"/>
         </DockPanel>
         <TextBlock x:Name="FfmpegState" Style="{DynamicResource Note}" Text="正在检测本机 ffmpeg.exe…"/>
       </StackPanel>
-      <StackPanel x:Name="TextHintBox" Grid.Column="1" Visibility="Collapsed" VerticalAlignment="Center">
+      <StackPanel x:Name="TextHintBox" Grid.Column="1" Grid.ColumnSpan="2" Visibility="Collapsed" VerticalAlignment="Center">
         <TextBlock Text="自动识别来源编码" Style="{DynamicResource Note}" Margin="0,0,0,6"/>
-        <TextBlock Style="{DynamicResource Note}" Text="支持 UTF-8 / UTF-8 BOM / GB18030 / UTF-16，无损输出新副本。"/>
+        <TextBlock Style="{DynamicResource Note}" Text="支持 UTF-8 / BOM / GB18030 / UTF-16、换行统一、JSON 格式化、CSV/TSV 及 Base64 互转。"/>
       </StackPanel>
     </Grid>
   </Border>
@@ -41,7 +46,10 @@
     <Grid>
       <Grid x:Name="Workspace" Visibility="Collapsed">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
-        <TextBlock x:Name="Count" Style="{DynamicResource Note}" Margin="2,0,0,10"/>
+        <DockPanel Margin="2,0,0,10">
+          <TextBlock x:Name="EstimateText" DockPanel.Dock="Right" Style="{DynamicResource Note}" Foreground="{DynamicResource Violet}"/>
+          <TextBlock x:Name="Count" Style="{DynamicResource Note}"/>
+        </DockPanel>
         <DataGrid x:Name="Table" Grid.Row="1" AutomationProperties.Name="待转换文件列表"/>
       </Grid>
       <StackPanel x:Name="Empty" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -52,13 +60,14 @@
             <Path Stroke="#0F8B7D" StrokeThickness="4.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M64,49 L104,49 M93,38 L105,49 93,60"/>
           </Canvas>
         </Viewbox>
-        <TextBlock x:Name="EmptyTitle" Text="拖入文件或点击上方选择" Style="{DynamicResource H2}" HorizontalAlignment="Center"/>
-        <TextBlock x:Name="EmptyNote" Text="支持图片互转（含 ICO 图标）、文本编码 / JSON / CSV 转换，检测本机 FFmpeg 后支持音视频。" Style="{DynamicResource Note}" Margin="0,8,0,0"/>
+        <TextBlock x:Name="EmptyTitle" Text="拖入文件或文件夹即可批量转换" Style="{DynamicResource H2}" HorizontalAlignment="Center"/>
+        <TextBlock x:Name="EmptyNote" Text="支持图片压缩缩放与多格式互转（含 ICO）、文本编码/JSON/CSV/Base64，检测本机 FFmpeg 后支持音视频。" Style="{DynamicResource Note}" Margin="0,8,0,0"/>
       </StackPanel>
     </Grid>
   </Border>
   <DockPanel Grid.Row="3" Margin="0,14,0,0">
     <Button x:Name="Save" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Content="开始转换并另存…"/>
+    <Button x:Name="TryOne" DockPanel.Dock="Right" Content="试算选中图片" Margin="0,0,8,0" IsEnabled="False"/>
     <Button x:Name="Reveal" DockPanel.Dock="Right" Content="打开输出目录" Margin="0,0,8,0" Visibility="Collapsed"/>
     <TextBlock x:Name="Status" Style="{DynamicResource Note}" Margin="0,0,10,0"/>
   </DockPanel>

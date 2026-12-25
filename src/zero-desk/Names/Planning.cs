@@ -119,7 +119,7 @@ namespace Zero
             return stamp.Index != 0 && stamp.Links == 1 &&
                 (stamp.Flags & (uint)(FileAttributes.ReadOnly | FileAttributes.System)) == 0;
         }
-        public static string ValidateTarget(Change item)
+        public static string ValidateTarget(Change item, HashSet<string> movingSources = null)
         {
             string problem = Problem(item.To);
             if (problem != "") return problem;
@@ -130,7 +130,8 @@ namespace Zero
             Rules.Split(item.From,out stem,out originalExt);
             Rules.Split(item.To,out stem,out finalExt);
             if (originalExt != finalExt) return "扩展名改变";
-            if (!item.File.Example && (File.Exists(item.Destination) || Directory.Exists(item.Destination))) return "目标已存在";
+            bool willVacate = movingSources != null && movingSources.Contains(item.To);
+            if (!item.File.Example && !willVacate && (File.Exists(item.Destination) || Directory.Exists(item.Destination))) return "目标已存在";
             return "";
         }
         public static List<Change> Preview(IList<NamedFile> files, Rules rules)
@@ -144,17 +145,13 @@ namespace Zero
             foreach (var file in ordered)
             {
                 var step = new Change { File=file, To=file.Name };
-                try
-                {
-                    step.To = rules.Format(file.Name,plan.Count);
-                    step.Reason = ValidateTarget(step);
-                }
+                try { step.To = rules.Format(file.Name,plan.Count); }
                 catch (ArgumentException err) { step.Reason = err.Message; }
                 plan.Add(step);
             }
-            var occupied = new HashSet<string>(files.Select(f => f.Name), IgnoreCase);
+            var movingSources = new HashSet<string>(plan.Where(s => s.Needed && s.Reason == "").Select(s => s.From), IgnoreCase);
             foreach (var step in plan)
-                if (step.Needed && step.Reason == "" && occupied.Contains(step.To)) step.Reason = "与原名冲突";
+                if (step.Reason == "") step.Reason = ValidateTarget(step, movingSources);
             foreach (var conflict in plan.GroupBy(step => step.To,IgnoreCase).Where(g => g.Count() > 1))
                 foreach (var step in conflict)
                     if (step.Needed && step.Reason == "") step.Reason = "新名称重复";

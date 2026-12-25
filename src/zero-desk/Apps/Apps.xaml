@@ -18,7 +18,9 @@
         <DockPanel Margin="2,0,2,10">
           <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
             <Button x:Name="SortName" Style="{DynamicResource Tab}" Tag="selected" Content="按名称" Padding="10,4" MinHeight="28"/>
-            <Button x:Name="SortSize" Style="{DynamicResource Tab}" Content="按大小" Padding="10,4" MinHeight="28" Margin="4,0,0,0"/>
+            <Button x:Name="SortSize" Style="{DynamicResource Tab}" Content="按大小" Padding="10,4" MinHeight="28" Margin="4,0"/>
+            <Button x:Name="SortDate" Style="{DynamicResource Tab}" Content="按日期" Padding="10,4" MinHeight="28"/>
+            <Button x:Name="ExportList" Style="{DynamicResource Plain}" Content="导出清单" Padding="10,4" MinHeight="28" Margin="8,0,0,0" ToolTip="导出当前应用列表为 CSV 文件"/>
           </StackPanel>
           <TextBlock x:Name="Summary" Style="{DynamicResource Note}" Text="示例列表。点「读取本机应用」枚举当前电脑安装的软件。"/>
         </DockPanel>

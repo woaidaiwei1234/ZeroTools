@@ -45,10 +45,16 @@ namespace Zero
             Check(leftovers.Count == 1 && leftovers[0].Path == matchDir && leftovers[0].SizeBytes == 2048 && leftovers[0].Selected,
                 "exact leftover match without touching protected or unrelated dirs");
 
-            // 3. UI example rendering, search filter, and screenshot
+            // 3. CSV export + UI example rendering, search filter, and screenshot
+            string csvPath = Path.Combine(root, "apps.csv");
+            AppCatalog.ExportCsv(AppCatalog.Examples(), csvPath);
+            string csvText = File.ReadAllText(csvPath, System.Text.Encoding.UTF8);
+            Check(csvText.Contains("Studio Video Editor 2026") && csvText.Contains("2026-10-14"), "export apps list to UTF-8 CSV");
             page.ShowExamples();
             Dispatch();
             Check(page.Get<DataGrid>("Table").Items.Count == 4, "apps page shows examples by default");
+            Click(page.Get<Button>("SortDate"));
+            Check(((AppEntry)page.Get<DataGrid>("Table").Items[0]).InstallDate == "2026-12-01", "sort apps by install date");
             page.Get<TextBox>("Filter").Text = "Cloud";
             Check(page.Get<DataGrid>("Table").Items.Count == 1, "apps filter narrows list");
             page.Get<TextBox>("Filter").Clear();

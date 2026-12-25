@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -14,8 +15,8 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("ZeroTools")]
 [assembly: AssemblyProduct("ZeroTools")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyFileVersion("2.0.0.0")]
 
 namespace Zero
 {
@@ -57,6 +58,7 @@ namespace Zero
         };
         readonly DispatcherTimer sizeTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(145) };
         double lastWidth, lastHeight;
+        int surfaceVersion;
         internal ToolPage Current;
         public bool Testing { get; private set; }
         public Desk(bool testing = false)
@@ -71,35 +73,26 @@ namespace Zero
             frame.Children.Add(root);
             Content = frame;
             Part<Image>("Badge").Source = Art.Dragon(128, false);
-#if SUITE || PULSE
-            Pages.Add(new PulsePage());
+#if SUITE || SWEEP
+            Pages.Add(new SweepPage());
 #endif
 #if SUITE || SPACE
             Pages.Add(new SpacePage());
 #endif
-#if SUITE || NAMES
-            Pages.Add(new NamesPage());
+#if SUITE || APPS
+            Pages.Add(new AppsPage());
 #endif
-#if SUITE || FOCUS
-            Pages.Add(new FocusPage());
-#endif
-#if SUITE || CLEAN
-            Pages.Add(new CleanPage());
-#endif
-#if SUITE || IMAGES
-            Pages.Add(new ImagesPage());
-#endif
-#if SUITE || TILES
-            Pages.Add(new Tiles.Board());
+#if SUITE || STARTUP
+            Pages.Add(new StartupPage());
 #endif
 #if SUITE || CONVERT
             Pages.Add(new ConvertPage());
 #endif
-#if SUITE || APPS
-            Pages.Add(new AppsPage());
+#if SUITE || NAMES
+            Pages.Add(new NamesPage());
 #endif
-#if SUITE || SWEEP
-            Pages.Add(new SweepPage());
+#if SUITE || PULSE
+            Pages.Add(new PulsePage());
 #endif
             bool combined = Pages.Count > 1;
             if (!combined)
@@ -142,7 +135,7 @@ namespace Zero
             int first = start == null ? -1 : Pages.FindIndex(p=>String.Equals(p.ToolKey,start.Substring(7),StringComparison.OrdinalIgnoreCase));
             ShowPage(Testing || first<0 ? 0 : first);
             Closing += BeforeClose;
-            Closed += delegate { sizeTimer.Stop(); foreach (var page in Pages) page.Dispose(); };
+            Closed += delegate { sizeTimer.Stop(); ReleaseAwake(); foreach (var page in Pages) page.Dispose(); };
         }
         internal T Part<T>(string key) where T:FrameworkElement { return (T)root.FindName(key); }
         void UpdateSurface()
@@ -154,7 +147,26 @@ namespace Zero
             if(w<1 || h<1 || (w==lastWidth && h==lastHeight)) return;
             lastWidth=w;
             lastHeight=h;
-            frame.Background = Glass.Solid ? Glass.Brush("Canvas") : Glass.Wallpaper(w,h,Pages.Count>1,Glass.Dark);
+            int version = ++surfaceVersion;
+            if (Glass.Solid)
+            {
+                frame.Background = Glass.Brush("Canvas");
+                return;
+            }
+            bool hasRail = Pages.Count > 1;
+            bool dark = Glass.Dark;
+            if (Testing || !(frame.Background is ImageBrush))
+            {
+                frame.Background = Glass.Wallpaper(w, h, hasRail, dark);
+                return;
+            }
+            Task.Run(() => Glass.Wallpaper(w, h, hasRail, dark)).ContinueWith(t => {
+                if (t.IsFaulted || version != surfaceVersion) return;
+                Dispatcher.BeginInvoke(new Action(delegate {
+                    if (version == surfaceVersion && !Glass.Solid && Glass.Dark == dark)
+                        frame.Background = t.Result;
+                }));
+            });
         }
         internal void Appearance(bool dark,bool solid)
         {
@@ -168,16 +180,13 @@ namespace Zero
         {
             switch(name)
             {
-                case "Pulse": return new[]{"#5B9AFF","#4749D9"};
-                case "Space": return new[]{"#FEBD4A","#E57715"};
-                case "Names": return new[]{"#34D5CE","#018781"};
-                case "Focus": return new[]{"#FF8290","#E53E60"};
-                case "Clean": return new[]{"#AF88FD","#7447DA"};
-                case "Images": return new[]{"#4AD5FC","#117ABD"};
-                case "Tiles": return new[]{"#697AF4","#4B55CD"};
-                case "Convert": return new[]{"#30C7A5","#0A877B"};
-                case "Apps": return new[]{"#FF9B54","#DF5A2B"};
                 case "Sweep": return new[]{"#58B8FF","#256AE5"};
+                case "Space": return new[]{"#FEBD4A","#E57715"};
+                case "Apps": return new[]{"#FF8A5B","#E04E39"};
+                case "Startup": return new[]{"#AF88FD","#7447DA"};
+                case "Convert": return new[]{"#30C7A5","#0A877B"};
+                case "Names": return new[]{"#34D5CE","#018781"};
+                case "Pulse": return new[]{"#5B9AFF","#4749D9"};
                 default: return new[]{"#8D9CB4","#435576"};
             }
         }

@@ -7,11 +7,13 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media;
 
 namespace Zero
 {
     internal sealed class SweepPage : ToolPage
     {
+        static readonly string[] Palette = new[] { "#6C60EE", "#36B89D", "#4F95F4", "#F2A541", "#D47CE3", "#7E8FA8" };
         readonly DataGrid table, filesTable;
         List<SweepCategory> categories = new List<SweepCategory>();
         CancellationTokenSource job;
@@ -23,10 +25,10 @@ namespace Zero
             get
             {
                 return "借鉴 Roomy 与 Win Cleaner（MIT）分类规则设计的 C 盘安全清理工具。"
-                    + "\n\n1. 先扫描、后预览、再确认清理。扫描全程只读，绝不自动删除文件。"
+                    + "\n\n1. 先只读扫描、看彩色占比与大文件明细、再确认清理，绝不自动删文件。"
                     + "\n2. 浏览器清理严格限定在 Cache / Code Cache / GPUCache 等缓存目录，不触碰书签、密码、Cookie 与扩展数据。"
-                    + "\n3. 默认仅勾选「安全」级别项目；「需确认」类（开发包缓存、Windows 更新缓存、回收站）需手动勾选。"
-                    + "\n4. 默认开启「优先移入回收站」（回收站自身除外），系统正在占用的文件与符号链接会自动跳过。";
+                    + "\n3. 默认勾选「跳过 24 小时内新文件」和「优先移入回收站」（回收站自身除外），避免误伤刚解压的安装包或正在构建的临时文件。"
+                    + "\n4. 顶部彩条点击即可定位对应分类；如需排查聊天记录或超大视频，可点击「空间地图查大文件」直接分析 C 盘。";
             }
         }
 
@@ -54,21 +56,36 @@ namespace Zero
             Btn("Scan").Click += delegate { RunScan(); };
             Btn("SelectSafe").Click += delegate { ChooseSafeOnly(); };
             Btn("Clean").Click += delegate { RunClean(); };
+#if SUITE
+            Btn("OpenSpace").Visibility = Visibility.Visible;
+            Btn("OpenSpace").Click += delegate {
+                var space = Owner.Pages.OfType<SpacePage>().FirstOrDefault();
+                if (space != null)
+                {
+                    Owner.ShowPage(Owner.Pages.IndexOf(space));
+                    space.SuggestRoot(Path.GetPathRoot(Environment.SystemDirectory));
+                }
+            };
+#endif
             Btn("Cancel").Click += delegate {
                 if (job == null) return;
                 job.Cancel();
                 Btn("Cancel").IsEnabled = false;
                 Note("Status", "正在停止当前任务…", false);
             };
-            Btn("RevealFile").Click += delegate {
-                var f = filesTable.SelectedItem as SweepFile;
-                if (f != null && !isExample) Ui.OpenExplorer(View, f.FullPath);
-            };
+            Btn("RevealFile").Click += delegate { RevealSelectedFile(); };
+            filesTable.MouseDoubleClick += delegate { RevealSelectedFile(); };
             table.SelectionChanged += delegate { RefreshSelection(); };
             table.CurrentCellChanged += delegate { RefreshMetrics(); };
             filesTable.SelectionChanged += delegate { UpdateFileButton(); };
 
             ShowExamples();
+        }
+
+        void RevealSelectedFile()
+        {
+            var f = filesTable.SelectedItem as SweepFile;
+            if (f != null && !isExample && File.Exists(f.FullPath)) Ui.OpenExplorer(View, f.FullPath);
         }
 
         internal void ShowExamples()
@@ -107,6 +124,32 @@ namespace Zero
             RefreshMetrics();
         }
 
+        void DrawSegments()
+        {
+            var bar = Get<Grid>("Segments");
+            bar.Children.Clear();
+            bar.ColumnDefinitions.Clear();
+            long total = categories.Sum(c => c.TotalBytes);
+            if (total <= 0) return;
+            var nonEmpty = categories.Where(c => c.TotalBytes > 0).OrderByDescending(c => c.TotalBytes).ToList();
+            for (int i = 0; i < nonEmpty.Count; i++)
+            {
+                var cat = nonEmpty[i];
+                double weight = Math.Max(0.015, (double)cat.TotalBytes / total);
+                bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(weight, GridUnitType.Star) });
+                var seg = new Border {
+                    Background = Ui.Paint(Palette[i % Palette.Length]),
+                    CornerRadius = new CornerRadius(i == 0 ? 5 : 2, i == nonEmpty.Count - 1 ? 5 : 2, i == nonEmpty.Count - 1 ? 5 : 2, i == 0 ? 5 : 2),
+                    Margin = new Thickness(i == 0 ? 0 : 1.5, 0, 0, 0),
+                    Cursor = System.Windows.Input.Cursors.Hand,
+                    ToolTip = cat.Name + "  ·  " + Ui.Bytes(cat.TotalBytes) + "（" + Ui.Pct(100.0 * cat.TotalBytes / total) + "）"
+                };
+                seg.MouseLeftButtonDown += delegate { table.SelectedItem = cat; table.ScrollIntoView(cat); };
+                Grid.SetColumn(seg, i);
+                bar.Children.Add(seg);
+            }
+        }
+
         void RefreshMetrics()
         {
             long total = categories.Sum(c => c.TotalBytes);
@@ -114,6 +157,7 @@ namespace Zero
             Text("FoundMetric").Text = Ui.Bytes(total);
             Text("SelectedMetric").Text = Ui.Bytes(selected);
             Btn("Clean").IsEnabled = !isExample && job == null && categories.Any(c => c.Selected && (c.FileCount > 0 || c.TotalBytes > 0));
+            DrawSegments();
         }
 
         void RefreshSelection()
@@ -130,11 +174,11 @@ namespace Zero
                 return;
             }
             Text("PreviewTitle").Text = cat.Name;
-            Text("PreviewDesc").Text = cat.Description + (cat.SkippedCount > 0 ? "（扫描跳过 " + cat.SkippedCount + " 项）" : "");
+            Text("PreviewDesc").Text = cat.Description + (cat.SkippedCount > 0 ? "（跳过 " + cat.SkippedCount + " 项）" : "");
             filesTable.ItemsSource = cat.PreviewFiles;
             Text("PreviewCount").Text = cat.IsRecycleBin
                 ? "回收站由系统托管，共 " + cat.FileCount + " 项"
-                : (cat.PreviewFiles.Count == 0 ? "暂无可列出的文件" : "显示前 " + cat.PreviewFiles.Count + " 个较大文件");
+                : (cat.PreviewFiles.Count == 0 ? "暂无可列出的文件" : "显示前 " + cat.PreviewFiles.Count + " 个较大文件（双击可定位）");
             UpdateFileButton();
         }
 
@@ -151,7 +195,7 @@ namespace Zero
             Btn("Cancel").Visibility = Visibility.Visible;
             Btn("Cancel").IsEnabled = true;
             Btn("Scan").IsEnabled = Btn("SelectSafe").IsEnabled = Btn("Clean").IsEnabled = false;
-            Get<CheckBox>("RecycleMode").IsEnabled = false;
+            Get<CheckBox>("RecycleMode").IsEnabled = Get<CheckBox>("SkipRecent").IsEnabled = false;
             Note("Status", text, false);
             return job;
         }
@@ -164,7 +208,7 @@ namespace Zero
             if (disposed) return;
             Btn("Cancel").Visibility = Visibility.Collapsed;
             Btn("Scan").IsEnabled = Btn("SelectSafe").IsEnabled = true;
-            Get<CheckBox>("RecycleMode").IsEnabled = true;
+            Get<CheckBox>("RecycleMode").IsEnabled = Get<CheckBox>("SkipRecent").IsEnabled = true;
             RefreshMetrics();
             UpdateFileButton();
         }
@@ -172,6 +216,7 @@ namespace Zero
         async void RunScan()
         {
             if (job != null || disposed) return;
+            bool skipRecent = Get<CheckBox>("SkipRecent").IsChecked == true;
             var local = Begin("正在只读扫描 C 盘可清理分类…", false);
             var progress = new Progress<string>(s => { if (local == job && !local.IsCancellationRequested) Note("Status", s, false); });
             try
@@ -180,7 +225,7 @@ namespace Zero
                 long cap = 0, free = 0;
                 await Task.Run(() => {
                     SweepEngine.ReadSystemDrive(out cap, out free);
-                    SweepEngine.Scan(rules, local.Token, progress);
+                    SweepEngine.Scan(rules, local.Token, progress, skipRecent);
                 });
                 local.Token.ThrowIfCancellationRequested();
                 if (!disposed)
@@ -202,16 +247,17 @@ namespace Zero
             var picked = categories.Where(c => c.Selected && (c.FileCount > 0 || c.TotalBytes > 0)).ToList();
             if (picked.Count == 0) return;
             bool recycle = Get<CheckBox>("RecycleMode").IsChecked == true;
+            bool skipRecent = Get<CheckBox>("SkipRecent").IsChecked == true;
             string modeText = recycle ? "普通缓存文件将优先移入回收站（C 盘回收站项除外）。" : "将直接删除所选缓存文件以立即释放空间（不可恢复）。";
             if (!Ui.Confirm(View, "确认清理 C 盘", "即将清理 " + picked.Count + " 个分类，预计涉及 "
                 + picked.Sum(c => c.FileCount).ToString("N0") + " 项、约 " + Ui.Bytes(picked.Sum(c => c.TotalBytes))
-                + "。\n\n" + modeText + "\n正在使用的文件会自动跳过，是否继续？")) return;
+                + "。\n\n" + modeText + (skipRecent ? "\n已启用 24 小时新文件保护。" : "") + "\n正在使用的文件会自动跳过，是否继续？")) return;
 
             var local = Begin("正在安全清理…", true);
             var progress = new Progress<string>(s => { if (local == job && !local.IsCancellationRequested) Note("Status", s, false); });
             try
             {
-                var summary = await Task.Run(() => SweepEngine.Clean(categories, recycle, local.Token, progress));
+                var summary = await Task.Run(() => SweepEngine.Clean(categories, recycle, local.Token, progress, skipRecent));
                 if (disposed) return;
                 table.Items.Refresh();
                 Text("FreeMetric").Text = summary.DriveFreeAfter > 0 ? Ui.Bytes(summary.DriveFreeAfter) : Text("FreeMetric").Text;

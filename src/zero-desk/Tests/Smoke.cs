@@ -106,46 +106,23 @@ internal static class Smoke
                 Click(view,"Sequence");
                 Demand(((DataGrid)view.FindName("Table")).Items.Count>1 && !((Button)view.FindName("Apply")).IsEnabled,"examples");
             }
-            else if (keys[i]=="Clean")
+            else if (keys[i]=="Startup")
             {
-                Click(view,"Example");
-                Demand(((TextBox)view.FindName("Output")).Text.Contains("quiet desk helps"),"sample text processing");
-                Click(view,"Clear");
-            }
-            else if (keys[i]=="Images")
-            {
-                Click(view,"Png");
-                Demand(!((Button)view.FindName("Save")).IsEnabled && !((Slider)view.FindName("Quality")).IsEnabled,"empty image settings");
-            }
-            else if (keys[i]=="Tiles")
-            {
-                var preview=(Canvas)view.FindName("Canvas");
-                Demand(preview.Children.Count==3 && ((TextBlock)view.FindName("Mode")).Text=="示例","demo tiling");
-                var a=(Slider)view.FindName("Share");
-                var track=(System.Windows.Controls.Primitives.Track)a.Template.FindName("PART_Track",a);
-                a.Value=64;
-                await Task.Delay(30);
-                Demand(track.Value==64 && ((TextBlock)view.FindName("ShareValue")).Text=="64%","interactive main ratio");
-                Click(view,"Clear");
-                Demand(preview.Children.Count==0 && !((Button)view.FindName("Undo")).IsEnabled,"clear layout");
-            }
-            else if (keys[i]=="Focus")
-            {
-                Click(view,"Five"); Click(view,"Toggle");
-                await Until(()=>((TextBlock)view.FindName("Time")).Text!="05:00","real timer did not tick");
-                Click(view,"Stop");
-                Demand(((TextBlock)view.FindName("Time")).Text=="05:00","reset");
+                Demand(((DataGrid)view.FindName("Table")).Items.Count==4 && !((Button)view.FindName("Toggle")).IsEnabled,"startup example mode");
+                Click(view,"ShowOff");
+                Demand(((DataGrid)view.FindName("Table")).Items.Count==1,"startup disabled filter");
+                Click(view,"ShowAll");
             }
             else if (keys[i]=="Convert")
             {
                 Click(view,"ModeText");
-                Demand(((ComboBox)view.FindName("Target")).Items.Count>=8 && !((Button)view.FindName("Save")).IsEnabled,"convert text mode");
+                Demand(((ComboBox)view.FindName("Target")).Items.Count>=10 && !((Button)view.FindName("Save")).IsEnabled,"convert text mode");
                 Click(view,"ModeImage");
             }
             else if (keys[i]=="Apps")
             {
                 Demand(((DataGrid)view.FindName("Table")).Items.Count==4 && !((Button)view.FindName("Uninstall")).IsEnabled,"apps example mode");
-                Click(view,"SortSize");
+                Click(view,"SortDate");
             }
             else if (keys[i]=="Sweep")
             {

@@ -62,6 +62,7 @@
           <DockPanel>
             <StackPanel x:Name="Tools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
               <Button x:Name="FindSmall" Style="{DynamicResource Toolbar}" Visibility="Collapsed" ToolTip="查找命令   Ctrl + K"/>
+              <Button x:Name="Awake" Style="{DynamicResource Toolbar}" ToolTip="保持系统不休眠"/>
               <Button x:Name="Pin" Style="{DynamicResource Toolbar}" ToolTip="窗口置顶"/>
               <Button x:Name="Reduce" Style="{DynamicResource Toolbar}" ToolTip="减少透明度"/>
               <Button x:Name="Night" Style="{DynamicResource Toolbar}" ToolTip="深色外观"/>

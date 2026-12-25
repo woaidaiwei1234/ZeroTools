@@ -1,4 +1,4 @@
-<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" AllowDrop="True">
   <Grid.Resources>
     <Style x:Key="Meter" TargetType="ProgressBar">
       <Setter Property="Height" Value="6"/>
@@ -73,20 +73,37 @@
       <DockPanel Margin="0,0,0,12">
         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
           <Button x:Name="ByCpu" Style="{DynamicResource Tab}" Content="按 CPU" Tag="selected"/>
-          <Button x:Name="ByRam" Style="{DynamicResource Tab}" Content="按内存" Margin="4,0,8,0"/>
-          <Button x:Name="ByGrowth" Style="{DynamicResource Tab}" Content="按增量" Margin="0,0,10,0" Visibility="Collapsed"/>
+          <Button x:Name="ByRam" Style="{DynamicResource Tab}" Content="按内存" Margin="4,0"/>
+          <Button x:Name="ByGrowth" Style="{DynamicResource Tab}" Content="按增量" Margin="0,0,4,0" Visibility="Collapsed"/>
+          <Button x:Name="ByPorts" Style="{DynamicResource Tab}" Content="监听端口" Margin="0,0,4,0" ToolTip="查看本机 TCP/UDP 监听端口及所属进程"/>
+          <Button x:Name="ByLocks" Style="{DynamicResource Tab}" Content="文件占用" Margin="0,0,10,0" ToolTip="排查删不掉的文件正在被哪个进程锁定"/>
           <Grid Width="172">
-            <TextBox x:Name="Filter" AutomationProperties.Name="查找进程" MaxLength="120" ToolTip="输入进程名的一部分"/>
+            <TextBox x:Name="Filter" AutomationProperties.Name="查找进程或端口" MaxLength="120" ToolTip="输入进程名或端口号"/>
             <StackPanel Orientation="Horizontal" x:Name="SearchHint" Margin="10,0,0,0" IsHitTestVisible="False">
               <Path Data="M12.5,7 A5.5,5.5 0 1 1 1.5,7 A5.5,5.5 0 1 1 12.5,7 M11,11 L15,15" Stroke="{DynamicResource Quiet}" StrokeThickness="1.5" StrokeEndLineCap="Round" VerticalAlignment="Center"/>
-              <TextBlock Style="{DynamicResource Note}" Text="查找进程" Margin="8,0,0,0"/>
+              <TextBlock x:Name="SearchHintText" Style="{DynamicResource Note}" Text="查找进程" Margin="8,0,0,0"/>
             </StackPanel>
           </Grid>
         </StackPanel>
-        <TextBlock Style="{DynamicResource H2}" Text="应用与进程" DockPanel.Dock="Left"/>
+        <TextBlock x:Name="TableHeading" Style="{DynamicResource H2}" Text="应用与进程" DockPanel.Dock="Left"/>
         <TextBlock x:Name="GroupCount" Style="{DynamicResource Note}" Margin="12,0,0,0"/>
       </DockPanel>
       <DataGrid x:Name="Table" Grid.Row="1" RowHeight="39" AutomationProperties.Name="按同名合并的进程列表"/>
+      <DataGrid x:Name="PortsTable" Grid.Row="1" RowHeight="37" Visibility="Collapsed" AutomationProperties.Name="本机监听端口列表"/>
+      <Grid x:Name="LocksPane" Grid.Row="1" Visibility="Collapsed">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,10">
+          <Button x:Name="CheckLock" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Content="查询占用" Margin="8,0,0,0"/>
+          <Button x:Name="PickLock" DockPanel.Dock="Right" Content="选择文件" Margin="8,0,0,0"/>
+          <TextBox x:Name="LockPath" AutomationProperties.Name="待排查占用的文件路径" ToolTip="把无法删除的文件拖到这里，或点击右侧选择文件"/>
+        </DockPanel>
+        <DataGrid x:Name="LocksTable" Grid.Row="1" RowHeight="37" AutomationProperties.Name="锁定该文件的进程列表"/>
+        <TextBlock x:Name="LockEmpty" Grid.Row="1" Style="{DynamicResource Note}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="拖入或选择一个删不掉的文件，立即查出是谁在占用它。"/>
+        <DockPanel Grid.Row="2" Margin="0,10,0,0">
+          <Button x:Name="OpenLockExe" DockPanel.Dock="Right" Content="定位进程文件" Padding="11,5" MinHeight="30" IsEnabled="False"/>
+          <TextBlock x:Name="LockSummary" Style="{DynamicResource Note}" Margin="2,0,10,0" Text="基于 Windows 原生 Restart Manager API，只读排查不强杀进程。"/>
+        </DockPanel>
+      </Grid>
       <TextBlock x:Name="Empty" Grid.Row="1" Text="暂时没有进程数据" Style="{DynamicResource Note}" HorizontalAlignment="Center"/>
     </Grid>
   </Border>

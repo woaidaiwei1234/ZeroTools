@@ -55,13 +55,18 @@ namespace Zero
             var result = new BatchResult();
             var locks = new List<SafeFileHandle>();
             var active = "";
+            List<Change> moves = null;
+            string[] tempPaths = null;
+            bool[] atTemp = null;
+            bool[] atDest = null;
             try
             {
                 if (steps.Count == 0 || steps.Count > Planning.Limit || steps.Any(s => s.File.Example || s.Reason.Length != 0))
                     throw new InvalidOperationException("必须先通过整批预览。");
-                var moves = steps.Where(s => s.Needed).ToList();
+                moves = steps.Where(s => s.Needed).ToList();
                 if (moves.Count == 0) throw new InvalidOperationException("没有需要更改的名称。");
                 var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var movingSources = new HashSet<string>(moves.Select(m => m.From), StringComparer.OrdinalIgnoreCase);
                 var folder = Path.GetDirectoryName(moves[0].File.Path);
                 CheckFolder(folder);
                 // Pin every source before renaming the first one. File contents
@@ -71,7 +76,7 @@ namespace Zero
                     active = change.From;
                     if (!String.Equals(Path.GetDirectoryName(change.File.Path),folder,StringComparison.Ordinal))
                         throw new IOException("不支持跨目录改名。");
-                    string problem = Planning.ValidateTarget(change);
+                    string problem = Planning.ValidateTarget(change, movingSources);
                     if (problem != "") throw new IOException(problem);
                     if (!targets.Add(change.To)) throw new IOException("存在重复的目标名。");
                     var h = LocalFiles.OpenFile(change.File.Path,LocalFiles.ReadAttributes | LocalFiles.RenameAccess,FileShare.Read);
@@ -80,6 +85,31 @@ namespace Zero
                     if (!Planning.Allowed(info) || !info.SameFile(change.File.Stamp))
                         throw new IOException("文件内容、属性或身份已变化，请重新选择。");
                 }
+                bool twoPhase = moves.Any(m => movingSources.Contains(m.To));
+                atTemp = new bool[moves.Count];
+                atDest = new bool[moves.Count];
+                if (twoPhase)
+                {
+                    string batchTag = Guid.NewGuid().ToString("N").Substring(0, 8);
+                    tempPaths = new string[moves.Count];
+                    for (int i = 0; i < moves.Count; ++i)
+                    {
+                        string stem, ext;
+                        Rules.Split(moves[i].From, out stem, out ext);
+                        string candidate = Path.Combine(folder, ".ztmp_" + batchTag + "_" + i + ext);
+                        if (candidate.Length >= 260) throw new IOException("目录路径过长，无法创建中转名称。");
+                        tempPaths[i] = candidate;
+                    }
+                    // Phase 1: vacate all original names into unique temporary names.
+                    for (int i = 0; i < moves.Count; ++i)
+                    {
+                        active = moves[i].From;
+                        CheckFolder(folder);
+                        Rename(locks[i], tempPaths[i]);
+                        atTemp[i] = true;
+                    }
+                }
+                // Phase 2 (or direct single-phase): rename pinned handles to final targets.
                 for (int i=0; i<moves.Count; ++i)
                 {
                     var step = moves[i];
@@ -89,6 +119,8 @@ namespace Zero
                     if (BeforeMove != null) BeforeMove(i);
 #endif
                     Rename(locks[i],step.Destination);
+                    atTemp[i] = false;
+                    atDest[i] = true;
                     result.Applied.Add(step);
                     // Windows may reuse a recently vacated name's creation time.
                     // Get the actual post-rename stamp from the pinned handle.
@@ -98,21 +130,48 @@ namespace Zero
             catch (Exception ex)
             {
                 result.Error = (active.Length == 0 ? "" : active + "  ·  ") + Ui.Line(ex.Message);
-                for (int i = result.Applied.Count-1; i >= 0; i--)
+                if (moves != null && atDest != null && atTemp != null)
                 {
-                    var step = result.Applied[i];
-                    try
+                    // If two-phase failed mid-way, move any already-finalized files back to temp first so original slots are free.
+                    if (tempPaths != null)
                     {
-                        CheckFolder(Path.GetDirectoryName(step.File.Path));
-                        Rename(locks[i],step.File.Path);
-                        result.Applied.RemoveAt(i);
-                        ++result.Restored;
-                        step.After = null;
-                        step.File.Stamp = LocalFiles.Info(locks[i]);
+                        for (int i = moves.Count - 1; i >= 0; i--)
+                        {
+                            if (!atDest[i]) continue;
+                            try
+                            {
+                                CheckFolder(Path.GetDirectoryName(moves[i].File.Path));
+                                Rename(locks[i], tempPaths[i]);
+                                atDest[i] = false;
+                                atTemp[i] = true;
+                                result.Applied.Remove(moves[i]);
+                                moves[i].After = null;
+                            }
+                            catch (Exception rollback)
+                            {
+                                result.Error += "\n未恢复 " + moves[i].To + "  ·  " + Ui.Line(rollback.Message);
+                            }
+                        }
                     }
-                    catch (Exception rollback)
+                    for (int i = moves.Count - 1; i >= 0; i--)
                     {
-                        result.Error += "\n未恢复 " + step.To + "  ·  " + Ui.Line(rollback.Message);
+                        if (!atDest[i] && !atTemp[i]) continue;
+                        var step = moves[i];
+                        try
+                        {
+                            CheckFolder(Path.GetDirectoryName(step.File.Path));
+                            Rename(locks[i], step.File.Path);
+                            if (atDest[i]) result.Applied.Remove(step);
+                            atDest[i] = false;
+                            atTemp[i] = false;
+                            ++result.Restored;
+                            step.After = null;
+                            step.File.Stamp = LocalFiles.Info(locks[i]);
+                        }
+                        catch (Exception rollback)
+                        {
+                            result.Error += "\n未恢复 " + step.To + "  ·  " + Ui.Line(rollback.Message);
+                        }
                     }
                 }
             }

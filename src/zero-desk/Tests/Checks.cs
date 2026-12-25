@@ -85,31 +85,25 @@ namespace Zero
                 desk.Show();
                 Dispatch();
                 RunShell(desk);
-                RunPulse(desk);
+                RunSweep(desk);
                 RunFind(desk);
 #if SUITE || SPACE
                 RunSpace(desk);
 #endif
-#if SUITE || NAMES
-                RunNames(desk);
+#if SUITE || APPS
+                RunApps(desk);
 #endif
-#if SUITE || FOCUS
-                RunFocus(desk);
-#endif
-#if SUITE || CLEAN
-                RunClean(desk);
-#endif
-#if SUITE || IMAGES
-                RunImages(desk);
+#if SUITE || STARTUP
+                RunStartup(desk);
 #endif
 #if SUITE || CONVERT
                 RunConvert(desk);
 #endif
-#if SUITE || APPS
-                RunApps(desk);
+#if SUITE || NAMES
+                RunNames(desk);
 #endif
-#if SUITE || SWEEP
-                RunSweep(desk);
+#if SUITE || PULSE
+                RunPulse(desk);
 #endif
                 desk.Close();
                 Console.WriteLine("PASS " + passed + " checks");
@@ -203,7 +197,7 @@ namespace Zero
             Check(desk.Current==space && space.Get<TextBox>("Root").Text==@"E:\" && space.ExitNotice=="","drive link proposes a root without starting a scan");
             space.Get<TextBox>("Root").Clear();
             space.Get<TextBlock>("Status").Text="";
-            desk.ShowPage(0);
+            desk.ShowPage(desk.Pages.IndexOf(page));
             Dispatch();
             page.Get<TextBox>("Filter").Text="editor";
             Check(desk.Handle(System.Windows.Input.Key.F,System.Windows.Input.ModifierKeys.Control) &&
@@ -228,6 +222,20 @@ namespace Zero
             Capture(desk,"comparison",1220,800);
             Click(page.Get<Button>("Compare"));
             Check(table.Columns[4].Visibility==Visibility.Collapsed && page.Get<Button>("ByCpu").Tag as string=="selected","release baseline and restore sort");
+            // Verify native listening ports and Restart Manager file-lock detection
+            Check(Ports.HostPort(0x901F) == 8080, "network-to-host port conversion");
+            var livePorts = Ports.Read();
+            Check(livePorts.Count >= 0, "native TCP/UDP port table readable");
+            string lockDir = Fixture();
+            string lockFile = Path.Combine(lockDir, "held.txt");
+            File.WriteAllText(lockFile, "locked");
+            using (File.Open(lockFile, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                var holders = FileLocks.WhoLocks(lockFile);
+                int myPid = System.Diagnostics.Process.GetCurrentProcess().Id;
+                Check(holders.Any(h => h.Pid == myPid), "Restart Manager identifies current process locking file");
+            }
+            Directory.Delete(lockDir, true);
         }
     }
 }

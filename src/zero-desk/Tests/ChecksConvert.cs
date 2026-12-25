@@ -45,7 +45,23 @@ namespace Zero
             var imgReport = ConvertEngine.Export(imgItems, bmpTarget, 85, "", imgOut, CancellationToken.None, null);
             Check(imgReport.Converted == 1 && imgReport.Skipped == 0 && Directory.GetFiles(imgOut, "*.bmp").Length == 1, "export bmp into new folder");
 
-            // 2. Text encoding, JSON formatting, and CSV <-> TSV
+            // Folder drop expansion + maxLongEdge resize
+            var expanded = ConvertEngine.ExpandInputs(new[] { dir }, ConvertKind.Image);
+            Check(expanded.Count == 1 && expanded[0] == pngPath, "folder drop expands matching files");
+            string bigPath = Path.Combine(dir, "big.png");
+            var bigWb = new WriteableBitmap(640, 320, 96, 96, PixelFormats.Bgra32, null);
+            var bigEnc = new PngBitmapEncoder();
+            bigEnc.Frames.Add(BitmapFrame.Create(bigWb));
+            using (var fs = File.Create(bigPath)) bigEnc.Save(fs);
+            var bigItems = ConvertEngine.InspectAll(new[] { bigPath }, ConvertKind.Image, CancellationToken.None);
+            byte[] resizedPng = ConvertEngine.ConvertImage(bigItems[0], ConvertEngine.ImageTargets.Single(t => t.Key == "png"), 85, CancellationToken.None, 320);
+            using (var ms = new MemoryStream(resizedPng))
+            {
+                var dec = new PngBitmapDecoder(ms, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                Check(dec.Frames[0].PixelWidth == 320 && dec.Frames[0].PixelHeight == 160, "resize image long edge to 320px");
+            }
+
+            // 2. Text encoding, JSON formatting, CSV <-> TSV, and Base64
             byte[] gbkBytes = Encoding.GetEncoding(54936).GetBytes("中文编码测试,a\r\n\"含,逗号\",b");
             string csvPath = Path.Combine(dir, "table.csv");
             File.WriteAllBytes(csvPath, gbkBytes);
@@ -66,6 +82,10 @@ namespace Zero
             string pretty = ConvertEngine.FormatJson(uglyJson, true);
             Check(pretty.Contains("\r\n  \"b\": 1") && ConvertEngine.FormatJson(pretty, false) == uglyJson, "JSON pretty and minify roundtrip");
             RequireFailure(() => ConvertEngine.FormatJson("{\"broken\":1", true), "reject unclosed JSON");
+
+            byte[] b64 = ConvertEngine.ConvertTextBytes(Encoding.UTF8.GetBytes("零的工具箱 ZeroTools"), ConvertEngine.TextTargets.Single(t => t.Key == "base64-enc"));
+            byte[] b64Back = ConvertEngine.ConvertTextBytes(b64, ConvertEngine.TextTargets.Single(t => t.Key == "base64-dec"));
+            Check(Encoding.UTF8.GetString(b64Back) == "零的工具箱 ZeroTools", "Base64 encode and decode roundtrip");
 
             // 3. UI presentation & screenshot
             page.SwitchMode(ConvertKind.Image);
