@@ -13,11 +13,12 @@ namespace Zero
     {
         static void RunShell(Desk desk)
         {
-            Check(desk.Pages.Count==7 && desk.Menu.Count==7,"seven tools in the suite");
-            Check(desk.Pages.Select(p=>p.ToolKey).Distinct().Count()==7,"stable, unique tool identifiers");
+            Check(desk.Pages.Count==10 && desk.Menu.Count==10,"ten tools in the suite");
+            Check(desk.Pages.Select(p=>p.ToolKey).Distinct().Count()==10,"stable, unique tool identifiers");
             Check(WindowChrome.GetWindowChrome(desk).CaptionHeight>0,"native draggable title area");
             Check(desk.Menu.All(b=>AutomationProperties.GetName(b).Length>0),"navigation accessible names");
             Check(desk.Menu.All(b=>b.IsVisible && b.ActualHeight>=40),"navigation targets");
+            Check(desk.Handle(Key.D0,ModifierKeys.Control) && desk.Current.ToolKey=="Sweep","Ctrl+0 opens C: sweep");
             Check(desk.Handle(Key.D7,ModifierKeys.Control) && desk.Current.ToolKey=="Tiles","Ctrl+7 opens tiling");
             Check(desk.Handle(Key.D1,ModifierKeys.Control) && desk.Current.ToolKey=="Pulse","Ctrl+1 opens monitor");
             Check(!desk.Handle(Key.D2,ModifierKeys.None) && desk.Current.ToolKey=="Pulse","number keys remain editable");
@@ -46,7 +47,7 @@ namespace Zero
             var input=desk.Part<TextBox>("Query");
             var list=desk.Part<StackPanel>("Matches");
             Check(desk.Handle(Key.K,ModifierKeys.Control) && input.IsVisible,"command search shortcut");
-            Check(list.Children.Count==11,"all tools and four window actions");
+            Check(list.Children.Count==14,"all tools and four window actions");
             desk.Handle(Key.Down,ModifierKeys.None);
             Capture(desk,"finder",1220,800);
             desk.Handle(Key.Enter,ModifierKeys.None);

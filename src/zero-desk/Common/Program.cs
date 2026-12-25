@@ -14,8 +14,8 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("ZeroTools")]
 [assembly: AssemblyProduct("ZeroTools")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace Zero
 {
@@ -92,6 +92,15 @@ namespace Zero
 #if SUITE || TILES
             Pages.Add(new Tiles.Board());
 #endif
+#if SUITE || CONVERT
+            Pages.Add(new ConvertPage());
+#endif
+#if SUITE || APPS
+            Pages.Add(new AppsPage());
+#endif
+#if SUITE || SWEEP
+            Pages.Add(new SweepPage());
+#endif
             bool combined = Pages.Count > 1;
             if (!combined)
             {
@@ -166,6 +175,9 @@ namespace Zero
                 case "Clean": return new[]{"#AF88FD","#7447DA"};
                 case "Images": return new[]{"#4AD5FC","#117ABD"};
                 case "Tiles": return new[]{"#697AF4","#4B55CD"};
+                case "Convert": return new[]{"#30C7A5","#0A877B"};
+                case "Apps": return new[]{"#FF9B54","#DF5A2B"};
+                case "Sweep": return new[]{"#58B8FF","#256AE5"};
                 default: return new[]{"#8D9CB4","#435576"};
             }
         }
@@ -204,9 +216,10 @@ namespace Zero
         Button NavigationButton(ToolPage page)
         {
             int index=Pages.IndexOf(page);
-            var button=ToolButton(page.Title,page.ToolKey,page.Icon,(index+1).ToString());
-            button.ToolTip = "Ctrl + " + (index+1);
-            AutomationProperties.SetAcceleratorKey(button,"Ctrl+"+(index+1));
+            string slot = index == 9 ? "0" : (index + 1).ToString();
+            var button=ToolButton(page.Title,page.ToolKey,page.Icon,slot);
+            button.ToolTip = "Ctrl + " + slot;
+            AutomationProperties.SetAcceleratorKey(button,"Ctrl+"+slot);
             button.Click += delegate { ShowPage(index); };
             return button;
         }

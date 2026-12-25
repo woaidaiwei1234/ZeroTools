@@ -24,7 +24,10 @@ set "FOCUS=/resource:%D%\Focus\Focus.xaml,Focus %D%\Focus\*.cs"
 set "CLEAN=/resource:%D%\Clean\Clean.xaml,Clean %D%\Clean\*.cs"
 set "IMAGES=/resource:%D%\Images\Images.xaml,Images %D%\Images\*.cs"
 set "TILES=/resource:%T%\Tiles.xaml,Tiles %T%\*.cs"
-set "ALL=%PULSE% %SPACE% %NAMES% %FOCUS% %CLEAN% %IMAGES% %TILES%"
+set "CONVERT=/resource:%D%\Convert\Convert.xaml,Convert %D%\Convert\*.cs"
+set "APPS=/resource:%D%\Apps\Apps.xaml,Apps %D%\Apps\*.cs"
+set "SWEEP=/resource:%D%\Sweep\Sweep.xaml,Sweep %D%\Sweep\*.cs"
+set "ALL=%PULSE% %SPACE% %NAMES% %FOCUS% %CLEAN% %IMAGES% %TILES% %CONVERT% %APPS% %SWEEP%"
 call :compile /target:exe /out:bin\MakeIcon.exe %D%\Common\Art.cs %D%\Tests\MakeIcon.cs || goto failed
 bin\MakeIcon.exe || goto failed
 call :compile /define:SUITE /out:bin\ZeroTools.exe %APP% %ALL% || goto failed
@@ -37,6 +40,9 @@ call :compile /define:FOCUS /out:bin\ZeroFocus.exe %APP% %FOCUS% || goto failed
 call :compile /define:CLEAN /out:bin\ZeroClean.exe %APP% %CLEAN% || goto failed
 call :compile /define:IMAGES /out:bin\ZeroImages.exe %APP% %IMAGES% || goto failed
 call :compile /define:TILES /out:bin\ZeroTiles.exe %APP% %TILES% || goto failed
+call :compile /define:CONVERT /out:bin\ZeroConvert.exe %APP% %CONVERT% || goto failed
+call :compile /define:APPS /out:bin\ZeroApps.exe %APP% %APPS% || goto failed
+call :compile /define:SWEEP /out:bin\ZeroSweep.exe %APP% %SWEEP% || goto failed
 if /i not "%~1"=="test" goto ok
 :preview
 call :compile /target:exe /define:SUITE,TEST /main:Zero.CheckEntry /out:bin\Checks.exe %APP% %ALL% %D%\Tests\Checks*.cs || goto failed
@@ -45,7 +51,7 @@ call :compile /target:exe /define:SUITE,TEST /main:Zero.Tiles.Verify /out:bin\Ti
 bin\TilesChecks.exe || goto failed
 if /i "%~1"=="preview" goto ok
 call :compile /target:exe /out:bin\Smoke.exe %D%\Tests\Smoke.cs || goto failed
-bin\Smoke.exe ZeroTools Pulse,Space,Names,Focus,Clean,Images,Tiles || goto failed
+bin\Smoke.exe ZeroTools Pulse,Space,Names,Focus,Clean,Images,Tiles,Convert,Apps,Sweep || goto failed
 bin\Smoke.exe ZeroTools Focus --tool=focus --dark --solid || goto failed
 bin\Smoke.exe ZeroPulse Pulse || goto failed
 bin\Smoke.exe ZeroSpace Space || goto failed
@@ -54,6 +60,9 @@ bin\Smoke.exe ZeroFocus Focus || goto failed
 bin\Smoke.exe ZeroClean Clean || goto failed
 bin\Smoke.exe ZeroImages Images || goto failed
 bin\Smoke.exe ZeroTiles Tiles || goto failed
+bin\Smoke.exe ZeroConvert Convert || goto failed
+bin\Smoke.exe ZeroApps Apps || goto failed
+bin\Smoke.exe ZeroSweep Sweep || goto failed
 call :compile /target:exe /out:bin\TileSmoke.exe %T%\Tests\Smoke.cs || goto failed
 bin\TileSmoke.exe bin\ZeroTiles.exe || goto failed
 :ok

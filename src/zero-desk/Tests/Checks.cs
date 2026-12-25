@@ -102,6 +102,15 @@ namespace Zero
 #if SUITE || IMAGES
                 RunImages(desk);
 #endif
+#if SUITE || CONVERT
+                RunConvert(desk);
+#endif
+#if SUITE || APPS
+                RunApps(desk);
+#endif
+#if SUITE || SWEEP
+                RunSweep(desk);
+#endif
                 desk.Close();
                 Console.WriteLine("PASS " + passed + " checks");
                 return 0;

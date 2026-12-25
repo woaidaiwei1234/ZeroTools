@@ -1,0 +1,50 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,14">
+    <Button x:Name="Load" DockPanel.Dock="Left" Style="{DynamicResource Primary}" Content="读取本机应用"/>
+    <CheckBox x:Name="IncludeStore" DockPanel.Dock="Left" Content="包含商店应用" Margin="14,0,0,0"/>
+    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" Margin="18,0,0,0" VerticalAlignment="Center">
+      <Button x:Name="TabApps" Style="{DynamicResource Tab}" Tag="selected" Content="已装应用" Padding="11,6"/>
+      <Button x:Name="TabLeftovers" Style="{DynamicResource Tab}" Content="残留核查" Padding="11,6" Margin="4,0,0,0"/>
+    </StackPanel>
+    <TextBox x:Name="Filter" DockPanel.Dock="Right" Width="195" AutomationProperties.Name="筛选应用名称或发布商" ToolTip="按名称或发布商筛选"/>
+    <TextBlock Style="{DynamicResource Note}" DockPanel.Dock="Right" Text="筛选" Margin="0,0,8,0"/>
+    <Grid/>
+  </DockPanel>
+  <Border Grid.Row="1" Style="{DynamicResource Card}" Padding="16,15,16,13">
+    <Grid>
+      <Grid x:Name="AppsPane">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <DockPanel Margin="2,0,2,10">
+          <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+            <Button x:Name="SortName" Style="{DynamicResource Tab}" Tag="selected" Content="按名称" Padding="10,4" MinHeight="28"/>
+            <Button x:Name="SortSize" Style="{DynamicResource Tab}" Content="按大小" Padding="10,4" MinHeight="28" Margin="4,0,0,0"/>
+          </StackPanel>
+          <TextBlock x:Name="Summary" Style="{DynamicResource Note}" Text="示例列表。点「读取本机应用」枚举当前电脑安装的软件。"/>
+        </DockPanel>
+        <DataGrid x:Name="Table" Grid.Row="1" AutomationProperties.Name="已安装应用列表"/>
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+          <Button x:Name="Uninstall" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Content="调用官方卸载" IsEnabled="False"/>
+          <Button x:Name="ScanLeftover" DockPanel.Dock="Right" Content="扫描残留" Margin="0,0,8,0" IsEnabled="False"/>
+          <Button x:Name="OpenFolder" DockPanel.Dock="Right" Content="定位安装目录" Margin="0,0,8,0" IsEnabled="False"/>
+          <TextBlock x:Name="SelectedDetail" Style="{DynamicResource Note}" Margin="0,0,10,0"/>
+        </DockPanel>
+      </Grid>
+      <Grid x:Name="LeftoverPane" Visibility="Collapsed">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <DockPanel Margin="2,0,2,10">
+          <Button x:Name="BackToApps" DockPanel.Dock="Right" Content="返回应用列表" Padding="11,5" MinHeight="30"/>
+          <TextBlock x:Name="LeftoverTitle" Style="{DynamicResource H2}" Text="残留核查"/>
+        </DockPanel>
+        <DataGrid x:Name="LeftoverTable" Grid.Row="1" IsReadOnly="False" AutomationProperties.Name="疑似残留项列表"/>
+        <TextBlock x:Name="NoLeftover" Grid.Row="1" Style="{DynamicResource Note}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Text="未发现符合安全规则的疑似残留项。"/>
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+          <Button x:Name="CleanLeftovers" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Content="移入回收站" IsEnabled="False"/>
+          <Button x:Name="OpenLeftover" DockPanel.Dock="Right" Content="定位选中项" Margin="0,0,8,0" IsEnabled="False"/>
+          <TextBlock x:Name="LeftoverNote" Style="{DynamicResource Note}" Margin="0,0,10,0" Text="目录清理一律移入回收站，受保护的系统与大厂公共目录不会被自动勾选。"/>
+        </DockPanel>
+      </Grid>
+    </Grid>
+  </Border>
+  <TextBlock Grid.Row="2" x:Name="Status" Margin="2,12,0,0" Style="{DynamicResource Note}" Text="先调用软件自带卸载程序，再按需核对同名残留目录。"/>
+</Grid>

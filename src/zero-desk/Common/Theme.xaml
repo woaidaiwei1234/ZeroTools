@@ -90,8 +90,8 @@
     <Setter Property="FontSize" Value="14.5"/>
     <Setter Property="FontWeight" Value="Normal"/>
     <Setter Property="Padding" Value="10,0"/>
-    <Setter Property="Margin" Value="0,0,0,4"/>
-    <Setter Property="Height" Value="47"/>
+    <Setter Property="Margin" Value="0,0,0,2"/>
+    <Setter Property="Height" Value="41"/>
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
         <Setter Property="Background" Value="{DynamicResource NavOver}"/>

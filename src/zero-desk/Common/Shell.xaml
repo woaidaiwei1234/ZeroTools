@@ -43,7 +43,9 @@
                 </StackPanel>
               </DockPanel>
             </Border>
-            <StackPanel x:Name="Nav"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+              <StackPanel x:Name="Nav"/>
+            </ScrollViewer>
           </DockPanel>
         </Border>
       </Border>

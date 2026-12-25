@@ -136,6 +136,22 @@ internal static class Smoke
                 Click(view,"Stop");
                 Demand(((TextBlock)view.FindName("Time")).Text=="05:00","reset");
             }
+            else if (keys[i]=="Convert")
+            {
+                Click(view,"ModeText");
+                Demand(((ComboBox)view.FindName("Target")).Items.Count>=8 && !((Button)view.FindName("Save")).IsEnabled,"convert text mode");
+                Click(view,"ModeImage");
+            }
+            else if (keys[i]=="Apps")
+            {
+                Demand(((DataGrid)view.FindName("Table")).Items.Count==4 && !((Button)view.FindName("Uninstall")).IsEnabled,"apps example mode");
+                Click(view,"SortSize");
+            }
+            else if (keys[i]=="Sweep")
+            {
+                Demand(((DataGrid)view.FindName("Table")).Items.Count>=5 && !((Button)view.FindName("Clean")).IsEnabled,"sweep example mode");
+                Click(view,"SelectSafe");
+            }
         }
     }
     [STAThread]

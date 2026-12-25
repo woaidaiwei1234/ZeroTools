@@ -95,9 +95,9 @@ namespace Zero
             else
             {
                 Part<TextBlock>("HelpText").Text=Current.Help+
-                    "\n\nCtrl + K 搜索工具和操作。Ctrl + F 定位本页筛选框（如有）。"+(Pages.Count>1?"Ctrl + 1 到 "+Pages.Count+" 切换工具。":"")+
+                    "\n\nCtrl + K 搜索工具和操作。Ctrl + F 定位本页筛选框（如有）。"+(Pages.Count>1?"Ctrl + 1 到 9 / 0 切换工具。":"")+
                     "\n切换外观仅在本次运行中有效。双击顶部空白处可最大化或还原窗口。"+
-                    "\n\nZeroTools 1.1.0   ·   本机处理，无需登录。";
+                    "\n\nZeroTools 1.2.0   ·   本机处理，无需登录。";
                 Part<ScrollViewer>("HelpPane").ScrollToTop();
                 Part<Button>("Dismiss").Focus();
             }
@@ -123,6 +123,9 @@ namespace Zero
                 case "Clean": return "去重 空格 换行 空行 文字 剪贴板 text";
                 case "Images": return "照片 压缩 缩小 缩放 尺寸 转换 图片 png jpg jpeg resize";
                 case "Tiles": return "布局 多屏 排版 还原 恢复 排布 窗口 分屏 tiling screen snap";
+                case "Convert": return "格式 转换 图片 图标 文本 编码 音视频 utf8 gbk json csv tsv ico bmp tiff gif mp3 mp4 wav flac ffmpeg convert format";
+                case "Apps": return "卸载 应用 软件 删除 程序 残留 注册表 商店 uninstall app software leftover remove";
+                case "Sweep": return "c盘 清理 垃圾 缓存 临时 回收站 空间 释放 浏览器 temp cache junk sweep cleaner";
                 default: return "";
             }
         }
@@ -137,8 +140,9 @@ namespace Zero
             {
                 int index=i;
                 var p=Pages[i];
+                string slot = i == 9 ? "0" : (i + 1).ToString();
                 AddHit(words,p.Title,p.ToolKey,p.Icon,p.Description+" "+Keywords(p.ToolKey),
-                    p==Current?"当前工具":("Ctrl + "+(i+1)),delegate { ShowPage(index); },!Current.Writing || p==Current);
+                    p==Current?"当前工具":("Ctrl + "+slot),delegate { ShowPage(index); },!Current.Writing || p==Current);
             }
             AddHit(words,Topmost?"取消置顶":"窗口置顶","Pin",PinGlyph,"保持在前 最前 topmost","窗口",TogglePin,true);
             AddHit(words,Glass.Dark?"切换到浅色":"切换到深色","Theme",Glass.Dark?DayGlyph:NightGlyph,
@@ -209,9 +213,14 @@ namespace Zero
                 filter.SelectAll();
                 return true;
             }
-            if(mods!=ModifierKeys.Control || key<Key.D1 || key>Key.D7) return false;
-            ShowPage((int)key-(int)Key.D1);
-            return true;
+            if(mods!=ModifierKeys.Control) return false;
+            if(key>=Key.D1 && key<=Key.D9)
+            {
+                int idx=(int)key-(int)Key.D1;
+                if(idx<Pages.Count) { ShowPage(idx); return true; }
+            }
+            if(key==Key.D0 && Pages.Count>=10) { ShowPage(9); return true; }
+            return false;
         }
         void Shortcut(object sender,KeyEventArgs e)
         {

@@ -1,4 +1,4 @@
-#if SUITE || SPACE || NAMES || IMAGES
+#if SUITE || SPACE || NAMES || IMAGES || CONVERT || APPS || SWEEP
 using System;
 using System.ComponentModel;
 using System.IO;
@@ -138,6 +138,40 @@ namespace Zero
                 }
             }
             throw new IOException("目录映射层级过多。请选择实际目录。");
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct ShFileOpStruct
+        {
+            public IntPtr hwnd;
+            public uint wFunc;
+            public string pFrom;
+            public string pTo;
+            public ushort fFlags;
+            public bool fAnyOperationsAborted;
+            public IntPtr hNameMappings;
+            public string lpszProgressTitle;
+        }
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        static extern int SHFileOperationW(ref ShFileOpStruct op);
+
+        // Safely move a local file or directory to the Recycle Bin so the user
+        // can undo if needed. Refuses reparse points and drive roots.
+        internal static bool MoveToRecycleBin(string raw)
+        {
+            string full = LocalPath(raw);
+            if (String.Equals(full, Path.GetPathRoot(full), StringComparison.OrdinalIgnoreCase))
+                throw new IOException("不能删除磁盘根目录。");
+            if (!File.Exists(full) && !Directory.Exists(full)) return false;
+            var attrs = File.GetAttributes(full);
+            if (Skip(attrs)) throw new IOException("跳过符号链接或云端占位项。");
+            var op = new ShFileOpStruct {
+                wFunc = 3, // FO_DELETE
+                pFrom = full + "\0\0",
+                fFlags = 0x0040 | 0x0010 | 0x0004 | 0x0400 // ALLOWUNDO | NOCONFIRMATION | SILENT | NOERRORUI
+            };
+            int code = SHFileOperationW(ref op);
+            return code == 0 && !op.fAnyOperationsAborted;
         }
     }
 }
