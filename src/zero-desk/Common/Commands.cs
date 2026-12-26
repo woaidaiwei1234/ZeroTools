@@ -125,7 +125,7 @@ namespace Zero
                 Part<TextBlock>("HelpText").Text=Current.Help+
                     "\n\nCtrl + K 搜索工具和操作。Ctrl + F 定位本页筛选框（如有）。"+(Pages.Count>1?"Ctrl + 1 到 "+Pages.Count+" 切换工具。":"")+
                     "\n顶栏咖啡杯图标可一键保持系统与屏幕不休眠（关闭窗口自动释放）。切换外观仅在本次运行中有效。"+
-                    "\n\nZeroTools 2.0.0   ·   本机处理，无需登录。";
+                    "\n\nZeroTools 2.0.1   ·   本机处理，无需登录。";
                 Part<ScrollViewer>("HelpPane").ScrollToTop();
                 Part<Button>("Dismiss").Focus();
             }
@@ -151,6 +151,7 @@ namespace Zero
                 case "Convert": return "格式 转换 图片 压缩 缩放 尺寸 图标 文本 编码 音视频 utf8 gbk json csv tsv base64 ico bmp tiff gif mp3 mp4 wav flac ffmpeg convert resize";
                 case "Names": return "文件 批量 重命名 序号 替换 撤销 rename";
                 case "Pulse": return "cpu ram memory process port tcp udp netstat lock file locksmith 内存 性能 监控 进程 磁盘 处理器 任务管理器 端口 监听 文件占用 解除占用";
+                case "Lens": return "实时翻译 英文 中文 英译中 一键汉化 翻译 文字识别 术语表 窗口 浮层 OCR qwen 35b translation translate overlay localization";
                 default: return "";
             }
         }

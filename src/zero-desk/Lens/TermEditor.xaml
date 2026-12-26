@@ -1,0 +1,92 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ZeroLens · 术语表" Width="734" Height="482" WindowStartupLocation="CenterOwner"
+        WindowStyle="None" Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}"
+        ResizeMode="NoResize" ShowInTaskbar="False" UseLayoutRounding="True"
+        FontFamily="Microsoft YaHei UI" FontSize="13" TextOptions.TextFormattingMode="Display">
+ <Grid x:Name="EditorContent">
+   <Grid.RowDefinitions><RowDefinition Height="74"/><RowDefinition Height="*"/><RowDefinition Height="68"/></Grid.RowDefinitions>
+   <Grid x:Name="DragBar" Background="Transparent" Margin="25,0,17,0">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+       <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource Lilac}">
+         <TextBlock Text="译" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource Violet}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+       </Border>
+       <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+         <TextBlock Text="术语表" FontSize="19" FontWeight="Bold"/>
+         <TextBlock Text="你保存的译法会优先于词典和模型" Foreground="{DynamicResource Quiet}" FontSize="12" Margin="0,2,0,0"/>
+       </StackPanel>
+     </StackPanel>
+     <Button x:Name="Dismiss" Style="{DynamicResource CloseButton}" FontFamily="Segoe MDL2 Assets" HorizontalAlignment="Right" Content="&#xE8BB;" ToolTip="关闭" AutomationProperties.Name="关闭术语表"/>
+   </Grid>
+   <Grid Grid.Row="1" Margin="20,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="254"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Border Style="{DynamicResource Card}" Padding="13,11,13,12">
+       <Grid>
+         <Grid.RowDefinitions><RowDefinition Height="31"/><RowDefinition Height="49"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+         <DockPanel Margin="2,0">
+           <Button x:Name="NewTerm" DockPanel.Dock="Right" Content="＋ 新建" Style="{DynamicResource Plain}" MinHeight="30" Padding="8,4" AutomationProperties.Name="新建术语"/>
+           <TextBlock x:Name="TermCount" Text="我的术语" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+         </DockPanel>
+         <Grid Grid.Row="1" Height="36">
+           <TextBox x:Name="SearchTerm" Background="{DynamicResource Field}" MaxLength="150" AutomationProperties.Name="搜索术语"/>
+           <TextBlock x:Name="SearchHint" Text="搜索中英文或程序名" Foreground="{DynamicResource Quiet}" VerticalAlignment="Center" Margin="12,0" IsHitTestVisible="False"/>
+         </Grid>
+         <ListBox x:Name="Entries" Grid.Row="2" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" Background="{DynamicResource Panel}" Foreground="{DynamicResource Ink}">
+           <ListBox.ItemContainerStyle>
+             <Style TargetType="ListBoxItem">
+               <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+               <Setter Property="Cursor" Value="Hand"/>
+               <Setter Property="Template">
+                 <Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                   <Border x:Name="Row" CornerRadius="8" Padding="10,7" Margin="0,1" Background="{DynamicResource PanelAlt}"><ContentPresenter/></Border>
+                   <ControlTemplate.Triggers>
+                     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Hovered}"/></Trigger>
+                     <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Select}"/></Trigger>
+                   </ControlTemplate.Triggers>
+                 </ControlTemplate></Setter.Value>
+               </Setter>
+             </Style>
+           </ListBox.ItemContainerStyle>
+           <ListBox.ItemTemplate>
+             <DataTemplate>
+               <StackPanel>
+                 <TextBlock Text="{Binding Original}" Foreground="{DynamicResource Quiet}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                 <TextBlock Text="{Binding Translation}" FontWeight="SemiBold" Margin="0,2,0,1" TextTrimming="CharacterEllipsis"/>
+                 <TextBlock Text="{Binding AppliesTo}" Foreground="{DynamicResource Violet}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+               </StackPanel>
+             </DataTemplate>
+           </ListBox.ItemTemplate>
+         </ListBox>
+         <StackPanel x:Name="NoEntries" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+           <TextBlock Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Violet}" HorizontalAlignment="Center" FontSize="23"/>
+           <TextBlock x:Name="NoTermText" Text="还没有保存的术语" TextAlignment="Center" FontSize="13" Foreground="{DynamicResource Quiet}" Margin="0,10,0,0"/>
+         </StackPanel>
+       </Grid>
+     </Border>
+     <Border Style="{DynamicResource Card}" Grid.Column="2" Padding="20,16">
+       <StackPanel>
+         <TextBlock Text="英文原文" FontWeight="SemiBold" FontSize="14"/>
+         <TextBox x:Name="English" Height="40" Margin="0,7,0,15" FontFamily="Segoe UI" FontSize="14" MaxLength="148" AutomationProperties.Name="英文原文"/>
+         <DockPanel Height="24">
+           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+             <TextBlock Text="保留原文" FontSize="12" Foreground="{DynamicResource Quiet}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+             <CheckBox x:Name="Keep" IsChecked="False" AutomationProperties.Name="保留原文"/>
+           </StackPanel>
+           <TextBlock Text="中文译文" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+         </DockPanel>
+         <TextBox x:Name="Chinese" Height="58" Margin="0,7,0,16" TextWrapping="Wrap" MaxLength="149" FontSize="14" AutomationProperties.Name="中文译文" />
+         <TextBlock Text="适用范围" FontWeight="SemiBold" FontSize="14"/>
+         <ComboBox x:Name="Scope" Height="35" Padding="8,5" Margin="0,7,0,11" VerticalContentAlignment="Center" AutomationProperties.Name="适用范围"/>
+         <TextBlock x:Name="Message" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Quiet}" LineHeight="18"/>
+       </StackPanel>
+     </Border>
+   </Grid>
+   <Grid Grid.Row="2" Margin="22,0" VerticalAlignment="Center">
+     <Button x:Name="RemoveTerm" Content="移除规则" Padding="7,4" Foreground="{DynamicResource Danger}" HorizontalAlignment="Left" Width="94" Background="{DynamicResource WarnBg}" ToolTip="移除后恢复原来的词典或模型译文"/>
+     <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+       <Button x:Name="CancelTerm" Content="取消" Width="80" Margin="0,0,10,0"/>
+       <Button x:Name="ApplyTerm" Content="保存并应用" Padding="9,4" Width="126" Foreground="White" Background="{DynamicResource Accent}" BorderBrush="Transparent" FontWeight="SemiBold" ToolTip="Ctrl + Enter"/>
+     </StackPanel>
+   </Grid>
+ </Grid>
+</Window>

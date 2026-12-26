@@ -1,0 +1,733 @@
+File	文件
+Edit	编辑
+View	查看
+Tools	工具
+Help	帮助
+Window	窗口
+Window List	窗口列表
+History	历史记录
+Bookmarks	书签
+Favorites	收藏
+Settings	设置
+Preferences	偏好设置
+Options	选项
+Language	语言
+Display	显示
+Appearance	外观
+Theme	主题
+Light	浅色
+Dark	深色
+Auto	自动
+Automatic	自动
+Background	背景
+Foreground	前景
+General	常规
+About	关于
+Details	详细信息
+Properties	属性
+Information	信息
+Restore	还原
+Maximize	最大化
+Minimize	最小化
+New	新建
+Open	打开
+Open As	打开方式
+Open With	打开方式
+Open file	打开文件
+Open folder	打开文件夹
+Open recent	最近打开
+Open in Explorer	在资源管理器中打开
+Open containing folder	打开所在文件夹
+Save	保存
+Save all	全部保存
+Save as	另存为
+Save changes	保存更改
+Save a copy	保存副本
+Reload	重新加载
+Refresh	刷新
+Reset	重置
+Retry	重试
+Close	关闭
+Close all	全部关闭
+Close window	关闭窗口
+Exit	退出
+Quit	退出
+Finish	完成
+Abort	中止
+New file	新建文件
+New folder	新建文件夹
+Print	打印
+Print preview	打印预览
+Page setup	页面设置
+Recent files	最近文件
+Recent projects	最近项目
+Recent repositories	最近的仓库
+Add	添加
+Add files	添加文件
+Remove	移除
+Move	移动
+Delete	删除
+Duplicate	复制一份
+Rename	重命名
+Copy	复制
+Copy to	复制到
+Move to	移动到
+Copy path	复制路径
+Paste	粘贴
+Paste special	选择性粘贴
+Cut	剪切
+Undo	撤销
+Redo	重做
+Clear	清除
+Clear all	全部清除
+Find	查找
+Find next	查找下一个
+Find previous	查找上一个
+Find and replace	查找替换
+Replace	替换
+Replace all	全部替换
+Select	选择
+Select all	全选
+Deselect all	取消全选
+Invert selection	反选
+Search	搜索
+Results	结果
+Filter	筛选
+Sort	排序
+Sort by	排序方式
+Ascending	升序
+Descending	降序
+Hide	隐藏
+Show	显示
+Full screen	全屏
+Zoom	缩放
+Zoom in	放大
+Zoom out	缩小
+Zoom to fit	适应窗口
+Actual size	实际大小
+Layout	布局
+Navigation	导航
+Expand	展开
+Collapse	折叠
+Expand all	全部展开
+Collapse all	全部折叠
+Always on top	窗口置顶
+Keep window on top	窗口置顶
+Sidebar	侧栏
+Status bar	状态栏
+Toolbars	工具栏
+Toolbar	工具栏
+Home	主页
+Go	转到
+Next	下一步
+Back	返回
+Previous	上一步
+Forward	前进
+Browse	浏览
+Browse for folder	选择文件夹
+Choose	选择
+Continue	继续
+Cancel	取消
+Discard	放弃
+Confirm	确认
+OK	确定
+Apply	应用
+Yes	是
+No	否
+Yes to All	全部是
+No to All	全部否
+Allow	允许
+Ignore	忽略
+Skip	跳过
+Skip all	全部跳过
+Done	完成
+Stop	停止
+Pause	暂停
+Resume	继续
+Start	开始
+Enable	启用
+Disable	禁用
+Enabled	已启用
+Disabled	已禁用
+None	无
+Other	其他
+Default	默认
+Set as default	设为默认
+Restore defaults	恢复默认
+Restore default settings	恢复默认设置
+More	更多
+More options	更多选项
+Advanced	高级
+Advanced settings	高级设置
+Basic	基础
+Update	更新
+Check for updates	检查更新
+Version	版本
+Install	安装
+Uninstall	卸载
+Download	下载
+Downloads	下载
+Upload	上传
+Import	导入
+Export	导出
+Extract	解压
+Compress	压缩
+Archive	归档
+Analyze	分析
+Scan	扫描
+Test	测试
+Info	信息
+Report	报告
+Preview	预览
+Image	图像
+Format	格式
+Encoding	编码
+Text	文本
+Color	颜色
+Font	字体
+Name	名称
+Type	类型
+Size	大小
+Time	时间
+Date	日期
+Path	路径
+Width	宽度
+Height	高度
+Mode	模式
+Status	状态
+State	状态
+Description	说明
+Category	类别
+Attributes	属性
+Modified	修改时间
+Created	创建时间
+Source	来源
+Destination	目标位置
+Target	目标
+Address	地址
+Data width	数据宽度
+Output	输出
+Input	输入
+Files	文件
+Folder	文件夹
+Folders	文件夹
+Comments	备注
+File name	文件名
+File type	文件类型
+Folder name	文件夹名
+Files of type	文件类型
+File size	文件大小
+Last modified	上次修改
+Name and location	名称和位置
+Ready	就绪
+Completed	已完成
+Warning	警告
+Error	错误
+Errors	错误
+Warnings	警告
+Message	消息
+Messages	消息
+Log	日志
+Logs	日志
+System	系统
+Help topics	帮助主题
+Documentation	文档
+Getting started	快速入门
+Quick start	快速入门
+Support	支持
+Feedback	反馈
+Release notes	发行说明
+Shortcut	快捷方式
+Keyboard shortcuts	键盘快捷键
+Keyboard	键盘
+Mouse	鼠标
+Performance	性能
+Network	网络
+Connection	连接
+Connect	连接
+Disconnect	断开
+Connected	已连接
+Disconnected	未连接
+Device	设备
+Devices	设备
+Device ID	设备编号
+Revision ID	修订编号
+Flash size	闪存容量
+Device Memory	设备存储器
+External Memory	外部存储器
+Memory display	存储器视图
+Binary File	二进制文件
+External Loader	外部加载器
+LiveUpdate	实时刷新
+Core State : No Memory Loaded	内核状态：未加载数据
+Connect under reset	复位时连接
+Program and Verify	烧录并校验
+Full chip erase	整片擦除
+Write protection	写保护
+Read protection	读保护
+Verify	校验
+Reset device	复位设备
+Memory	内存
+Storage	存储
+Data	数据
+Interface	界面
+Account	账户
+Privacy	隐私
+Security	安全
+Sign in	登录
+Sign out	退出登录
+Profile	个人资料
+User	用户
+Users	用户
+Password	密码
+Server	服务器
+Local	本地
+Remote	远程
+Manager	管理器
+Actions	操作
+Action	操作
+Selection	选择
+Project	项目
+New project	新建项目
+Build	构建
+Run	运行
+Debug	调试
+Console	控制台
+Terminal	终端
+Extensions	扩展
+Editor	编辑器
+Plugins	插件
+Configuration	配置
+Configure	配置
+Workspace	工作区
+Repository	仓库
+Create New Repository	新建仓库
+Open Existing Repository	打开已有仓库
+Clone Existing Repository	克隆已有仓库
+Commit	提交
+Branch	分支
+Merge	合并
+Clone	克隆
+Fetch	获取
+Pull	拉取
+Push	推送
+Add remote	添加远程仓库
+Changes	更改
+Staged changes	暂存的更改
+Unstaged changes	未暂存的更改
+Rescan	重新扫描
+Cache	缓存
+Reset all	全部重置
+General settings	常规设置
+Workspace settings	工作区设置
+New window	新建窗口
+New tab	新建标签页
+Close tab	关闭标签页
+Pin	固定
+Unpin	取消固定
+Do not show again	不再显示
+Reload window	重新加载窗口
+Save settings	保存设置
+Apply changes	应用更改
+Cancel changes	取消更改
+Progress	进度
+Overview	概览
+Select folder	选择文件夹
+Choose folder	选择文件夹
+Choose file	选择文件
+Show hidden files	显示隐藏文件
+Protect	保护
+Show preview	显示预览
+Offline	离线
+Online	在线
+Properties...	属性…
+Tasks	任务
+Active	活动
+Inactive	未激活
+Open Project	打开项目
+Options and settings	选项和设置
+Upload files	上传文件
+Remove all	全部移除
+Saving	正在保存
+Loading	加载中
+Please wait	请稍候
+Update available	有可用更新
+Remove from list	从列表中移除
+Summary	摘要
+Test connection	测试连接
+Copying	正在复制
+Moving	正在移动
+Extracting	正在解压
+Compressing	正在压缩
+Downloading	正在下载
+Uploading	正在上传
+Installing	正在安装
+Processing	正在处理
+Scanning	正在扫描
+Exporting	正在导出
+Importing	正在导入
+Updating	正在更新
+Connecting	正在连接
+Disconnected from server	已与服务器断开连接
+Connection failed	连接失败
+Connection timed out	连接超时
+Network error	网络错误
+Retry connection	重新连接
+Check connection	检查连接
+Reconnect	重新连接
+No connection	未连接
+Not connected	未连接
+No device connected	未连接设备
+Source location	源位置
+Source directory	源目录
+Destination directory	目标目录
+Target directory	目标目录
+Output directory	输出目录
+Output folder	输出文件夹
+Input directory	输入目录
+Input folder	输入文件夹
+Working directory	工作目录
+Current directory	当前目录
+Parent directory	上级目录
+Install location	安装位置
+Destination folder	目标文件夹
+Source folder	源文件夹
+Location	位置
+Open location	打开位置
+Browse files	浏览文件
+Browse folders	浏览文件夹
+Select directory	选择目录
+Select files	选择文件
+Show in folder	在文件夹中显示
+Open in File Explorer	在资源管理器中打开
+Show in Explorer	在资源管理器中显示
+Open file location	打开文件所在位置
+Open recent files	打开最近使用的文件
+Clear recent files	清空最近文件记录
+Save all files	保存所有文件
+Save selected	保存选中项
+Save to file	保存到文件
+Save current settings	保存当前设置
+Load settings	加载设置
+Revert changes	还原更改
+Discard changes	放弃更改
+Unsaved changes	未保存的更改
+Save changes?	保存更改？
+Do you want to save changes?	要保存更改吗？
+File already exists	文件已存在
+File not found	找不到文件
+Overwrite existing files	覆盖已有文件
+Overwrite	覆盖
+Read-only	只读
+Read only	只读
+File permissions	文件权限
+Last opened	上次打开
+File extension	文件扩展名
+Hidden files	隐藏文件
+File information	文件信息
+No files selected	未选择文件
+No items selected	未选择项目
+No results found	未找到结果
+Clear selection	清除选择
+Select none	取消全选
+Invert	反选
+Copy to clipboard	复制到剪贴板
+Copy link	复制链接
+Copy full path	复制完整路径
+Paste as plain text	粘贴为纯文本
+Remove selected	移除选中项
+Delete selected	删除选中项
+Move up	上移
+Move down	下移
+More actions	更多操作
+Open in new window	在新窗口中打开
+Open in new tab	在新标签页中打开
+Reopen closed tab	重新打开关闭的标签页
+Close other tabs	关闭其他标签页
+Close all tabs	关闭所有标签页
+Close all windows	关闭所有窗口
+Open workspace	打开工作区
+Save workspace	保存工作区
+Close workspace	关闭工作区
+Switch workspace	切换工作区
+Display preferences	显示偏好设置
+Display settings	显示设置
+Editor settings	编辑器设置
+User settings	用户设置
+Application settings	应用设置
+Font size	字号
+Font family	字体
+Line spacing	行距
+Line numbers	行号
+Show line numbers	显示行号
+Word wrap	自动换行
+Wrap text	文本换行
+Highlight	高亮
+Highlight all	全部高亮
+Match case	区分大小写
+Match whole word	全字匹配
+Whole words only	仅匹配完整单词
+Regular expression	正则表达式
+Use regular expressions	使用正则表达式
+Search in files	在文件中搜索
+Search results	搜索结果
+Search for	查找内容
+Replace with	替换为
+Find all	全部查找
+Case sensitive	区分大小写
+Go to line	转到行
+Select line	选择整行
+Indent	增加缩进
+Unindent	减少缩进
+Insert	插入
+Insert image	插入图片
+Insert link	插入链接
+Duplicate line	复制当前行
+Delete line	删除当前行
+Comment	注释
+Uncomment	取消注释
+Show whitespace	显示空白字符
+Tab size	制表符宽度
+Automatically save	自动保存
+Auto save	自动保存
+Auto update	自动更新
+Check for updates on startup	启动时检查更新
+Restart required	需要重启
+Restart now	立即重启
+Restart later	稍后重启
+Not now	暂不
+Remind me later	稍后提醒
+No updates available	暂无更新
+You are up to date	已是最新版本
+Changes saved	更改已保存
+Setup	安装设置
+Setup wizard	安装向导
+Welcome	欢迎
+License agreement	许可协议
+Accept	接受
+Decline	拒绝
+I agree	我同意
+I accept the agreement	我接受此协议
+Custom	自定义
+Custom installation	自定义安装
+Typical	典型
+Complete	完成
+Select components	选择组件
+Additional tasks	附加任务
+Create a desktop shortcut	创建桌面快捷方式
+Create a desktop icon	创建桌面图标
+Launch at startup	开机启动
+Start with Windows	随 Windows 启动
+Minimize to tray	最小化至托盘
+Show notifications	显示通知
+Notifications	通知
+Personalization	个性化
+Hotkeys	快捷键
+Shortcut key	快捷键
+Key bindings	按键绑定
+Default settings	默认设置
+Reset to default	重置为默认值
+Restore default	恢复默认值
+Use system default	使用系统默认设置
+System default	系统默认
+Dark mode	深色模式
+Light mode	浅色模式
+High contrast	高对比度
+Large icons	大图标
+Small icons	小图标
+List view	列表视图
+Details view	详细信息视图
+Fit to window	适应窗口
+Fit to screen	适应屏幕
+Actual pixels	实际像素
+Reset zoom	重置缩放
+Zoom level	缩放级别
+Rotate left	向左旋转
+Rotate right	向右旋转
+Flip horizontal	水平翻转
+Flip vertical	垂直翻转
+Resize	调整大小
+Crop	裁剪
+Resolution	分辨率
+Quality	质量
+Aspect ratio	宽高比
+Keep aspect ratio	保持宽高比
+Background color	背景色
+Foreground color	前景色
+Transparency	透明度
+Color space	色彩空间
+Layers	图层
+New layer	新建图层
+Opacity	不透明度
+Canvas	画布
+Effects	效果
+Filters	滤镜
+Render	渲染
+Rendering	正在渲染
+Video	视频
+Audio	音频
+Subtitles	字幕
+Track	轨道
+Tracks	轨道
+Timeline	时间轴
+Duration	时长
+Volume	音量
+Mute	静音
+Unmute	取消静音
+Playback	播放
+Playback speed	播放速度
+Play	播放
+Record	录制
+Start recording	开始录制
+Stop recording	停止录制
+Frame rate	帧率
+Bitrate	比特率
+Sample rate	采样率
+Channels	声道
+Hardware acceleration	硬件加速
+Encoder	编码器
+Decoder	解码器
+Convert	转换
+Convert all	全部转换
+Add to archive	添加到压缩包
+Extract here	解压到此处
+Extract files	解压文件
+Extract to	解压到
+Extract all	全部解压
+Open archive	打开压缩包
+Test archive	测试压缩包
+Archive format	压缩格式
+Compression level	压缩级别
+Compression method	压缩方式
+Dictionary size	字典大小
+Number of threads	线程数
+Split to volumes	分卷大小
+Encryption	加密
+Show password	显示密码
+Set password	设置密码
+Keep original files	保留原始文件
+Include subfolders	包含子文件夹
+All files	所有文件
+Text files	文本文件
+Start page	起始页
+Quick access	快速访问
+Address bar	地址栏
+Menu bar	菜单栏
+Navigation pane	导航窗格
+Command palette	命令面板
+View log	查看日志
+Clear log	清空日志
+Show log	显示日志
+Debug output	调试输出
+Output window	输出窗口
+Build all	全部构建
+Build project	构建项目
+Rebuild	重新构建
+Rebuild all	全部重新构建
+Clean	清理
+Clean project	清理项目
+Compile	编译
+Build and run	构建并运行
+Start debugging	启动调试
+Stop debugging	停止调试
+Step into	单步进入
+Step over	单步跳过
+Step out	单步跳出
+Run to cursor	运行到光标处
+Toggle breakpoint	切换断点
+Breakpoints	断点
+Watch	监视
+Call stack	调用堆栈
+Registers	寄存器
+Variables	变量
+Locals	局部变量
+Disassembly	反汇编
+Project settings	项目设置
+Project properties	项目属性
+New terminal	新建终端
+Open terminal	打开终端
+Run as administrator	以管理员身份运行
+Connect to target	连接目标
+Disconnect from target	断开目标连接
+Firmware	固件
+Firmware update	固件更新
+Flash memory	闪存
+Programming	正在烧录
+Erase	擦除
+Read	读取
+Write	写入
+Start address	起始地址
+End address	结束地址
+Data size	数据大小
+Device information	设备信息
+Serial number	序列号
+Baud rate	波特率
+Parity	校验位
+Data bits	数据位
+Stop bits	停止位
+Flow control	流量控制
+Serial port	串口
+Open port	打开端口
+Close port	关闭端口
+Send	发送
+Receive	接收
+Connection settings	连接设置
+Refresh list	刷新列表
+Create repository	新建仓库
+Clone repository	克隆仓库
+Open repository	打开仓库
+Clone Type	克隆方式
+Standard (Fast, Semi-Redundant, Hardlinks)	标准（快，部分冗余，使用硬链接）
+Full Copy (Slower, Redundant Backup)	完整复制（较慢，保留冗余备份）
+Shared (Fastest, Not Recommended, No Backup)	共享（最快，不推荐，无备份）
+Recursively clone submodules too	同时递归克隆子模块
+Initialize repository	初始化仓库
+Local repository	本地仓库
+Remote repository	远程仓库
+Current branch	当前分支
+Create branch	新建分支
+Switch branch	切换分支
+Delete branch	删除分支
+Merge branches	合并分支
+Commit message	提交说明
+Commit changes	提交更改
+Stage changes	暂存更改
+Unstage changes	取消暂存
+Stage all	全部暂存
+Unstage all	取消全部暂存
+Sign off	添加签署信息
+New commit	新建提交
+Amend last commit	修改上次提交
+Review changes	查看更改
+Show history	查看历史
+Show SSH Key	显示 SSH 密钥
+Repository options	仓库选项
+About Git Gui	关于 Git Gui
+Report a bug	报告问题
+View help	查看帮助
+User manual	用户手册
+Online help	在线帮助
+Keyboard shortcuts list	快捷键列表
+Read more	阅读更多
+Learn more	了解更多
+What's new	新版功能
+Troubleshooting	故障排查
+System information	系统信息
+Check for errors	检查错误
+Operation completed	操作完成
+Operation failed	操作失败
+Access denied	拒绝访问
+Permission denied	权限不足
+Invalid path	路径无效
+Not available	不可用
+Unknown	未知
+Unavailable	不可用
+Preparing	正在准备
+Waiting	等待中
+Pending	待处理
+Failed	失败
+Finished	已完成
+Running	运行中
+Stopped	已停止
+Paused	已暂停
+Idle	空闲

@@ -1,11 +1,11 @@
-# Build all executables, run checks, then package only the eight approved
-# binaries and the two text files. The script never uploads anything.
+# Build the suite and eight standalone apps, then package only approved files.
+# Local settings, user terminology, model weights and inference binaries stay out.
 [CmdletBinding()]
 param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$version = '2.0.0'
+$version = '2.0.1'
 $label = "ZeroTools-$version-win-x64"
 $dist = Join-Path $root 'dist'
 $target = Join-Path $dist $label
@@ -18,8 +18,10 @@ try {
     & .\build.cmd test
     if ($LASTEXITCODE -ne 0) { throw 'Verification failed. No release created.' }
     $null = New-Item -Path (Join-Path $target 'Standalone') -ItemType Directory
-    $entries = @('ZeroTools.exe','LICENSE','QuickStart.txt')
-    foreach ($name in @('Sweep','Space','Apps','Startup','Convert','Names','Pulse')) {
+    $null = New-Item -Path (Join-Path $target 'Licenses') -ItemType Directory
+    $entries = @('ZeroTools.exe','LICENSE','QuickStart.txt','ZeroLens.example.ini',
+        'Licenses/Apache-2.0.txt','Licenses/Leptonica-LICENSE.txt','Licenses/THIRD-PARTY.txt')
+    foreach ($name in @('Sweep','Space','Apps','Startup','Convert','Names','Pulse','Lens')) {
         $entries += "Standalone/Zero$name.exe"
     }
     foreach ($item in $entries) {
@@ -32,6 +34,8 @@ try {
                 throw "Wrong assembly or version at $from"
             }
             Copy-Item -LiteralPath $from -Destination $to
+        } elseif ($item.StartsWith('Licenses/')) {
+            Copy-Item -LiteralPath (Join-Path $root "vendor\ZeroLens\$file") -Destination $to
         } elseif ($item -eq 'QuickStart.txt') {
             $body = [IO.File]::ReadAllText((Join-Path $root $item))
             [IO.File]::WriteAllText($to, $body.Replace("`r`n","`n").Replace("`n","`r`n"), [Text.UTF8Encoding]::new($true))

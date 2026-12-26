@@ -82,6 +82,21 @@ internal static class Smoke
                 Click(view,"Pause");
                 Demand(sampling.IsEnabled,"sampling should resume");
             }
+            else if (keys[i]=="Lens")
+            {
+                Demand(sampling==null || !sampling.IsEnabled,"leaving the monitor for translation stops sampling");
+                var state=(TextBlock)view.FindName("LiveState");
+                var filter=(TextBox)view.FindName("Filter");
+                var rows=(StackPanel)view.FindName("Lines");
+                Demand(state.Text=="待选择" && ((TextBlock)view.FindName("Counts")).Text.Contains("733"),"translation starts idle in suite and standalone");
+                Demand(!((CheckBox)view.FindName("Follow")).IsChecked.Value && rows.Children.Count>=4,"translation preview, no implicit dialog tracking");
+                filter.Text="Save changes";
+                Demand(rows.Children.Count==1,"translation search");
+                Click(view,"ClearSearch");
+                Demand(rows.Children.Count>=4 && filter.Text=="","translation search cleared");
+                using(var payload=page.GetType().Assembly.GetManifestResourceStream("EnglishOcr"))
+                    Demand(payload!=null && payload.Length>4000000,"offline English OCR must be embedded");
+            }
             else if (keys[i]=="Space")
             {
                 Demand(sampling==null || !sampling.IsEnabled,"leaving monitor must stop the timer");

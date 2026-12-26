@@ -1,15 +1,21 @@
-# ZeroTools 2.0
+# ZeroTools 2.0.1
 
-Seven high-frequency portable Windows utilities in one 340 KB zero-dependency WPF executable. The interface is in **Simplified Chinese**, with English aliases supported in the `Ctrl + K` command palette.
+Eight portable Windows utilities in one WPF executable. The interface is in **Simplified Chinese**, with English aliases supported in the `Ctrl + K` command palette.
 
-[Download Windows x64 release](https://github.com/woaidaiwei1234/ZeroTools/releases/latest) · [Screenshots](docs/GALLERY.md) · [简体中文](README.md) · [References](docs/REFERENCES.md) · [MIT](LICENSE)
+[Download Windows x64 ZIP](https://github.com/woaidaiwei1234/ZeroTools/releases/download/v2.0.1/ZeroTools-2.0.1-win-x64.zip) · [Release notes and SHA-256](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v2.0.1) · [Screenshots](docs/GALLERY.md) · [简体中文](README.md) · [References](docs/REFERENCES.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/sweep-night.png">
-  <img src="docs/media/pulse.png" alt="ZeroTools 2.0 everyday Windows utilities">
+  <img src="docs/media/pulse.png" alt="ZeroTools 2.0.1 everyday Windows utilities">
 </picture>
 
-## Seven everyday tools
+## Get started
+
+Extract the ZIP into a writable folder and open `ZeroTools.exe`. Each utility is also available separately under `Standalone`. Press **Ctrl + 8** and select **打开示例** to try the live overlay. Offline OCR and the dictionary are included. The optional local model and its inference engine are separate downloads.
+
+If you use window tiling, the focus timer or the original text cleanup tool, keep [version 1.1.0](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v1.1.0) in a separate folder. Image resizing is now part of Convert.
+
+## Eight everyday tools
 
 | Shortcut | Tool | What it solves |
 | --- | --- | --- |
@@ -20,6 +26,7 @@ Seven high-frequency portable Windows utilities in one 340 KB zero-dependency WP
 | `Ctrl + 5` | [Convert](docs/media/convert.png) | Resize/compress and convert images (JPG/PNG/BMP/GIF/TIFF/ICO with in-memory size estimate), convert text encodings/JSON/CSV/Base64, and bridge local `ffmpeg.exe` for audio/video. |
 | `Ctrl + 6` | [Names](docs/media/names.png) | Batch rename up to 300 files in one folder with natural/time ordering, two-phase safe chained renumbering, and session undo. |
 | `Ctrl + 7` | [Pulse](docs/media/pulse.png) | Live CPU/RAM trends, memory growth comparison, drive free space, native TCP/UDP listening port table, and Restart Manager file-lock lookup (File Locksmith). |
+| `Ctrl + 8` | [Lens](docs/media/lens.png) | Overlay Simplified Chinese on an English window using local UI Automation, offline English OCR, custom terminology and optional Qwen3.6 35B. |
 
 The toolbar also provides a one-click **Awake** toggle (keeps display/system awake while open), **Always on Top**, **Reduce Transparency**, and **Light/Dark** mode.
 
@@ -27,13 +34,21 @@ The toolbar also provides a one-click **Awake** toggle (keeps display/system awa
 .\ZeroTools.exe --tool=sweep --dark --solid
 ```
 
+## Live translation
+
+Open the Lens page with **Ctrl + 8** or `--tool=lens`. Use **Ctrl + Alt + Z** on the target window, **F8** to toggle the original text and **Ctrl + Alt + X** to stop. The overlay passes clicks through. The page stays active when the suite is minimized. Switching tools ends the session. Run the suite or the standalone translator one at a time.
+
+The first OCR operation unpacks verified English components into a writable local data folder. OCR needs the x64 VC++ runtime. Copy [the example settings](ZeroLens.example.ini) to `ZeroLens.local.ini` beside your executable to select an existing local model, llama.cpp engine and data directory. The dictionary and OCR work without the model. See [third-party licences](vendor/ZeroLens/THIRD-PARTY.txt).
+
+OCR and color sampling can read the selected window. The controls-only mode avoids image capture. Custom input fields can be missed. Stop before opening private content. Review the original before committing changes.
+
 ## Build & Verify
 
 Requires Windows 10/11 x64 and the built-in .NET Framework 4.8 C# compiler (`csc.exe`, no Visual Studio or NuGet needed):
 
 ```powershell
-.\build.cmd           # Build suite + 7 standalone EXEs
-.\build.cmd test      # Run 144 unit checks + full smoke suite
+.\build.cmd           # Build suite + 8 standalone EXEs
+.\build.cmd test      # Run checks + full smoke suite
 .\tools\package.ps1   # Build, test, and package portable ZIP + SHA-256
 ```
 

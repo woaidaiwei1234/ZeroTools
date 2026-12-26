@@ -87,6 +87,7 @@ namespace Zero
                 RunShell(desk);
                 RunSweep(desk);
                 RunFind(desk);
+                RunLens(desk);
 #if SUITE || SPACE
                 RunSpace(desk);
 #endif

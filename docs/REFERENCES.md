@@ -21,4 +21,10 @@
 - `SHFileOperationW` / `SHQueryRecycleBinW` / `SHEmptyRecycleBinW`：安全移入回收站与回收站统计清理。
 - `Explorer\StartupApproved`：与 Windows 任务管理器同步的开机启动项启停标记。
 
-工具图标与小龙图案由项目内的向量路径绘制。所有预览都来自测试程序创建的虚构示例。上述参考项目及品牌各自独立，未对 ZeroTools 提供背书。
+## 随包资源
+
+各工具的导航图标使用向量路径。程序图标和侧栏头像由[项目中的小龙插图](../src/zero-desk/Common/Zero.png)生成。界面预览使用测试程序创建的虚构示例。
+
+实时汉化内置 Tesseract、Leptonica 和英文识别数据。[组件清单和许可](../vendor/ZeroLens/THIRD-PARTY.txt)列出了来源、版本与校验值。Qwen3.6 35B 和 llama.cpp 由用户在本机另行配置。
+
+上述参考项目及品牌各自独立，未对 ZeroTools 提供背书。

@@ -11,6 +11,9 @@
 *.exe
 *.dll
 *.zip
+!/vendor/ZeroLens/english-ocr-x64.zip
+ZeroLens.local.ini
+LensData/
 *.sha256
 .env
 .env.*

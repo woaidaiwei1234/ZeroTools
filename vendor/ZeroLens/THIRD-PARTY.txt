@@ -1,0 +1,32 @@
+ZeroTools 2.0.1 / ZeroLens   |   Third-party components
+
+ZeroTools.exe and ZeroLens.exe include the same English OCR archive.
+The worker verifies and unpacks it when it first needs OCR. The archive
+includes the licences below. The release also carries copies in Licenses.
+
+tesseract50.dll
+    Tesseract OCR engine. Apache License 2.0, see Apache-2.0.txt.
+    https://github.com/tesseract-ocr/tesseract
+
+leptonica-1.82.0.dll
+    Leptonica 1.82.0. Retain Leptonica-LICENSE.txt with the binaries.
+    https://github.com/DanBloomberg/leptonica/tree/1.82.0
+    https://raw.githubusercontent.com/DanBloomberg/leptonica/1.82.0/leptonica-license.txt
+
+These two native x64 binaries are redistributed unmodified from the Tesseract
+5.2.0 NuGet package. No .NET wrapper or installer is required by this program.
+    https://www.nuget.org/packages/Tesseract/5.2.0
+    https://github.com/charlesw/tesseract
+    Package SHA-256
+    202D82FC7C7D8384DF7DA57206D5E1F456CCDABD648C46E67CDFAA3A911D4795
+
+tessdata/eng.traineddata
+    Tesseract tessdata_fast, release 4.1.0, English only.
+    Apache License 2.0, see Apache-2.0.txt.
+    https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0
+    File SHA-256
+    7D4322BD2A7749724879683FC3912CB542F19906C83BCC1A52132556427170B2
+
+The optional external llama.cpp runtime and the existing Qwen3.6-35B-A3B
+UD-IQ4_XS model are used in place. Neither is part of this distribution.
+The host operating system supplies .NET Framework, Windows APIs and fonts.

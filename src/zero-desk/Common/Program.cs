@@ -15,8 +15,8 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("ZeroTools")]
 [assembly: AssemblyProduct("ZeroTools")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.0.1.0")]
+[assembly: AssemblyFileVersion("2.0.1.0")]
 
 namespace Zero
 {
@@ -27,6 +27,9 @@ namespace Zero
         {
             try
             {
+#if SUITE || LENS
+                if (ZeroLens.LensRuntime.RunWorker(Environment.GetCommandLineArgs().Skip(1).ToArray())) return;
+#endif
                 var app = Start();
                 app.Run(new Desk());
             }
@@ -66,13 +69,13 @@ namespace Zero
             Testing = testing;
             Style = (Style)Application.Current.FindResource(typeof(Window));
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            Icon = Art.Dragon(96, false);
+            Icon = Art.Dragon();
             root = (Grid)Ui.Resource("Shell");
             frame = new Grid { Background = Glass.Brush("Canvas") };
             WindowChrome.SetWindowChrome(this,chrome);
             frame.Children.Add(root);
             Content = frame;
-            Part<Image>("Badge").Source = Art.Dragon(128, false);
+            Part<Image>("Badge").Source = Icon;
 #if SUITE || SWEEP
             Pages.Add(new SweepPage());
 #endif
@@ -94,6 +97,9 @@ namespace Zero
 #if SUITE || PULSE
             Pages.Add(new PulsePage());
 #endif
+#if SUITE || LENS
+            Pages.Add(new LensPage());
+#endif
             bool combined = Pages.Count > 1;
             if (!combined)
             {
@@ -108,6 +114,11 @@ namespace Zero
                 if (fit <= 0) return;
                 root.LayoutTransform = fit < 1 ? new ScaleTransform(fit,fit) : Transform.Identity;
                 chrome.CaptionHeight = Math.Max(0,86*fit-6);
+                if (Pages.Count>=8)
+                {
+                    double navHeight=frame.ActualHeight/fit<705 ? 43 : 47;
+                    foreach(var item in Menu)if(item.Height!=navHeight)item.Height=navHeight;
+                }
                 sizeTimer.Stop();
                 if (Testing || lastWidth == 0) UpdateSurface(); else sizeTimer.Start();
             };
@@ -187,6 +198,7 @@ namespace Zero
                 case "Convert": return new[]{"#30C7A5","#0A877B"};
                 case "Names": return new[]{"#34D5CE","#018781"};
                 case "Pulse": return new[]{"#5B9AFF","#4749D9"};
+                case "Lens": return new[]{"#CF85FC","#7252DB"};
                 default: return new[]{"#8D9CB4","#435576"};
             }
         }

@@ -15,7 +15,7 @@ set "TMP=%TEMP%"
 set "REF=/r:System.dll /r:System.Core.dll /r:System.Xaml.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll"
 set "OPT=/nologo /utf8output /target:winexe /platform:x64 /optimize+ /warnaserror+ /codepage:65001 /langversion:5"
 set "D=src\zero-desk"
-set "APP=/win32manifest:%D%\app.manifest /win32icon:bin\zero.ico /resource:%D%\Common\Theme.xaml,Theme /resource:%D%\Common\Shell.xaml,Shell %D%\Common\*.cs"
+set "APP=/win32manifest:%D%\app.manifest /win32icon:bin\zero.ico /resource:bin\zero-avatar.png,Zero.png /resource:%D%\Common\Theme.xaml,Theme /resource:%D%\Common\Shell.xaml,Shell %D%\Common\*.cs"
 set "SWEEP=/resource:%D%\Sweep\Sweep.xaml,Sweep %D%\Sweep\*.cs"
 set "SPACE=/resource:%D%\Space\Space.xaml,Space %D%\Space\*.cs"
 set "APPS=/resource:%D%\Apps\Apps.xaml,Apps %D%\Apps\*.cs"
@@ -23,8 +23,11 @@ set "STARTUP=/resource:%D%\Startup\Startup.xaml,Startup %D%\Startup\*.cs"
 set "CONVERT=/resource:%D%\Convert\Convert.xaml,Convert %D%\Convert\*.cs"
 set "NAMES=/resource:%D%\Names\Names.xaml,Names %D%\Names\*.cs"
 set "PULSE=/resource:%D%\Pulse\Pulse.xaml,Pulse %D%\Pulse\*.cs"
-set "ALL=%SWEEP% %SPACE% %APPS% %STARTUP% %CONVERT% %NAMES% %PULSE%"
-call :compile /target:exe /out:bin\MakeIcon.exe %D%\Common\Art.cs %D%\Tests\MakeIcon.cs || goto failed
+set "LENSDIR=%D%\Lens"
+set "LENSREF=/r:System.Web.Extensions.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:"%FX%\WPF\UIAutomationTypes.dll" /r:"%FX%\WPF\UIAutomationClient.dll""
+set "LENS=%LENSREF% /resource:%LENSDIR%\Lens.xaml,Lens /resource:%LENSDIR%\TermEditor.xaml,TermEditor /resource:%LENSDIR%\terms.tsv,terms /resource:%LENSDIR%\prompt.txt,prompt /resource:vendor\ZeroLens\english-ocr-x64.zip,EnglishOcr %LENSDIR%\*.cs %LENSDIR%\Core\*.cs"
+set "ALL=%SWEEP% %SPACE% %APPS% %STARTUP% %CONVERT% %NAMES% %PULSE% %LENS%"
+call :compile /target:exe /out:bin\MakeIcon.exe /resource:%D%\Common\Zero.png,Zero.png %D%\Common\Art.cs %D%\Tests\MakeIcon.cs || goto failed
 bin\MakeIcon.exe || goto failed
 call :compile /define:SUITE /out:bin\ZeroTools.exe %APP% %ALL% || goto failed
 if /i "%~1"=="quick" goto ok
@@ -36,13 +39,15 @@ call :compile /define:STARTUP /out:bin\ZeroStartup.exe %APP% %STARTUP% || goto f
 call :compile /define:CONVERT /out:bin\ZeroConvert.exe %APP% %CONVERT% || goto failed
 call :compile /define:NAMES /out:bin\ZeroNames.exe %APP% %NAMES% || goto failed
 call :compile /define:PULSE /out:bin\ZeroPulse.exe %APP% %PULSE% || goto failed
+call :compile /define:LENS /out:bin\ZeroLens.exe %APP% %LENS% || goto failed
 if /i not "%~1"=="test" goto ok
 :preview
 call :compile /target:exe /define:SUITE,TEST /main:Zero.CheckEntry /out:bin\Checks.exe %APP% %ALL% %D%\Tests\Checks*.cs || goto failed
 bin\Checks.exe || goto failed
 if /i "%~1"=="preview" goto ok
 call :compile /target:exe /out:bin\Smoke.exe %D%\Tests\Smoke.cs || goto failed
-bin\Smoke.exe ZeroTools Sweep,Space,Apps,Startup,Convert,Names,Pulse || goto failed
+bin\Smoke.exe ZeroTools Sweep,Space,Apps,Startup,Convert,Names,Pulse,Lens || goto failed
+bin\Smoke.exe ZeroTools Lens --tool=lens --dark --solid || goto failed
 bin\Smoke.exe ZeroTools Pulse --tool=pulse --dark --solid || goto failed
 bin\Smoke.exe ZeroSweep Sweep || goto failed
 bin\Smoke.exe ZeroSpace Space || goto failed
@@ -51,6 +56,7 @@ bin\Smoke.exe ZeroStartup Startup || goto failed
 bin\Smoke.exe ZeroConvert Convert || goto failed
 bin\Smoke.exe ZeroNames Names || goto failed
 bin\Smoke.exe ZeroPulse Pulse || goto failed
+bin\Smoke.exe ZeroLens Lens || goto failed
 :ok
 echo ZeroTools build OK
 popd
