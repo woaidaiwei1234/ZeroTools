@@ -38,6 +38,94 @@ internal static class Smoke
         Demand(button.IsEnabled,"unavailable "+id);
         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
+    static async Task<FrameworkElement> OpenEfficiency(Grid shell,FrameworkElement view,string term)
+    {
+        Click(shell,"Find");
+        var input=(TextBox)shell.FindName("Query");
+        input.Text=term;
+        var hits=(StackPanel)shell.FindName("Matches");
+        Demand(hits.Children.Count>0,"no command hit for "+term);
+        ((Button)hits.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Task.Delay(60);
+        var content=(FrameworkElement)((ContentControl)view.FindName("Workbench")).Content;
+        Demand(content!=null && content.IsVisible && !input.IsVisible,"open efficiency workspace "+term);
+        return content;
+    }
+    static async Task ExerciseEfficiency(Grid shell,FrameworkElement view)
+    {
+        Demand(((Grid)view.FindName("Catalog")).IsVisible,"catalog is initially visible");
+        var words=await OpenEfficiency(shell,view,"去重");
+        var original=(TextBox)words.FindName("Input");
+        original.Text=new string('a',6100);
+        Demand(!((Button)words.FindName("Example")).IsEnabled && ((Button)words.FindName("Clear")).IsEnabled,
+            "long input protected before the preview timer");
+        original.Text="a\r\nb\r\na";
+        Demand(((TextBox)words.FindName("Output")).Text=="a\r\nb","real suite word tools");
+        var links=await OpenEfficiency(shell,view,"提取链接");
+        original.Text="[A](https://example.org/a)和[B](https://example.org/b)";
+        Demand(((TextBox)links.FindName("Output")).Text=="https://example.org/a\r\nhttps://example.org/b",
+            "adjacent Markdown destinations in the real application");
+        string folder=Path.GetFullPath(Path.Combine("test-output","efficiency-"+Guid.NewGuid().ToString("N")));
+        Directory.CreateDirectory(folder);
+        var a=Path.Combine(folder,"A");
+        var b=Path.Combine(folder,"B");
+        Directory.CreateDirectory(a);Directory.CreateDirectory(b);
+        string file=Path.Combine(a,"sample.txt");
+        string other=Path.Combine(b,"sample.txt");
+        try
+        {
+            File.WriteAllBytes(file,new byte[]{97,98,99});
+            var hash=await OpenEfficiency(shell,view,"sha256");
+            ((TextBox)hash.FindName("Path")).Text=file;
+            Click(hash,"Run");
+            await Until(()=>((FrameworkElement)hash.FindName("Inputs")).IsEnabled,"hash progress did not finish");
+            Demand(((TextBox)hash.FindName("Actual")).Text=="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","actual hash in suite");
+            File.WriteAllBytes(other,new byte[]{97,98,100});
+            var folders=await OpenEfficiency(shell,view,"双目录对比");
+            ((TextBox)folders.FindName("LeftPath")).Text=a;
+            ((TextBox)folders.FindName("RightPath")).Text=b;
+            Click(folders,"Run");
+            await Until(()=>((FrameworkElement)folders.FindName("Inputs")).IsEnabled,"folder comparison did not finish");
+            var table=(DataGrid)folders.FindName("Table");
+            Demand(table.Items.Count==1 && table.Items[0].ToString().Contains("SHA-256 不同"),"same size, different bytes");
+            Click(folders,"Run");
+            Demand(((TextBlock)folders.FindName("Count")).Text.Contains("上次结果") &&
+                !((Button)folders.FindName("Copy")).IsEnabled,"recheck never exports unverified rows");
+            await Until(()=>((FrameworkElement)folders.FindName("Inputs")).IsEnabled,"folder recheck failed");
+            Demand(((Button)folders.FindName("Copy")).IsEnabled,"a fresh comparison permits copying again");
+            table.SelectedIndex=0;
+            Click(folders,"Inspect");
+            await Task.Delay(80);
+            var diff=(FrameworkElement)((ContentControl)view.FindName("Workbench")).Content;
+            Demand(((TextBox)diff.FindName("LeftText")).Text=="abc" && ((TextBox)diff.FindName("RightText")).Text=="abd" &&
+                ((DataGrid)diff.FindName("Table")).Items.Count==1,"open changed files as text");
+            var changes=(DataGrid)diff.FindName("Table");
+            ((TextBox)diff.FindName("LeftText")).Text="one\u2028before";
+            ((TextBox)diff.FindName("RightText")).Text="one\u2028after";
+            Click(diff,"Compare");
+            changes.SelectedIndex=-1;
+            Click(diff,"Previous");
+            Demand(changes.SelectedIndex==1 && ((TextBox)diff.FindName("LeftText")).SelectedText=="before",
+                "previous from an empty selection highlights the final change");
+        }
+        finally
+        {
+            File.Delete(file);File.Delete(other);
+            Directory.Delete(a);Directory.Delete(b);Directory.Delete(folder);
+        }
+        var screen=await OpenEfficiency(shell,view,"ocr");
+        Demand(((Image)screen.FindName("Photo")).Source==null && !((Button)screen.FindName("Read")).IsEnabled,"idle OCR");
+        var hold=(CheckBox)screen.FindName("WaitForEnter");
+        Demand(hold.IsVisible && hold.IsChecked==false && hold.IsEnabled,"screen confirmation starts off");
+        hold.IsChecked=true;
+        Demand(((Image)screen.FindName("Photo")).Source==null,"arming confirmation never samples the screen");
+        Click(screen,"Example");Click(screen,"Read");
+        await Until(()=>((Button)screen.FindName("Grab")).IsEnabled,"English OCR child did not finish");
+        Demand(((TextBox)screen.FindName("OcrText")).Text=="Hello ZeroTools\r\nOffline text sample 2026","actual offline OCR result");
+        Demand(hold.IsEnabled && hold.IsChecked==true,"screen confirmation survives an OCR run");
+        Click(view,"Back");
+        Demand(((Grid)view.FindName("Catalog")).IsVisible,"back to catalog");
+    }
     static async Task Exercise(Window window, string[] keys)
     {
         var pages = (IList)Field(window,"Pages");
@@ -69,7 +157,9 @@ internal static class Smoke
             Demand(view.IsLoaded && view.ActualWidth>550 && view.ActualHeight>300,"layout "+keys[i]);
             Demand((string)Field(page,"ToolKey")==keys[i],"unexpected tool");
             Click(shell,"Help");
-            Demand(((TextBlock)shell.FindName("HelpText")).Text.Length>80,"contextual help "+keys[i]);
+            var help=((TextBlock)shell.FindName("HelpText")).Text;
+            var version=window.GetType().Assembly.GetName().Version.ToString(3);
+            Demand(help.Length>80 && help.Contains(version),"contextual help and version "+keys[i]);
             Click(shell,"Dismiss");
             if (keys[i]=="Pulse")
             {
@@ -81,6 +171,11 @@ internal static class Smoke
                 Demand(!sampling.IsEnabled,"pause should stop sampling");
                 Click(view,"Pause");
                 Demand(sampling.IsEnabled,"sampling should resume");
+            }
+            else if (keys[i]=="Efficiency")
+            {
+                Demand(sampling==null || !sampling.IsEnabled,"monitor stays idle in the efficiency center");
+                await ExerciseEfficiency(shell,view);
             }
             else if (keys[i]=="Lens")
             {
@@ -161,6 +256,16 @@ internal static class Smoke
         bool ok=false;
         w.Loaded += async delegate {
             try {
+                if(args[0].EndsWith("ZeroTools-Preview",StringComparison.OrdinalIgnoreCase))
+                    Demand((string)Field(Field(w,"Current"),"ToolKey")=="Efficiency" && w.Title.Contains("本机预览"),
+                        "preview starts on its own marked home page");
+                else
+                {
+                    Demand(!w.Title.Contains("本机预览"),"release has no preview title");
+                    if(args.Length==2)
+                        Demand((string)Field(Field(w,"Current"),"ToolKey")==args[1].Split(',')[0],
+                            "release default page matches the first tool");
+                }
                 if(args.Length==2) await Exercise(w,args[1].Split(','));
                 else
                 {

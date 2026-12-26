@@ -1,0 +1,109 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.Resources>
+    <Style x:Key="Editor" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+      <Setter Property="VerticalContentAlignment" Value="Top"/>
+      <Setter Property="Padding" Value="12,11"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="AcceptsReturn" Value="True"/>
+      <Setter Property="AcceptsTab" Value="False"/>
+      <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="UndoLimit" Value="20"/>
+    </Style>
+  </Grid.Resources>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Border Padding="1,2,0,0" Margin="0,0,0,14">
+    <Grid Height="35">
+      <StackPanel x:Name="SortOptions" Orientation="Horizontal">
+        <TextBlock Text="排列方式" Style="{DynamicResource Note}" Margin="0,0,10,0"/>
+        <ComboBox x:Name="Order" Width="129" SelectedIndex="0" AutomationProperties.Name="行排序方式">
+          <ComboBoxItem Content="原始顺序"/><ComboBoxItem Content="升序排列"/><ComboBoxItem Content="降序排列"/>
+        </ComboBox>
+        <CheckBox x:Name="Unique" IsChecked="True" Content="删除重复行" Margin="25,0,0,0"/>
+        <CheckBox x:Name="IgnoreCase" Content="忽略大小写" Margin="21,0,0,0"/>
+        <CheckBox x:Name="SkipBlank" IsChecked="True" Content="跳过空行" Margin="21,0,0,0"/>
+      </StackPanel>
+      <StackPanel x:Name="SpaceOptions" Orientation="Horizontal" Visibility="Collapsed">
+        <CheckBox x:Name="Trim" Content="去掉行首行尾空白" IsChecked="True"/>
+        <CheckBox x:Name="Compact" Content="连续空白合为一个空格" IsChecked="True" Margin="24,0,0,0"/>
+        <CheckBox x:Name="RemoveEmpty" Content="删除空行" IsChecked="True" Margin="24,0,0,0"/>
+      </StackPanel>
+      <DockPanel x:Name="LinkOptions" Visibility="Collapsed">
+        <CheckBox x:Name="UniqueLinks" Content="删除重复链接" IsChecked="True" DockPanel.Dock="Left" Margin="0,0,24,0"/>
+        <TextBlock Text="识别 http://、https:// 和 www. 开头的网址，不访问链接。" Style="{DynamicResource Note}"/>
+      </DockPanel>
+      <TextBlock x:Name="StatsOptions" Style="{DynamicResource Note}" Text="按 Unicode 码点统计字符。换行符只计入字节数。" Visibility="Collapsed"/>
+    </Grid>
+  </Border>
+  <Grid Grid.Row="1">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="22"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Border Padding="0">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,10">
+          <Button x:Name="Clear" DockPanel.Dock="Right" Content="清空" Style="{DynamicResource Plain}"/>
+          <Button x:Name="Example" DockPanel.Dock="Right" Content="填入示例" Style="{DynamicResource Plain}"/>
+          <TextBlock Text="原文" Style="{DynamicResource H2}"/>
+        </DockPanel>
+        <Grid Grid.Row="1">
+          <TextBox x:Name="Input" Style="{StaticResource Editor}" AutomationProperties.Name="文字工具原文"/>
+          <TextBlock x:Name="Placeholder" Style="{DynamicResource Note}" Text="输入文字或按 Ctrl + V 粘贴" VerticalAlignment="Top" Margin="13,12,11,0" IsHitTestVisible="False"/>
+        </Grid>
+        <TextBlock x:Name="OriginalCount" Grid.Row="2" Margin="1,11,0,0" Style="{DynamicResource Note}"/>
+      </Grid>
+    </Border>
+    <Border Grid.Column="2" Padding="0">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,10">
+          <Button x:Name="Copy" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Content="复制结果"/>
+          <Button x:Name="UseOutput" DockPanel.Dock="Right" Margin="0,0,6,0" Style="{DynamicResource Plain}" Content="用作原文" ToolTip="将结果填回左侧，可按 Ctrl + Z 撤销"/>
+          <TextBlock x:Name="ResultTitle" Style="{DynamicResource H2}"/>
+        </DockPanel>
+        <TextBox x:Name="Output" Grid.Row="1" Style="{StaticResource Editor}" IsReadOnly="True" AutomationProperties.Name="处理结果"/>
+        <Border x:Name="Metrics" Grid.Row="1" Background="{DynamicResource Panel}" BorderThickness="1" BorderBrush="{DynamicResource Hairline}" CornerRadius="6" Padding="19,4" Visibility="Collapsed">
+          <UniformGrid Columns="1" Rows="6">
+            <Border BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,0,1">
+              <DockPanel VerticalAlignment="Center">
+                <TextBlock DockPanel.Dock="Left" Text="字符数" Foreground="{DynamicResource Ink}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="Characters" Style="{DynamicResource Metric}" Foreground="{DynamicResource Violet}" FontSize="24" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </DockPanel>
+            </Border>
+            <Border BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,0,1">
+              <DockPanel VerticalAlignment="Center">
+                <TextBlock DockPanel.Dock="Left" Text="不含空白" Foreground="{DynamicResource Secondary}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="NonSpace" Style="{DynamicResource Metric}" Foreground="{DynamicResource Ink}" FontSize="20" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </DockPanel>
+            </Border>
+            <Border BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,0,1">
+              <DockPanel VerticalAlignment="Center">
+                <TextBlock DockPanel.Dock="Left" Text="汉字" Foreground="{DynamicResource Secondary}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="Han" Style="{DynamicResource Metric}" Foreground="{DynamicResource Ink}" FontSize="20" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </DockPanel>
+            </Border>
+            <Border BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,0,1">
+              <DockPanel VerticalAlignment="Center">
+                <TextBlock DockPanel.Dock="Left" Text="英文单词" Foreground="{DynamicResource Secondary}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="English" Style="{DynamicResource Metric}" Foreground="{DynamicResource Ink}" FontSize="20" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </DockPanel>
+            </Border>
+            <Border BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,0,1">
+              <DockPanel VerticalAlignment="Center">
+                <TextBlock DockPanel.Dock="Left" Text="行数" Foreground="{DynamicResource Secondary}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="Lines" Style="{DynamicResource Metric}" Foreground="{DynamicResource Ink}" FontSize="20" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </DockPanel>
+            </Border>
+            <Border BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,0,0">
+              <DockPanel VerticalAlignment="Center">
+                <TextBlock DockPanel.Dock="Left" Text="UTF-8 字节" Foreground="{DynamicResource Secondary}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="Bytes" Style="{DynamicResource Metric}" Foreground="{DynamicResource Ink}" FontSize="20" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </DockPanel>
+            </Border>
+          </UniformGrid>
+        </Border>
+        <TextBlock x:Name="ResultCount" Grid.Row="2" Margin="1,11,0,0" Style="{DynamicResource Note}"/>
+      </Grid>
+    </Border>
+  </Grid>
+  <TextBlock x:Name="Status" Grid.Row="2" Style="{DynamicResource Note}" Margin="4,12,0,1"/>
+</Grid>

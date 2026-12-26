@@ -1,0 +1,116 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Border Margin="0,2,0,20">
+    <DockPanel>
+      <Button x:Name="Grab" Style="{DynamicResource Primary}" Content="框选截图" MinWidth="112" DockPanel.Dock="Left" Margin="0,0,14,0"/>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+        <Button x:Name="Example" Style="{DynamicResource Plain}" Content="示例图" ToolTip="载入程序生成的英文图片和色板"/>
+        <Button x:Name="Open" Content="打开图片" Margin="6,0,0,0"/>
+        <Button x:Name="Paste" Content="粘贴图片" Margin="8,0,0,0" ToolTip="从剪贴板读取图片"/>
+        <Button x:Name="Clear" Style="{DynamicResource Plain}" Content="清空" Margin="5,0,0,0"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal">
+        <CheckBox x:Name="WaitForEnter" Content="移开指针后按回车" IsChecked="False" MinHeight="28" MinWidth="132"
+                  ToolTip="拖选或点取后先固定位置，移开鼠标，等指针光晕消失再按回车。此选项在四个屏幕工具间共享。"
+                  AutomationProperties.HelpText="启用后，框选或点取时先锁定位置，移开鼠标并按回车确认。"/>
+        <TextBlock Style="{DynamicResource Note}" Text="右键或 Esc 取消" Margin="12,0,0,0"/>
+      </StackPanel>
+    </DockPanel>
+  </Border>
+  <Grid Grid.Row="1">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition Width="22"/><ColumnDefinition MinWidth="302"/></Grid.ColumnDefinitions>
+    <Border Padding="0">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+        <DockPanel Margin="1,1,1,13">
+          <TextBlock Text="图片预览" Style="{DynamicResource H2}" DockPanel.Dock="Left"/>
+          <TextBlock x:Name="Dimensions" Style="{DynamicResource Note}" HorizontalAlignment="Right" Margin="10,0,0,0"/>
+        </DockPanel>
+        <Border x:Name="DropZone" Grid.Row="1" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Hairline}" BorderThickness="1" CornerRadius="7" AllowDrop="True" Padding="9">
+          <Grid>
+            <Image x:Name="Photo" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="本次选区或载入的图片"/>
+            <StackPanel x:Name="Placeholder" VerticalAlignment="Center" HorizontalAlignment="Center">
+              <Viewbox Width="148" Height="99" Margin="0,0,0,19">
+                <Canvas Width="150" Height="100">
+                  <Rectangle Width="104" Height="69" RadiusX="9" RadiusY="9" Canvas.Left="23" Canvas.Top="15" Fill="{DynamicResource FocusGradient}"/>
+                  <Path Data="M24,68 L48,43 Q52,39 57,44 L75,63 94,50 Q98,47 102,51 L126,74 Q126,83 117,83 H32 Q24,83 24,76 Z" Fill="{DynamicResource Ring}"/>
+                  <Ellipse Width="15" Height="15" Canvas.Left="81" Canvas.Top="28" Fill="{DynamicResource Plot}" Opacity=".7"/>
+                  <Rectangle Canvas.Left="13" Canvas.Top="7" Width="124" Height="86" RadiusX="10" RadiusY="10" Stroke="{DynamicResource Plot}" StrokeDashArray="3,3" StrokeThickness="1.5"/>
+                  <Path Data="M13,19 V7 H25 M125,7 H137 V19 M13,81 V93 H25 M125,93 H137 V81" Stroke="{DynamicResource Violet}" StrokeThickness="3" StrokeLineJoin="Round"/>
+                  <Path Data="M105,62 L110,89 116,82 124,95 130,91 122,79 132,77 Z" Fill="{DynamicResource Plot}" Stroke="{DynamicResource Panel}" StrokeThickness="2" StrokeLineJoin="Round"/>
+                </Canvas>
+              </Viewbox>
+              <TextBlock x:Name="EmptyTitle" Style="{DynamicResource H2}" FontSize="16" HorizontalAlignment="Center"/>
+              <TextBlock Text="也可拖入本机图片，或先试试示例图" Style="{DynamicResource Note}" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+    <Border Grid.Column="2" Padding="0">
+      <Grid>
+        <Grid x:Name="ImageActions">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock x:Name="ActionTitle" Style="{DynamicResource H2}"/>
+          <TextBlock x:Name="ActionHint" Grid.Row="1" Style="{DynamicResource Note}" Margin="0,11,0,8" TextWrapping="Wrap" LineHeight="22"/>
+          <Border Grid.Row="2" Padding="0,14" BorderThickness="0,1" BorderBrush="{DynamicResource Hairline}" VerticalAlignment="Center">
+            <StackPanel>
+              <DockPanel>
+                <Button x:Name="ClosePins" DockPanel.Dock="Right" Style="{DynamicResource Plain}" Content="关闭全部" Padding="4,0" MinHeight="23" FontSize="12"/>
+                <TextBlock x:Name="PinCount" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              </DockPanel>
+              <TextBlock Text="拖动调整位置，滚轮缩放，Esc 关闭" Style="{DynamicResource Note}" FontSize="12" Margin="0,6,0,0"/>
+            </StackPanel>
+          </Border>
+          <StackPanel Grid.Row="3" Margin="0,12,0,0">
+            <Button x:Name="PinImage" Content="将当前图片置顶" Foreground="{DynamicResource Violet}" Background="{DynamicResource Lilac}"/>
+            <UniformGrid Columns="2" Rows="1" Margin="0,9,0,0">
+              <Button x:Name="CopyImage" Content="复制图片" Margin="0,0,4,0"/>
+              <Button x:Name="Save" Content="另存 PNG" Margin="4,0,0,0"/>
+            </UniformGrid>
+          </StackPanel>
+        </Grid>
+        <Grid x:Name="ColorActions" Visibility="Collapsed">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <DockPanel>
+            <Button x:Name="Center" DockPanel.Dock="Right" Style="{DynamicResource Plain}" Content="取图中心色" Padding="7,4" MinHeight="28"/>
+            <TextBlock Text="颜色值" Style="{DynamicResource H2}"/>
+          </DockPanel>
+          <Border x:Name="Swatch" Grid.Row="1" CornerRadius="7" BorderThickness="1" BorderBrush="{DynamicResource Hairline}" Margin="0,13">
+            <TextBlock x:Name="ColorTip" Style="{DynamicResource Note}" Text="在屏幕或左侧图片上选一点" HorizontalAlignment="Center"/>
+          </Border>
+          <StackPanel Grid.Row="2">
+            <TextBlock Text="HEX" Style="{DynamicResource Note}" Margin="0,0,0,5"/>
+            <DockPanel>
+              <Button x:Name="CopyHex" DockPanel.Dock="Right" Content="复制" Margin="8,0,0,0" AutomationProperties.Name="复制 HEX"/>
+              <TextBox x:Name="Hex" FontFamily="Consolas" IsReadOnly="True" AutomationProperties.Name="HEX 颜色值"/>
+            </DockPanel>
+            <TextBlock Text="RGB" Style="{DynamicResource Note}" Margin="0,12,0,5"/>
+            <DockPanel>
+              <Button x:Name="CopyRgb" DockPanel.Dock="Right" Content="复制" Margin="8,0,0,0" AutomationProperties.Name="复制 RGB"/>
+              <TextBox x:Name="Rgb" FontFamily="Consolas" IsReadOnly="True" AutomationProperties.Name="RGB 颜色值"/>
+            </DockPanel>
+          </StackPanel>
+        </Grid>
+        <Grid x:Name="TextActions" Visibility="Collapsed">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <DockPanel Margin="0,0,0,12">
+            <TextBlock Text="识别结果" Style="{DynamicResource H2}" DockPanel.Dock="Left"/>
+            <TextBlock Text="离线英文识别" Foreground="{DynamicResource Success}" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+          </DockPanel>
+          <Grid Grid.Row="1">
+            <TextBox x:Name="OcrText" VerticalContentAlignment="Top" Padding="11,9" TextWrapping="Wrap" AcceptsReturn="True"
+                     FontSize="15" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="可编辑的英文识别结果" IsUndoEnabled="False"/>
+            <TextBlock x:Name="TextTip" Text="框选英文或载入图片后识别。" Style="{DynamicResource Note}" Margin="12,10,10,0" VerticalAlignment="Top" IsHitTestVisible="False"/>
+          </Grid>
+          <UniformGrid Grid.Row="2" Columns="2" Rows="1" Margin="0,12,0,0">
+            <Button x:Name="Read" Content="识别当前图" Margin="0,0,4,0" Padding="8,6"/>
+            <Button x:Name="CopyText" Content="复制文字" Style="{DynamicResource Primary}" Margin="4,0,0,0" Padding="8,6"/>
+          </UniformGrid>
+        </Grid>
+      </Grid>
+    </Border>
+  </Grid>
+  <TextBlock x:Name="Status" Grid.Row="2" Style="{DynamicResource Note}" Margin="4,12,0,1"/>
+</Grid>

@@ -51,10 +51,10 @@ namespace Zero
             var holder=(FrameworkElement)desk.Content;
             var nav=desk.Menu.Last().TranslatePoint(new Point(0,desk.Menu.Last().ActualHeight),holder);
             var foot=desk.Part<TextBlock>("SideTip").TranslatePoint(new Point(0,0),holder);
-            Check(nav.Y<foot.Y-4,"translation navigation remains visible at minimum size");
+            Check(nav.Y<foot.Y-4,"last navigation item remains visible at minimum size");
             var railScroll=VisualTreeHelper.GetParent(desk.Part<StackPanel>("Nav"));
             while(railScroll!=null && !(railScroll is ScrollViewer))railScroll=VisualTreeHelper.GetParent(railScroll);
-            Check(railScroll!=null && ((ScrollViewer)railScroll).ScrollableHeight<1,"all eight tools fit without scrolling at minimum size");
+            Check(railScroll!=null && ((ScrollViewer)railScroll).ScrollableHeight<1,"all nine tools fit without scrolling at minimum size");
             desk.Appearance(true,true);
             Capture(desk,"lens-compact-night",910,570);
             desk.Appearance(false,false);

@@ -33,7 +33,7 @@ namespace Zero
             var button=Part<Button>(id);
             var path=new Path { Data=Geometry.Parse(glyph), Stretch=Stretch.Uniform,
                 StrokeLineJoin=PenLineJoin.Round, StrokeStartLineCap=PenLineCap.Round, StrokeEndLineCap=PenLineCap.Round,
-                StrokeThickness=size<=14 ? 1.5 : 1.7, Width=size,Height=size,VerticalAlignment=VerticalAlignment.Center,
+                StrokeThickness=size<=14 ? 1.15 : 1.5, Width=size,Height=size,VerticalAlignment=VerticalAlignment.Center,
                 HorizontalAlignment=HorizontalAlignment.Center };
             path.SetBinding(Path.StrokeProperty,new System.Windows.Data.Binding("Foreground") { Source=button });
             button.Content=path;
@@ -48,8 +48,8 @@ namespace Zero
             WindowChrome.SetIsHitTestVisibleInChrome(Part<Grid>("Overlay"),true);
             IconButton("FindSmall",SearchGlyph,"搜索命令   Ctrl + K",17);
             IconButton("Help",HelpGlyph,"使用说明   F1",18);
-            IconButton("HideWindow","M1,6 H13","最小化",13);
-            IconButton("Exit","M1,1 L13,13 M1,13 L13,1","关闭",13);
+            IconButton("HideWindow","M1,6 H13","最小化",12);
+            IconButton("Exit","M1,1 L13,13 M1,13 L13,1","关闭",12);
             UpdateActions();
             Part<Button>("HideWindow").Click+=delegate { SystemCommands.MinimizeWindow(this); };
             Part<Button>("Exit").Click+=delegate { Close(); };
@@ -97,10 +97,10 @@ namespace Zero
         void UpdateActions()
         {
             bool max=WindowState==WindowState.Maximized;
-            IconButton("Zoom",max?"M1,4 H10 V13 H1 Z M4,4 V1 H13 V10 H10":"M1,1 H13 V13 H1 Z",max?"还原":"最大化",13);
+            IconButton("Zoom",max?"M1,4 H10 V13 H1 Z M4,4 V1 H13 V10 H10":"M1,1 H13 V13 H1 Z",max?"还原":"最大化",12);
             IconButton("Awake",AwakeGlyph,AwakeOn?"关闭防休眠":"保持不休眠（Awake）",17,AwakeOn);
             IconButton("Pin",PinGlyph,Topmost?"取消置顶":"窗口置顶",17,Topmost);
-            IconButton("Reduce",TransparencyGlyph,Glass.Solid?"开启玻璃效果":"减少透明度",18,Glass.Solid);
+            IconButton("Reduce",TransparencyGlyph,Glass.Solid?"恢复透明度":"减少透明度",18,Glass.Solid);
             IconButton("Night",Glass.Dark?DayGlyph:NightGlyph,Glass.Dark?"切换到浅色":"切换到深色",18);
         }
         bool SheetOpen { get { return Part<Grid>("Overlay").Visibility==Visibility.Visible; } }
@@ -125,7 +125,11 @@ namespace Zero
                 Part<TextBlock>("HelpText").Text=Current.Help+
                     "\n\nCtrl + K 搜索工具和操作。Ctrl + F 定位本页筛选框（如有）。"+(Pages.Count>1?"Ctrl + 1 到 "+Pages.Count+" 切换工具。":"")+
                     "\n顶栏咖啡杯图标可一键保持系统与屏幕不休眠（关闭窗口自动释放）。切换外观仅在本次运行中有效。"+
-                    "\n\nZeroTools 2.0.1   ·   本机处理，无需登录。";
+#if PREVIEW
+                    "\n\nZeroTools 效率中心本机预览   ·   基于 "+Program.ReleaseVersion+"。";
+#else
+                    "\n\nZeroTools "+Program.ReleaseVersion+"   ·   本机处理，无需登录。";
+#endif
                 Part<ScrollViewer>("HelpPane").ScrollToTop();
                 Part<Button>("Dismiss").Focus();
             }
@@ -150,6 +154,7 @@ namespace Zero
                 case "Startup": return "开机 启动 自启 加速 后台 autorun startup boot disable";
                 case "Convert": return "格式 转换 图片 压缩 缩放 尺寸 图标 文本 编码 音视频 utf8 gbk json csv tsv base64 ico bmp tiff gif mp3 mp4 wav flac ffmpeg convert resize";
                 case "Names": return "文件 批量 重命名 序号 替换 撤销 rename";
+                case "Efficiency": return "效率中心 生产力 productivity toolkit";
                 case "Pulse": return "cpu ram memory process port tcp udp netstat lock file locksmith 内存 性能 监控 进程 磁盘 处理器 任务管理器 端口 监听 文件占用 解除占用";
                 case "Lens": return "实时翻译 英文 中文 英译中 一键汉化 翻译 文字识别 术语表 窗口 浮层 OCR qwen 35b translation translate overlay localization";
                 default: return "";
@@ -162,6 +167,23 @@ namespace Zero
             Part<StackPanel>("Matches").Children.Clear();
             hits.Clear();
             string[] words=query.Text.Split(new[]{' ','\t','　'},StringSplitOptions.RemoveEmptyEntries);
+#if SUITE
+            var hub=Pages.OfType<EfficiencyPage>().Single();
+            Action addTools=delegate {
+                foreach(var tool in EfficiencyPage.Tools)
+                {
+                    var choice=tool;
+                    AddHit(words,tool.Name,tool.GroupKey,tool.Icon,tool.Keywords,"效率中心 / "+tool.Group,
+                        delegate {
+                            ShowPage(Pages.IndexOf(hub));
+                            if(Current==hub)hub.OpenTool(choice);
+                        },!Current.Writing || Current==hub);
+                }
+            };
+            bool direct=words.Length>0 && EfficiencyPage.Tools.Any(t=>t.Matches(words)) &&
+                !Pages.Any(p=>words.All(w=>p.Title.IndexOf(w,StringComparison.OrdinalIgnoreCase)>=0));
+            if(direct)addTools();
+#endif
             for(int i=0;i<Pages.Count;i++)
             {
                 int index=i;
@@ -170,6 +192,9 @@ namespace Zero
                 AddHit(words,p.Title,p.ToolKey,p.Icon,p.Description+" "+Keywords(p.ToolKey),
                     p==Current?"当前工具":("Ctrl + "+slot),delegate { ShowPage(index); },!Current.Writing || p==Current);
             }
+#if SUITE
+            if(!direct)addTools();
+#endif
             AddHit(words,AwakeOn?"关闭防休眠":"保持系统不休眠","Awake",AwakeGlyph,"唤醒 休眠 常亮 咖啡 awake sleep","电源",ToggleAwake,true);
             AddHit(words,Topmost?"取消置顶":"窗口置顶","Pin",PinGlyph,"保持在前 最前 topmost","窗口",TogglePin,true);
             AddHit(words,Glass.Dark?"切换到浅色":"切换到深色","Theme",Glass.Dark?DayGlyph:NightGlyph,
@@ -185,7 +210,7 @@ namespace Zero
         {
             string full=title+" Zero"+key+" "+extra;
             if(!words.All(word=>full.IndexOf(word,StringComparison.OrdinalIgnoreCase)>=0)) return;
-            var b=ToolButton(title,key,icon,enabled?tip:"操作进行中");
+            var b=ToolButton(title,icon,enabled?tip:"操作进行中");
             b.Height=43;
             b.Margin=new Thickness(2,0,4,3);
             b.IsEnabled=enabled;
@@ -205,6 +230,7 @@ namespace Zero
         }
         internal bool Handle(Key key,ModifierKeys mods)
         {
+            if(key==Key.LeftCtrl || key==Key.RightCtrl) { ShowMenuHints(true); return false; }
             if(key==Key.Escape && SheetOpen) { CloseSheet(); return true; }
             if(key==Key.F1) { OpenSheet(false); return true; }
             if(key==Key.K && mods==ModifierKeys.Control)
@@ -231,6 +257,10 @@ namespace Zero
                 }
                 return false;
             }
+#if SUITE
+            var hub=Current as EfficiencyPage;
+            if(hub!=null && hub.Handle(key,mods)) return true;
+#endif
             if(key==Key.F && mods==ModifierKeys.Control)
             {
                 var filter=Current.View.FindName("Filter") as TextBox;

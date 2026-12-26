@@ -13,20 +13,34 @@ using System.Windows.Shapes;
 using System.Windows.Shell;
 using System.Windows.Threading;
 
+#if PREVIEW
+[assembly: AssemblyTitle("ZeroTools 本机预览")]
+[assembly: AssemblyInformationalVersion(Zero.Program.ReleaseVersion + "-local-preview")]
+#else
 [assembly: AssemblyTitle("ZeroTools")]
+[assembly: AssemblyInformationalVersion(Zero.Program.ReleaseVersion)]
+#endif
 [assembly: AssemblyProduct("ZeroTools")]
-[assembly: AssemblyVersion("2.0.1.0")]
-[assembly: AssemblyFileVersion("2.0.1.0")]
+[assembly: AssemblyVersion(Zero.Program.ReleaseVersion + ".0")]
+[assembly: AssemblyFileVersion(Zero.Program.ReleaseVersion + ".0")]
 
 namespace Zero
 {
     internal static class Program
     {
+        internal const string ReleaseVersion = "2.1.0";
+
         [STAThread]
         static void Main()
         {
             try
             {
+#if SUITE
+                if(ScreenOcr.IsWorker(Environment.GetCommandLineArgs().Skip(1).ToArray()))
+                {
+                    Environment.ExitCode=ScreenOcr.Serve();return;
+                }
+#endif
 #if SUITE || LENS
                 if (ZeroLens.LensRuntime.RunWorker(Environment.GetCommandLineArgs().Skip(1).ToArray())) return;
 #endif
@@ -54,6 +68,8 @@ namespace Zero
         internal readonly List<ToolPage> Pages = new List<ToolPage>();
         internal readonly List<Button> Menu = new List<Button>();
         readonly Grid root, frame;
+        readonly List<TextBlock> menuHints = new List<TextBlock>();
+        bool showHints;
         readonly WindowChrome chrome = new WindowChrome {
             CaptionHeight = 80, ResizeBorderThickness = new Thickness(6),
             GlassFrameThickness = new Thickness(0), CornerRadius = new CornerRadius(0),
@@ -100,11 +116,14 @@ namespace Zero
 #if SUITE || LENS
             Pages.Add(new LensPage());
 #endif
+#if SUITE
+            Pages.Add(new EfficiencyPage());
+#endif
             bool combined = Pages.Count > 1;
             if (!combined)
             {
                 Part<Border>("Rail").Visibility = Visibility.Collapsed;
-                Part<Grid>("Body").Margin = new Thickness(18,16,18,18);
+                Part<ContentControl>("Host").Margin=new Thickness(18,0,18,18);
                 Part<Button>("FindSmall").Visibility = Visibility.Visible;
             }
             Rect area = SystemParameters.WorkArea;
@@ -113,11 +132,17 @@ namespace Zero
                 double fit = Math.Min(1, Math.Min(frame.ActualWidth/(combined ? 1072.0 : 852.0), frame.ActualHeight/664.0));
                 if (fit <= 0) return;
                 root.LayoutTransform = fit < 1 ? new ScaleTransform(fit,fit) : Transform.Identity;
-                chrome.CaptionHeight = Math.Max(0,86*fit-6);
+                chrome.CaptionHeight = Math.Max(0,78*fit-6);
                 if (Pages.Count>=8)
                 {
-                    double navHeight=frame.ActualHeight/fit<705 ? 43 : 47;
-                    foreach(var item in Menu)if(item.Height!=navHeight)item.Height=navHeight;
+                    double available=frame.ActualHeight/fit;
+                    double slotHeight=Math.Min(44,Math.Floor((available-235)/Pages.Count));
+                    double gap=slotHeight<44 ? 1 : 3;
+                    foreach(var item in Menu)
+                    {
+                        item.Height=Math.Max(40,slotHeight-gap);
+                        item.Margin=new Thickness(0,0,0,gap);
+                    }
                 }
                 sizeTimer.Stop();
                 if (Testing || lastWidth == 0) UpdateSurface(); else sizeTimer.Start();
@@ -135,6 +160,11 @@ namespace Zero
             }
             WireCommands();
             PreviewKeyDown += Shortcut;
+            PreviewKeyUp += delegate(object sender, KeyEventArgs e) {
+                if (e.Key==Key.LeftCtrl || e.Key==Key.RightCtrl)
+                    ShowMenuHints((Keyboard.Modifiers & ModifierKeys.Control)!=0);
+            };
+            Deactivated += delegate { ShowMenuHints(false); };
             Loaded += delegate {
                 if (Current != null && !Testing) Current.SetActive(WindowState != WindowState.Minimized);
             };
@@ -144,6 +174,10 @@ namespace Zero
             };
             string start = Environment.GetCommandLineArgs().Skip(1).FirstOrDefault(a=>a.StartsWith("--tool=",StringComparison.OrdinalIgnoreCase));
             int first = start == null ? -1 : Pages.FindIndex(p=>String.Equals(p.ToolKey,start.Substring(7),StringComparison.OrdinalIgnoreCase));
+#if PREVIEW
+            if(start==null) first=Pages.FindIndex(p=>p.ToolKey=="Efficiency");
+            Part<TextBlock>("BrandNote").Text="零的工具箱 · 本机预览";
+#endif
             ShowPage(Testing || first<0 ? 0 : first);
             Closing += BeforeClose;
             Closed += delegate { sizeTimer.Stop(); ReleaseAwake(); foreach (var page in Pages) page.Dispose(); };
@@ -187,40 +221,23 @@ namespace Zero
             UpdateActions();
             foreach(var page in Pages) page.ThemeChanged();
         }
-        static string[] Tints(string name)
+        static Path MenuIcon(string geometry)
         {
-            switch(name)
-            {
-                case "Sweep": return new[]{"#58B8FF","#256AE5"};
-                case "Space": return new[]{"#FEBD4A","#E57715"};
-                case "Apps": return new[]{"#FF8A5B","#E04E39"};
-                case "Startup": return new[]{"#AF88FD","#7447DA"};
-                case "Convert": return new[]{"#30C7A5","#0A877B"};
-                case "Names": return new[]{"#34D5CE","#018781"};
-                case "Pulse": return new[]{"#5B9AFF","#4749D9"};
-                case "Lens": return new[]{"#CF85FC","#7252DB"};
-                default: return new[]{"#8D9CB4","#435576"};
-            }
-        }
-        static Border IconTile(string key,string geometry)
-        {
-            var tint=Tints(key);
-            var brush=new LinearGradientBrush((Color)ColorConverter.ConvertFromString(tint[0]),
-                                              (Color)ColorConverter.ConvertFromString(tint[1]),70);
-            var icon = new Path {
-                Data = Geometry.Parse(geometry), StrokeThickness = 1.6,
-                StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round,
-                StrokeEndLineCap = PenLineCap.Round, Stretch = Stretch.Uniform,
-                Width = 16, Height = 16, Stroke=Brushes.White, VerticalAlignment = VerticalAlignment.Center,
-                HorizontalAlignment = HorizontalAlignment.Center
+            var icon=new Path {
+                Data=Geometry.Parse(geometry),StrokeThickness=1.5,
+                StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,
+                Stretch=Stretch.Uniform,Width=18,Height=18,Margin=new Thickness(1,0,13,0),
+                VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center
             };
-            return new Border { Width=27,Height=27,CornerRadius=new CornerRadius(8),Background=brush,Child=icon,
-                VerticalAlignment=VerticalAlignment.Center, Margin=new Thickness(0,0,11,0) };
+            icon.SetBinding(Path.StrokeProperty,new System.Windows.Data.Binding("Foreground"){
+                RelativeSource=new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor,typeof(Button),1)
+            });
+            return icon;
         }
-        static Button ToolButton(string title,string key,string glyph,string hint)
+        static Button ToolButton(string title,string glyph,string hint)
         {
             var content = new DockPanel();
-            var icon = IconTile(key,glyph);
+            var icon = MenuIcon(glyph);
             DockPanel.SetDock(icon,Dock.Left);
             content.Children.Add(icon);
             var suffix = new TextBlock { Text=hint, FontSize=12, VerticalAlignment=VerticalAlignment.Center,
@@ -234,14 +251,31 @@ namespace Zero
             AutomationProperties.SetName(button,title);
             return button;
         }
+        void ShowMenuHints(bool show)
+        {
+            if(show==showHints)return;
+            showHints=show;
+            for(int i=0;i<menuHints.Count;i++)
+                menuHints[i].Opacity=show || Menu[i].IsMouseOver ? 1 : 0;
+        }
         Button NavigationButton(ToolPage page)
         {
             int index=Pages.IndexOf(page);
             string slot = index == 9 ? "0" : (index + 1).ToString();
-            var button=ToolButton(page.Title,page.ToolKey,page.Icon,slot);
+            var button=ToolButton(page.Title,page.Icon,"Ctrl+"+slot);
+            var hint=(TextBlock)((DockPanel)button.Content).Children[1];
+            menuHints.Add(hint);
+            hint.Opacity=0;
+            button.MouseEnter+=delegate {hint.Opacity=1;};
+            button.MouseLeave+=delegate {hint.Opacity=showHints?1:0;};
             button.ToolTip = "Ctrl + " + slot;
             AutomationProperties.SetAcceleratorKey(button,"Ctrl+"+slot);
-            button.Click += delegate { ShowPage(index); };
+            button.Click += delegate {
+#if SUITE
+                if(Current==page && page is EfficiencyPage) { ((EfficiencyPage)page).Home(); return; }
+#endif
+                ShowPage(index);
+            };
             return button;
         }
         internal void ShowPage(int index)
@@ -250,8 +284,12 @@ namespace Zero
             if (Current != null) Current.SetActive(false);
             Current = Pages[index];
             Title = Current.Title + "  ·  ZeroTools";
+#if PREVIEW
+            Title += " 本机预览（"+Program.ReleaseVersion+"）";
+#endif
             Part<TextBlock>("Title").Text = Current.Title;
             Part<TextBlock>("Subtitle").Text = Current.Description;
+            Part<TextBlock>("Subtitle").Visibility=Current.ToolKey=="Efficiency"?Visibility.Collapsed:Visibility.Visible;
             Part<ContentControl>("Host").Content = Current.View;
             for (int i = 0; i < Menu.Count; ++i)
             {
@@ -264,6 +302,7 @@ namespace Zero
         {
             Part<TextBlock>("SideTip").Text = heading;
             Part<TextBlock>("SideNote").Text = note;
+            Part<TextBlock>("SideNote").Visibility=AwakeOn?Visibility.Visible:Visibility.Collapsed;
         }
         void BeforeClose(object sender, CancelEventArgs e)
         {

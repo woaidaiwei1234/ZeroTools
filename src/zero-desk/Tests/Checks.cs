@@ -14,7 +14,7 @@ namespace Zero
     internal static class CheckEntry
     {
         [STAThread]
-        static int Main() { return Tests.RunAll(); }
+        static int Main(string[] args) { return ScreenOcr.IsWorker(args)?ScreenOcr.Serve():Tests.RunAll(); }
     }
     internal static partial class Tests
     {
@@ -73,6 +73,8 @@ namespace Zero
                 output = Path.GetFullPath("test-output");
                 Directory.CreateDirectory(output);
                 Program.Start();
+                // Match Application.Run for async button handlers in this off-screen harness.
+                SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
                 var desk = new Desk(true);
                 // Leave the real background in place for deterministic previews.
                 // Load real templates and bindings without showing an interactive desktop window.
@@ -87,6 +89,7 @@ namespace Zero
                 RunShell(desk);
                 RunSweep(desk);
                 RunFind(desk);
+                RunEfficiency(desk);
                 RunLens(desk);
 #if SUITE || SPACE
                 RunSpace(desk);

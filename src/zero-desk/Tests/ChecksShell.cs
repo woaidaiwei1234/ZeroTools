@@ -14,8 +14,8 @@ namespace Zero
     {
         static void RunShell(Desk desk)
         {
-            Check(desk.Pages.Count == 8 && desk.Menu.Count == 8, "eight everyday tools including embedded translation");
-            Check(desk.Pages.Select(p => p.ToolKey).Distinct().Count() == 8, "stable, unique tool identifiers");
+            Check(desk.Pages.Count == 9 && desk.Menu.Count == 9, "suite includes the efficiency center as ninth tool");
+            Check(desk.Pages.Select(p => p.ToolKey).Distinct().Count() == 9, "stable, unique tool identifiers");
             Check(WindowChrome.GetWindowChrome(desk).CaptionHeight > 0, "native draggable title area");
             var badge = desk.Part<Image>("Badge");
             var avatar = badge.Source as BitmapSource;
@@ -26,6 +26,21 @@ namespace Zero
                 "square sidebar avatar has enough room");
             Check(desk.Menu.All(b => AutomationProperties.GetName(b).Length > 0), "navigation accessible names");
             Check(desk.Menu.All(b => b.IsVisible && b.ActualHeight >= 40), "navigation targets");
+            var hints=desk.Menu.Select(b=>(TextBlock)((DockPanel)b.Content).Children[1]).ToList();
+            Check(hints.All(h=>h.Opacity==0) && hints.Select(h=>h.Text).SequenceEqual(desk.Menu.Select(b=>AutomationProperties.GetAcceleratorKey(b))),
+                "shortcuts stay quiet at rest and have accessible equivalents");
+            Check(!desk.Handle(Key.LeftCtrl,ModifierKeys.Control) && hints.All(h=>h.Opacity==1),
+                "holding Ctrl reveals all nine navigation shortcuts without consuming the key");
+            desk.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice,PresentationSource.FromVisual(desk),Environment.TickCount,Key.LeftCtrl)
+                { RoutedEvent=Keyboard.PreviewKeyUpEvent });
+            Check(hints.All(h=>h.Opacity==0),"key release restores the quiet sidebar");
+            var markers=desk.Menu.Select(b=>b.Template.FindName("NavMark",b) as Border).ToArray();
+            Check(markers.All(m=>m!=null && m.Width==3 && m.Height>=16) && markers.Count(m=>m.IsVisible)==1 && markers[0].IsVisible,
+                "navigation uses a single Windows-style selection indicator");
+            string[] order={"Sweep","Space","Apps","Startup","Convert","Names","Pulse","Lens","Efficiency"};
+            for(int i=0;i<order.Length;i++)
+                Check(desk.Handle((Key)((int)Key.D1+i),ModifierKeys.Control) && desk.Current.ToolKey==order[i],"Ctrl+"+(i+1)+" opens "+order[i]);
+            Check(markers.Last().IsVisible && markers.Count(m=>m.IsVisible)==1,"navigation indicator follows Ctrl+9");
             Check(desk.Handle(Key.D8, ModifierKeys.Control) && desk.Current.ToolKey == "Lens" && desk.Current.Title=="实时汉化", "Ctrl+8 opens the built-in translator");
             Check(desk.Handle(Key.D7, ModifierKeys.Control) && desk.Current.ToolKey == "Pulse", "Ctrl+7 opens system monitor");
             Check(desk.Handle(Key.D1, ModifierKeys.Control) && desk.Current.ToolKey == "Sweep", "Ctrl+1 opens C: sweep");
@@ -59,7 +74,7 @@ namespace Zero
             var input = desk.Part<TextBox>("Query");
             var list = desk.Part<StackPanel>("Matches");
             Check(desk.Handle(Key.K, ModifierKeys.Control) && input.IsVisible, "command search shortcut");
-            Check(list.Children.Count == 13, "all eight tools and five window actions");
+            Check(list.Children.Count == 25, "nine pages, eleven efficiency actions and five window actions");
             desk.Handle(Key.Down, ModifierKeys.None);
             Capture(desk, "finder", 1220, 800);
             desk.Handle(Key.Enter, ModifierKeys.None);
@@ -67,11 +82,14 @@ namespace Zero
             Click(desk.Part<Button>("Find"));
             input.Text = "zzz-missing";
             Check(list.Children.Count == 0 && desk.Part<TextBlock>("NoMatch").IsVisible, "empty results");
-            foreach (var keyword in new[]{"一键汉化","翻译","OCR","ZeroLens","Qwen","translation","实时汉化"})
+            foreach (var keyword in new[]{"一键汉化","翻译","ZeroLens","Qwen","translation","实时汉化"})
             {
                 input.Text=keyword;
                 Check(list.Children.Count==1 && AutomationProperties.GetName(list.Children[0])=="实时汉化","find translation using "+keyword);
             }
+            input.Text="OCR";
+            Check(list.Children.Count==2 && AutomationProperties.GetName(list.Children[0])=="英文 OCR 提字" &&
+                AutomationProperties.GetName(list.Children[1])=="实时汉化","OCR prioritizes extraction and keeps the translation alias");
             input.Text = "DuPLiCate 磁盘";
             Check(list.Children.Count == 1, "case insensitive alias and multiple terms");
             input.Text = "启动";

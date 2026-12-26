@@ -1,0 +1,146 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.Resources>
+    <Style x:Key="SettingsGroup" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource SettingsSurface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="6"/>
+    </Style>
+    <Style x:Key="ToolRow" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="15,0,37,0"/>
+      <Setter Property="MinHeight" Value="32"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid Background="Transparent">
+              <Border x:Name="RowFace" CornerRadius="5" BorderThickness="1" Margin="1,0"
+                      Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" BorderBrush="Transparent">
+                <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+              </Border>
+              <Path x:Name="Disclosure" Data="M1,1 L6,6 1,11" Stroke="{DynamicResource Quiet}"
+                    StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,17,0" IsHitTestVisible="False"/>
+              <Border x:Name="RowMark" Width="3" Height="16" Background="{DynamicResource Violet}" CornerRadius="1.5"
+                      Margin="1,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" Visibility="Collapsed"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="RowFace" Property="Background" Value="{DynamicResource RowOver}"/>
+              </Trigger>
+              <Trigger Property="Tag" Value="selected">
+                <Setter TargetName="RowFace" Property="Background" Value="{DynamicResource RowActive}"/>
+                <Setter TargetName="RowMark" Property="Visibility" Value="Visible"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="RowFace" Property="BorderBrush" Value="{DynamicResource FocusLine}"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="RowFace" Property="Opacity" Value=".68"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="SectionTab" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="8,0"/>
+      <Setter Property="MinHeight" Value="42"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Foreground" Value="{DynamicResource Quiet}"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Margin" Value="0,0,9,0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid Background="Transparent">
+              <Border x:Name="Face" CornerRadius="5" Margin="0,2,0,7" BorderBrush="Transparent" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+              </Border>
+              <Border x:Name="Mark" Height="3" VerticalAlignment="Bottom" Background="Transparent" CornerRadius="1.5" Margin="7,0"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource Hovered}"/></Trigger>
+              <Trigger Property="Tag" Value="selected">
+                <Setter TargetName="Mark" Property="Background" Value="{DynamicResource Violet}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Violet}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource FocusLine}"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".68"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Grid.Resources>
+  <Grid x:Name="Catalog">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition MaxHeight="715"/></Grid.RowDefinitions>
+    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Hairline}">
+      <DockPanel>
+        <Grid Width="300" DockPanel.Dock="Right" Margin="12,0,0,10">
+          <TextBox x:Name="Filter" Style="{DynamicResource SearchBox}" AutomationProperties.AcceleratorKey="Ctrl+F" Height="36" MaxLength="80" Padding="36,4,62,4" AutomationProperties.Name="搜索效率工具"/>
+          <Path Data="M14,8 A6,6 0 1 1 2,8 A6,6 0 1 1 14,8 M12.5,12.5 L17,17" Stroke="{DynamicResource Quiet}" StrokeThickness="1.6"
+                StrokeEndLineCap="Round" HorizontalAlignment="Left" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+          <TextBlock x:Name="SearchTip" Style="{DynamicResource Note}" Margin="37,0,58,0" Text="查找效率工具" IsHitTestVisible="False"/>
+          <TextBlock x:Name="FindKey" Style="{DynamicResource Note}" HorizontalAlignment="Right" Margin="0,0,12,0" FontSize="12" Text="Ctrl + F" IsHitTestVisible="False"/>
+          <Button x:Name="ClearFilter" Style="{DynamicResource Plain}" Content="清空" HorizontalAlignment="Right" Margin="0,0,2,0" Visibility="Collapsed"/>
+        </Grid>
+        <StackPanel Orientation="Horizontal" Margin="-5,0,0,0">
+          <Button x:Name="AllTools" Style="{StaticResource SectionTab}" Content="全部工具"/>
+          <Button x:Name="ScreenTools" Style="{StaticResource SectionTab}" Content="屏幕"/>
+          <Button x:Name="FileTools" Style="{StaticResource SectionTab}" Content="文件"/>
+          <Button x:Name="WordTools" Style="{StaticResource SectionTab}" Content="文字"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Grid Grid.Row="1" Margin="0,13,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*" MaxWidth="780"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+      <Grid x:Name="Groups" Margin="0,0,24,0">
+        <Grid.RowDefinitions><RowDefinition Height="5*"/><RowDefinition Height="4*"/><RowDefinition Height="5*"/></Grid.RowDefinitions>
+      </Grid>
+      <ScrollViewer x:Name="FilteredView" Margin="0,0,24,0" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Border Style="{StaticResource SettingsGroup}" VerticalAlignment="Top">
+          <StackPanel x:Name="Filtered"/>
+        </Border>
+      </ScrollViewer>
+      <Border x:Name="Peek" Grid.Column="1" Padding="14,0,6,0" Margin="0,5,0,6">
+        <Grid MaxWidth="390" VerticalAlignment="Center">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <Viewbox MaxWidth="360" Stretch="Uniform" MaxHeight="232" HorizontalAlignment="Center" IsHitTestVisible="False">
+            <ContentControl x:Name="ExampleHost" Width="340" Height="220" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Focusable="False"/>
+          </Viewbox>
+          <TextBlock x:Name="PeekTitle" Grid.Row="1" FontSize="20" FontWeight="SemiBold" Margin="0,25,0,9"/>
+          <TextBlock x:Name="PeekInfo" Grid.Row="2" TextWrapping="Wrap" LineHeight="23" MinHeight="69" Foreground="{DynamicResource Secondary}"/>
+          <Button x:Name="OpenSelected" Grid.Row="3" Style="{DynamicResource Primary}" HorizontalAlignment="Left" Margin="0,14,0,0" Padding="19,8" MinHeight="38">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="打开工具" FontSize="14"/>
+              <Path Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeEndLineCap="Round" Data="M15,2 V10 H2 M6,6 L2,10 6,14" VerticalAlignment="Center" Margin="15,0,0,0"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+      <StackPanel x:Name="NoTools" Visibility="Collapsed" Grid.ColumnSpan="2" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock Style="{DynamicResource H2}" Text="没有匹配的工具" HorizontalAlignment="Center"/>
+        <TextBlock Style="{DynamicResource Note}" Text="试试缩短关键词，或切换分类。" Margin="0,8,0,16"/>
+        <Button x:Name="ShowAll" HorizontalAlignment="Center" Content="查看全部工具"/>
+      </StackPanel>
+    </Grid>
+  </Grid>
+  <Grid x:Name="Detail" Visibility="Collapsed">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Hairline}" Margin="0,0,0,14">
+      <DockPanel>
+        <Button x:Name="Back" AutomationProperties.Name="返回工具总览" AutomationProperties.AcceleratorKey="Esc" Style="{DynamicResource Plain}" DockPanel.Dock="Left" Margin="-6,0,0,5" ToolTip="返回工具总览   Esc">
+          <StackPanel Orientation="Horizontal"><Path Data="M8,2 L2,8 8,14 M2,8 H16" StrokeThickness="1.7" StrokeLineJoin="Round" Stroke="{DynamicResource Secondary}" VerticalAlignment="Center"/>
+            <TextBlock Text="工具总览" Margin="7,0,0,0"/></StackPanel>
+        </Button>
+        <Border DockPanel.Dock="Left" Width="1" Height="20" Margin="7,0,12,5" Background="{DynamicResource Divider}"/>
+        <Button x:Name="SearchTools" Style="{DynamicResource Plain}" DockPanel.Dock="Right" Margin="0,0,0,5" Content="搜索   Ctrl + F" ToolTip="返回并搜索效率工具"/>
+        <StackPanel x:Name="ToolTabs" Orientation="Horizontal" VerticalAlignment="Center"/>
+
+      </DockPanel>
+    </Border>
+    <ContentControl x:Name="Workbench" Grid.Row="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+  </Grid>
+</Grid>

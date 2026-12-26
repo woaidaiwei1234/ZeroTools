@@ -1,28 +1,38 @@
 <div align="center">
 
-# ZeroTools 2.0.1 · 零的工具箱
+# ZeroTools 2.1.0 · 零的工具箱
 
-**一个便携 EXE，八个常用 Windows 工具。**<br>
-清 C 盘、找大文件、卸软件清残留、管开机自启、转格式缩图片、批量改名、查端口与文件占用、实时汉化。
+**九个常用工具入口，一个 Windows 便携程序。**<br>
+按 Ctrl + 9 打开效率中心，截图提字、核对文件、整理文字。原有八个工具仍可独立运行。
 
-[下载 Windows x64 便携版](https://github.com/woaidaiwei1234/ZeroTools/releases/download/v2.0.1/ZeroTools-2.0.1-win-x64.zip) · [更新说明与校验值](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v2.0.1) · [界面预览](docs/GALLERY.md) · [English](README.en.md) · [设计参考](docs/REFERENCES.md) · [MIT](LICENSE)
+[下载 Windows x64 便携版](https://github.com/woaidaiwei1234/ZeroTools/releases/download/v2.1.0/ZeroTools-2.1.0-win-x64.zip) · [更新说明与校验值](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v2.1.0) · [界面预览](docs/GALLERY.md) · [English](README.en.md) · [设计参考](docs/REFERENCES.md) · [MIT](LICENSE)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/sweep-night.png">
-  <img src="docs/media/pulse.png" width="980" alt="ZeroTools 2.0.1 八个常用工具">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/efficiency-night.png">
+  <img src="docs/media/efficiency.png" width="980" alt="零的工具箱 2.1.0 效率中心，按屏幕、文件和文字分组">
 </picture>
 
 </div>
 
 ## 快速上手
 
-解压到可写目录，双击 `ZeroTools.exe`。要单独使用某一项，打开 `Standalone` 文件夹中的对应程序。想试用实时汉化，按 **Ctrl + 8**，再点「打开示例」。内置词典和英文识别可离线使用，额外的本地模型需自行配置。
+解压到新的可写目录，双击 `ZeroTools.exe`。按 **Ctrl + 9** 打开效率中心，或按 **Ctrl + K** 搜索「提字」「校验」或「去重」后回车。前八个工具另有独立程序，放在 `Standalone` 文件夹中。原有快捷键不变。
 
-从 1.1 升级时建议解压到新目录。图片处理现已整合到「格式转换」。如需窗口分屏、专注时钟或原版文本整理，可继续使用 [1.1.0 便携版](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v1.1.0)。
+从 2.0.1 升级时，请保留旧目录中的 `LensData` 和 `ZeroLens.local.ini`（如有）。确认新版可用后，再按需迁移自定义词条和本机配置。图片处理已整合到「格式转换」。如需窗口分屏、专注时钟或原版文本整理，可继续使用 [1.1.0 便携版](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v1.1.0)。
 
-## 选一个工具
+## 效率中心
 
-| 快捷键 | 功能 | 适合解决什么痛点 |
+| 分类 | 工具 | 可以这样用 |
+| --- | --- | --- |
+| [屏幕](docs/media/efficiency-ocr.png) | 选区截图、贴图置顶、屏幕取色、英文 OCR 提字 | 框选一次，在同一张图上提取英文、读取颜色，或贴在其他窗口旁边。 |
+| [文件](docs/media/efficiency-diff.png) | 双目录对比、文件校验、文本差异对照 | 按相对路径对比两个文件夹，选中一对不同的文本文件，点「对照文本」逐行查看。 |
+| [文字](docs/media/efficiency-words.png) | 去重排序、清理空白、提取链接、字数统计 | 同一份原文可切换处理方式。点「用作原文」继续处理，按 Ctrl + Z 撤销。 |
+
+这 11 项工具都在合辑内。按 `Ctrl + F` 搜索，按 `Esc` 返回总览。进入页面不会自动截图、读剪贴板或扫描文件夹。英文识别在本机完成，数字和标点请校对。鼠标带光晕时，勾选「移开指针后按回车」，固定位置后将指针移开，再按回车。详见[效率中心指南](docs/EFFICIENCY.md)。
+
+## 快捷键
+
+| 快捷键 | 功能 | 主要用途 |
 | :--- | :--- | :--- |
 | `Ctrl + 1` | [C盘清理](docs/media/sweep-night.png) | 分类扫描系统临时文件、浏览器纯缓存、显卡着色器与回收站；彩色占比条预览 + 24 小时新文件保护 |
 | `Ctrl + 2` | [空间地图](docs/media/space-night.png) | 逐层揪出占用空间最大的文件夹与大文件，按需 SHA-256 查找重复文件 |
@@ -32,6 +42,7 @@
 | `Ctrl + 6` | [批量改名](docs/media/names.png) | 自然排序或按修改时间重排编号，支持链式/互换两阶段安全中转与会话内撤销 |
 | `Ctrl + 7` | [系统速览](docs/media/pulse.png) | 实时 CPU/内存曲线与内存增长对比、磁盘余量、TCP/UDP 监听端口查询、拖入文件查锁定进程 |
 | `Ctrl + 8` | [实时汉化](docs/media/lens.png) | 直接在原窗口覆盖简体中文，支持离线 OCR、术语修正和可选的本机 Qwen3.6 35B |
+| `Ctrl + 9` | [效率中心](docs/EFFICIENCY.md) | 在合辑中按分类或关键词打开 11 个屏幕、文件和文字工具 |
 
 顶栏右侧附带一键 **防休眠开关（Awake）**、**窗口置顶**、**减少透明度** 与 **深浅外观切换**；按 `Ctrl + K` 可随时中英文关键词搜索所有工具与操作。
 
@@ -54,9 +65,10 @@
 .\ZeroTools.exe --tool=sweep --dark
 .\ZeroTools.exe --tool=pulse --solid
 .\ZeroTools.exe --tool=lens
+.\ZeroTools.exe --tool=efficiency
 ```
 
-`--tool=` 接受 `sweep`、`space`、`apps`、`startup`、`convert`、`names`、`pulse`、`lens`。`--solid` 减少透明度，可与 `--dark` 同时使用。
+`--tool=` 接受 `sweep`、`space`、`apps`、`startup`、`convert`、`names`、`pulse`、`lens`、`efficiency`。`--solid` 减少透明度，可与 `--dark` 同时使用。
 
 ## 数据与安全边界
 

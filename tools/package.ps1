@@ -5,7 +5,8 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$version = '2.0.1'
+$manifest = [xml][IO.File]::ReadAllText((Join-Path $root 'src\zero-desk\app.manifest'))
+$version = ([version]$manifest.assembly.assemblyIdentity.version).ToString(3)
 $label = "ZeroTools-$version-win-x64"
 $dist = Join-Path $root 'dist'
 $target = Join-Path $dist $label
@@ -30,7 +31,9 @@ try {
         if ($item.EndsWith('.exe')) {
             $from = Join-Path $root "bin\$file"
             $info = [Reflection.AssemblyName]::GetAssemblyName($from)
-            if ($info.Version.ToString(3) -ne $version -or $info.Name -ne [IO.Path]::GetFileNameWithoutExtension($file)) {
+            $fileInfo = [Diagnostics.FileVersionInfo]::GetVersionInfo($from)
+            if ($info.Version.ToString() -ne "$version.0" -or $fileInfo.FileVersion -ne "$version.0" -or
+                $fileInfo.ProductVersion -ne $version -or $info.Name -ne [IO.Path]::GetFileNameWithoutExtension($file)) {
                 throw "Wrong assembly or version at $from"
             }
             Copy-Item -LiteralPath $from -Destination $to

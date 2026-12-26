@@ -36,9 +36,16 @@ namespace ZeroLens
             Environment.SetEnvironmentVariable("OMP_THREAD_LIMIT","2");
             string path=LensRuntime.EnglishData();
             api=TessBaseAPICreate();
-            if(api==IntPtr.Zero||TessBaseAPIInit3(api,Encoding.UTF8.GetBytes(path+"\0"),"eng")!=0){
-                Dispose();throw new InvalidOperationException("英文识别组件未就绪");
-            }
+            // The bundled Windows engine opens traineddata through narrow paths.
+            // Use a relative ASCII name in this private worker during native init;
+            // the verified DLLs were already loaded by full Unicode paths.
+            string original=Environment.CurrentDirectory;
+            try{
+                Environment.CurrentDirectory=Path.GetDirectoryName(path);
+                if(api==IntPtr.Zero||TessBaseAPIInit3(api,Encoding.ASCII.GetBytes("tessdata\0"),"eng")!=0){
+                    Dispose();throw new InvalidOperationException("英文识别组件未就绪");
+                }
+            }finally{Environment.CurrentDirectory=original;}
             TessBaseAPISetPageSegMode(api,11); // Sparse text, including separated menu items.
             TessBaseAPISetVariable(api,"debug_file","NUL");
             TessBaseAPISetVariable(api,"user_defined_dpi","220");

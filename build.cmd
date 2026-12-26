@@ -26,9 +26,15 @@ set "PULSE=/resource:%D%\Pulse\Pulse.xaml,Pulse %D%\Pulse\*.cs"
 set "LENSDIR=%D%\Lens"
 set "LENSREF=/r:System.Web.Extensions.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:"%FX%\WPF\UIAutomationTypes.dll" /r:"%FX%\WPF\UIAutomationClient.dll""
 set "LENS=%LENSREF% /resource:%LENSDIR%\Lens.xaml,Lens /resource:%LENSDIR%\TermEditor.xaml,TermEditor /resource:%LENSDIR%\terms.tsv,terms /resource:%LENSDIR%\prompt.txt,prompt /resource:vendor\ZeroLens\english-ocr-x64.zip,EnglishOcr %LENSDIR%\*.cs %LENSDIR%\Core\*.cs"
-set "ALL=%SWEEP% %SPACE% %APPS% %STARTUP% %CONVERT% %NAMES% %PULSE% %LENS%"
+set "HUB=%D%\Efficiency"
+set "EFFICIENCY=/resource:%HUB%\Efficiency.xaml,Efficiency /resource:%HUB%\Words.xaml,Words /resource:%HUB%\Checksum.xaml,Checksum /resource:%HUB%\Folders.xaml,Folders /resource:%HUB%\Difference.xaml,Difference /resource:%HUB%\Screens.xaml,Screens %HUB%\*.cs"
+set "ALL=%SWEEP% %SPACE% %APPS% %STARTUP% %CONVERT% %NAMES% %PULSE% %LENS% %EFFICIENCY%"
 call :compile /target:exe /out:bin\MakeIcon.exe /resource:%D%\Common\Zero.png,Zero.png %D%\Common\Art.cs %D%\Tests\MakeIcon.cs || goto failed
 bin\MakeIcon.exe || goto failed
+if /i "%~1"=="local-preview" (
+  call :compile /define:SUITE,PREVIEW /out:bin\ZeroTools-Preview.exe %APP% %ALL% || goto failed
+  goto ok
+)
 call :compile /define:SUITE /out:bin\ZeroTools.exe %APP% %ALL% || goto failed
 if /i "%~1"=="quick" goto ok
 if /i "%~1"=="preview" goto preview
@@ -46,7 +52,8 @@ call :compile /target:exe /define:SUITE,TEST /main:Zero.CheckEntry /out:bin\Chec
 bin\Checks.exe || goto failed
 if /i "%~1"=="preview" goto ok
 call :compile /target:exe /out:bin\Smoke.exe %D%\Tests\Smoke.cs || goto failed
-bin\Smoke.exe ZeroTools Sweep,Space,Apps,Startup,Convert,Names,Pulse,Lens || goto failed
+bin\Smoke.exe ZeroTools Sweep,Space,Apps,Startup,Convert,Names,Pulse,Lens,Efficiency || goto failed
+bin\Smoke.exe ZeroTools Efficiency --tool=efficiency --dark --solid || goto failed
 bin\Smoke.exe ZeroTools Lens --tool=lens --dark --solid || goto failed
 bin\Smoke.exe ZeroTools Pulse --tool=pulse --dark --solid || goto failed
 bin\Smoke.exe ZeroSweep Sweep || goto failed

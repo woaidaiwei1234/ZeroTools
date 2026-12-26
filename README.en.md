@@ -1,21 +1,31 @@
-# ZeroTools 2.0.1
+# ZeroTools 2.1.0
 
-Eight portable Windows utilities in one WPF executable. The interface is in **Simplified Chinese**, with English aliases supported in the `Ctrl + K` command palette.
+A portable Windows suite with nine sections, including an Efficiency Center for screen, file and text tasks. The interface is in **Simplified Chinese**, with English aliases supported in the `Ctrl + K` command palette.
 
-[Download Windows x64 ZIP](https://github.com/woaidaiwei1234/ZeroTools/releases/download/v2.0.1/ZeroTools-2.0.1-win-x64.zip) · [Release notes and SHA-256](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v2.0.1) · [Screenshots](docs/GALLERY.md) · [简体中文](README.md) · [References](docs/REFERENCES.md) · [MIT](LICENSE)
+[Download Windows x64 ZIP](https://github.com/woaidaiwei1234/ZeroTools/releases/download/v2.1.0/ZeroTools-2.1.0-win-x64.zip) · [Release notes and SHA-256](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v2.1.0) · [Screenshots](docs/GALLERY.md) · [简体中文](README.md) · [References](docs/REFERENCES.md) · [MIT](LICENSE)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/sweep-night.png">
-  <img src="docs/media/pulse.png" alt="ZeroTools 2.0.1 everyday Windows utilities">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/efficiency-night.png">
+  <img src="docs/media/efficiency.png" alt="ZeroTools 2.1.0 Efficiency Center with screen, file and text tools">
 </picture>
 
 ## Get started
 
-Extract the ZIP into a writable folder and open `ZeroTools.exe`. Each utility is also available separately under `Standalone`. Press **Ctrl + 8** and select **打开示例** to try the live overlay. Offline OCR and the dictionary are included. The optional local model and its inference engine are separate downloads.
+Extract the ZIP into a writable folder and open `ZeroTools.exe`. The first eight sections also ship as individual apps under `Standalone`. Press **Ctrl + 9** in the suite for the Efficiency Center. Press **Ctrl + 8** and select **打开示例** to try the live overlay. Offline OCR and the dictionary are included. The optional local model and its inference engine are separate downloads.
 
-If you use window tiling, the focus timer or the original text cleanup tool, keep [version 1.1.0](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v1.1.0) in a separate folder. Image resizing is now part of Convert.
+When upgrading, keep a copy of your previous `LensData` folder and `ZeroLens.local.ini` if you have custom settings. If you use window tiling, the focus timer or the original text cleanup tool, keep [version 1.1.0](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v1.1.0) in a separate folder. Image resizing is now part of Convert.
 
-## Eight everyday tools
+## Efficiency Center
+
+Open the [Efficiency Center](docs/EFFICIENCY.md) with **Ctrl + 9**, or press **Ctrl + K** anywhere in the suite and try `ocr`, `sha256`, `diff`, or `url`.
+
+- **Screen** tools capture a region, pin an image above other windows, pick a color or extract English text offline. If your pointer has a halo, enable **移开指针后按回车**, move the pointer away and press Enter. Check digits and punctuation after OCR.
+- **File** tools compare two directory trees, verify checksums and highlight line changes side by side. You can open a pair of changed text files directly from a directory comparison.
+- **Text** tools deduplicate and sort lines, trim whitespace, extract links and count words and characters. The tools share the same input until you replace or clear it.
+
+The catalog uses built-in examples. It only reads the screen, clipboard or selected files when you request an operation. English OCR works offline with the included data and the x64 VC++ runtime.
+
+## Keyboard shortcuts
 
 | Shortcut | Tool | What it solves |
 | --- | --- | --- |
@@ -27,11 +37,13 @@ If you use window tiling, the focus timer or the original text cleanup tool, kee
 | `Ctrl + 6` | [Names](docs/media/names.png) | Batch rename up to 300 files in one folder with natural/time ordering, two-phase safe chained renumbering, and session undo. |
 | `Ctrl + 7` | [Pulse](docs/media/pulse.png) | Live CPU/RAM trends, memory growth comparison, drive free space, native TCP/UDP listening port table, and Restart Manager file-lock lookup (File Locksmith). |
 | `Ctrl + 8` | [Lens](docs/media/lens.png) | Overlay Simplified Chinese on an English window using local UI Automation, offline English OCR, custom terminology and optional Qwen3.6 35B. |
+| `Ctrl + 9` | [Efficiency Center](docs/media/efficiency.png) | Browse 11 local tools in three categories. Available in the suite. |
 
 The toolbar also provides a one-click **Awake** toggle (keeps display/system awake while open), **Always on Top**, **Reduce Transparency**, and **Light/Dark** mode.
 
 ```powershell
 .\ZeroTools.exe --tool=sweep --dark --solid
+.\ZeroTools.exe --tool=efficiency
 ```
 
 ## Live translation
