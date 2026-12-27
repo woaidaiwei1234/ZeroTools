@@ -1,29 +1,44 @@
-# ZeroTools 2.1.0
+# ZeroTools 2.2.0
 
-A portable Windows suite with nine sections, including an Efficiency Center for screen, file and text tasks. The interface is in **Simplified Chinese**, with English aliases supported in the `Ctrl + K` command palette.
+A portable Windows suite with nine sections, including 26 tools in the Efficiency Center. The interface is in **Simplified Chinese**, with English aliases supported in the `Ctrl + K` command palette.
 
-[Download Windows x64 ZIP](https://github.com/woaidaiwei1234/ZeroTools/releases/download/v2.1.0/ZeroTools-2.1.0-win-x64.zip) · [Release notes and SHA-256](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v2.1.0) · [Screenshots](docs/GALLERY.md) · [简体中文](README.md) · [References](docs/REFERENCES.md) · [MIT](LICENSE)
+[Download Windows x64 ZIP](https://github.com/woaidaiwei1234/ZeroTools/releases/download/v2.2.0/ZeroTools-2.2.0-win-x64.zip) · [Release notes and SHA-256](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v2.2.0) · [Screenshots](docs/GALLERY.md) · [简体中文](README.md) · [References](docs/REFERENCES.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/efficiency-night.png">
-  <img src="docs/media/efficiency.png" alt="ZeroTools 2.1.0 Efficiency Center with screen, file and text tools">
+  <img src="docs/media/efficiency.png" alt="ZeroTools 2.2.0 Efficiency Center with seven groups of tools">
 </picture>
 
 ## Get started
 
 Extract the ZIP into a writable folder and open `ZeroTools.exe`. The first eight sections also ship as individual apps under `Standalone`. Press **Ctrl + 9** in the suite for the Efficiency Center. Press **Ctrl + 8** and select **打开示例** to try the live overlay. Offline OCR and the dictionary are included. The optional local model and its inference engine are separate downloads.
 
-When upgrading, keep a copy of your previous `LensData` folder and `ZeroLens.local.ini` if you have custom settings. If you use window tiling, the focus timer or the original text cleanup tool, keep [version 1.1.0](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v1.1.0) in a separate folder. Image resizing is now part of Convert.
+When upgrading, keep a copy of your previous `LensData` folder and `ZeroLens.local.ini` if you have custom settings. Window tiling is available under 窗口管理 in the Efficiency Center. Image resizing is part of Convert.
 
 ## Efficiency Center
 
-Open the [Efficiency Center](docs/EFFICIENCY.md) with **Ctrl + 9**, or press **Ctrl + K** anywhere in the suite and try `ocr`, `sha256`, `diff`, or `url`.
+Press **Ctrl + 9** for the [Efficiency Center](docs/EFFICIENCY.md) or **Ctrl + K** to find a tool directly. Try `launcher`, `pdf`, `qr`, `ocr`, `sha256` or `diff`. The [desktop guide](docs/DESKTOP.md) is also included as `DesktopGuide.md` in the ZIP.
 
-- **Screen** tools capture a region, pin an image above other windows, pick a color or extract English text offline. If your pointer has a halo, enable **移开指针后按回车**, move the pointer away and press Enter. Check digits and punctuation after OCR.
-- **File** tools compare two directory trees, verify checksums and highlight line changes side by side. You can open a pair of changed text files directly from a directory comparison.
-- **Text** tools deduplicate and sort lines, trim whitespace, extract links and count words and characters. The tools share the same input until you replace or clear it.
+| Group | What you can do |
+| --- | --- |
+| [Desktop](docs/media/launch-work.png) | Launch an app, open a work group, tile windows, manually back up a game save folder to a timestamped ZIP or enable the floating shortcut menu. |
+| [Everyday](docs/media/desktop-notes-compact.png) | Pin notes with reminders, enable temporary clipboard history, generate QR codes or read them from an image. |
+| [Screen](docs/media/studio-editor.png) | Capture a region, stitch and annotate screenshots, pin an image, pick a color or extract English text offline. Scroll manually between captures and review the detected overlap. |
+| [Files](docs/media/studio-pdf-compact.png) | Compare directories or text, check file hashes and merge, split or extract PDF pages. |
+| [Transfer](docs/media/desktop-transfer-idle.png) | Collect files from different locations, preview a download folder cleanup or start a temporary LAN transfer. |
+| [Text](docs/media/efficiency-words.png) | Remove duplicate lines, sort, trim whitespace, extract links and count words and characters. |
+| [Favorites](docs/FAVORITES.md) | Browse 640 websites, review a browser bookmark HTML export, save places and open route queries in the default browser. |
 
-The catalog uses built-in examples. It only reads the screen, clipboard or selected files when you request an operation. English OCR works offline with the included data and the x64 VC++ runtime.
+The directory includes **350 international and 290 Chinese websites** across 31 categories. Browse it offline in `OfficialSites.html` or `OfficialSites.csv`. Use Baidu Maps for place names or Amap for routes between GCJ-02 coordinates. The toolbox never requests your location. Website and map requests go to your browser when you choose to open them. **Ctrl + 2** still opens disk usage.
+
+### Data and temporary sessions
+
+- Personal favorites, notes, launcher items, work groups and game profiles are stored as plain text under `%LOCALAPPDATA%\ZeroTools\Favorites` and `%LOCALAPPDATA%\ZeroTools\Desktop`. Keep passwords and private links out of these files.
+- Clipboard history is off by default. Enabling it records new copies in memory until you disable it or exit. Closing the main window ends temporary sessions and closes the floating windows. There is no tray process.
+- LAN transfers use plain HTTP on a trusted network for up to 10 minutes per session. Anyone with the temporary link can use the session. Keep the QR code private and avoid sensitive transfers. The app makes no firewall changes.
+- Wait for your game to finish saving, then start a backup manually. Each run creates a separate ZIP for the folder you selected.
+- English OCR works offline with the bundled data and the x64 VC++ runtime. Check digits and punctuation after recognition.
+
 
 ## Keyboard shortcuts
 
@@ -37,7 +52,7 @@ The catalog uses built-in examples. It only reads the screen, clipboard or selec
 | `Ctrl + 6` | [Names](docs/media/names.png) | Batch rename up to 300 files in one folder with natural/time ordering, two-phase safe chained renumbering, and session undo. |
 | `Ctrl + 7` | [Pulse](docs/media/pulse.png) | Live CPU/RAM trends, memory growth comparison, drive free space, native TCP/UDP listening port table, and Restart Manager file-lock lookup (File Locksmith). |
 | `Ctrl + 8` | [Lens](docs/media/lens.png) | Overlay Simplified Chinese on an English window using local UI Automation, offline English OCR, custom terminology and optional Qwen3.6 35B. |
-| `Ctrl + 9` | [Efficiency Center](docs/media/efficiency.png) | Browse 11 local tools in three categories. Available in the suite. |
+| `Ctrl + 9` | [Efficiency Center](docs/media/efficiency.png) | Browse the suite's tools by category or keyword. |
 
 The toolbar also provides a one-click **Awake** toggle (keeps display/system awake while open), **Always on Top**, **Reduce Transparency**, and **Light/Dark** mode.
 
@@ -60,6 +75,7 @@ Requires Windows 10/11 x64 and the built-in .NET Framework 4.8 C# compiler (`csc
 
 ```powershell
 .\build.cmd           # Build suite + 8 standalone EXEs
+.\build.cmd local-preview  # Start on the Efficiency Center in a marked preview build
 .\build.cmd test      # Run checks + full smoke suite
 .\tools\package.ps1   # Build, test, and package portable ZIP + SHA-256
 ```

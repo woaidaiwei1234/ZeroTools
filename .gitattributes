@@ -9,6 +9,14 @@
 *.png binary
 /vendor/ZeroLens/english-ocr-x64.zip binary
 /vendor/ZeroLens/*.txt -text
+/vendor/DeskKit/*.dll binary
+# Preserve original third-party notices, including their CRLF and whitespace.
+/vendor/DeskKit/Licenses/*.txt -text whitespace=cr-at-eol
+/vendor/DeskKit/Licenses/PDFsharp-MIT.txt whitespace=cr-at-eol,-trailing-space
+/vendor/DeskKit/SOURCES.csv -text whitespace=cr-at-eol
+/vendor/DeskKit/references.rsp text eol=lf
+/src/zero-desk/Efficiency/TransferMobile.html text eol=lf
+/tools/SiteList.template.html text eol=lf
 *.tsv text eol=lf
 /src/zero-desk/Lens/prompt.txt text eol=lf
 /ZeroLens.example.ini text eol=lf

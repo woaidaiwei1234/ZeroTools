@@ -1,0 +1,641 @@
+Region	Category	Name	Url	Aliases
+国外	搜索引擎	Google 搜索	https://www.google.com/	谷歌 谷歌搜索 Google google搜索
+国内	搜索引擎	百度	https://www.baidu.com/	百度搜索 baidu
+国外	视频直播	YouTube	https://www.youtube.com/	油管 ytb yt 谷歌视频 优兔 视频站
+国内	视频直播	哔哩哔哩	https://www.bilibili.com/	B站 哔站 bilibili 小破站 动漫
+国外	AI 助手	ChatGPT	https://chatgpt.com/	openai gpt 聊天 人工智能 chat gpt 聊天机器人
+国内	AI 助手	DeepSeek	https://www.deepseek.com/	深度求索 深度搜索 大模型
+国外	邮箱日历	Gmail	https://mail.google.com/	谷歌邮箱 谷歌邮件 谷歌信箱 google mail
+国内	邮箱日历	QQ 邮箱	https://mail.qq.com/	qq邮箱 腾讯邮箱 foxmail
+国外	开发学习	GitHub	https://github.com/	代码仓库 代码托管 开源 github 章鱼猫
+国内	社区论坛	知乎	https://www.zhihu.com/	问答 zhihu
+国外	社交聊天	Instagram	https://www.instagram.com/	照片墙 ins ig 照片分享
+国内	社交聊天	微信	https://weixin.qq.com/	wechat weixin 腾讯
+国外	视频直播	Netflix	https://www.netflix.com/	奈飞 网飞 影视 电影 电视剧
+国内	视频直播	腾讯视频	https://v.qq.com/	腾讯 影视 电视剧 电影
+国外	购物消费	Amazon	https://www.amazon.com/	亚马逊 美亚 海淘 电商
+国内	购物消费	京东	https://www.jd.com/	jd jingdong 京东商城
+国外	音乐播客	Spotify	https://open.spotify.com/	声田 歌曲 音乐 流媒体
+国内	音乐播客	网易云音乐	https://music.163.com/	网易云 网抑云 歌曲
+国外	网盘存储	Google Drive	https://drive.google.com/	谷歌云端硬盘 谷歌网盘 gdrive 云盘
+国内	网盘存储	百度网盘	https://pan.baidu.com/	百度云 百度云盘 baidupan
+国外	社交聊天	X（Twitter）	https://x.com/	推特 twitter X X平台
+国内	社交聊天	微博	https://weibo.com/	新浪微博 微博热搜 weibo 社交
+国外	生活出行	Google 地图	https://maps.google.com/	谷歌地图 google maps 导航
+国内	生活出行	高德地图	https://www.amap.com/	高德 导航 amap
+国外	办公协作	Microsoft 365	https://www.microsoft365.com/	微软办公 office 365 word excel ppt powerpoint
+国内	办公协作	WPS Office	https://www.wps.cn/	金山办公 wps文档 表格
+国外	游戏娱乐	Steam	https://store.steampowered.com/	斯提姆 游戏商店 valve 蒸汽
+国内	游戏娱乐	腾讯游戏	https://game.qq.com/	腾讯 网游 手游
+国外	百科翻译	Wikipedia	https://www.wikipedia.org/	维基百科 百科全书 wiki
+国内	百科翻译	百度百科	https://baike.baidu.com/	百科词条
+国外	视频直播	TikTok	https://www.tiktok.com/	抖音国际版 海外短视频
+国内	视频直播	抖音	https://www.douyin.com/	douyin 短视频 直播
+国外	社交聊天	Facebook	https://www.facebook.com/	脸书 脸谱 fb meta
+国内	社交聊天	小红书	https://www.xiaohongshu.com/	小红薯 xhs rednote
+国外	百科翻译	Google 翻译	https://translate.google.com/	谷歌翻译 google translate
+国内	百科翻译	有道翻译	https://fanyi.youdao.com/	网易有道 词典
+国外	社交聊天	Telegram	https://telegram.org/	电报 纸飞机 tg 聊天 消息
+国内	社交聊天	QQ	https://im.qq.com/	腾讯QQ 即时通讯
+国外	社区论坛	Reddit	https://www.reddit.com/	红迪 论坛 社区
+国内	社区论坛	百度贴吧	https://tieba.baidu.com/	贴吧 tieba
+国外	AI 助手	Claude	https://claude.ai/	anthropic 克劳德 人工智能
+国内	AI 助手	豆包	https://www.doubao.com/	字节跳动 doubao 聊天
+国外	社交聊天	Discord	https://discord.com/	迪斯科 游戏 语音 dc
+国内	购物消费	淘宝	https://www.taobao.com/	阿里 tb taobao 购物
+国外	社交聊天	WhatsApp	https://www.whatsapp.com/	即时通讯 消息 聊天
+国内	生活出行	铁路 12306	https://www.12306.cn/index/	中国铁路 铁路12306 火车票 高铁
+国外	AI 助手	Google Gemini	https://gemini.google.com/	谷歌 双子座 bard
+国内	AI 助手	腾讯元宝	https://yuanbao.tencent.com/	腾讯 AI yuanbao 混元
+国外	搜索引擎	必应 Bing	https://cn.bing.com/	微软必应 微软搜索 microsoft bing
+国内	搜索引擎	搜狗搜索	https://www.sogou.com/	搜狗 sogou 微信搜索
+国外	搜索引擎	DuckDuckGo	https://duckduckgo.com/	鸭鸭 隐私搜索 ddg
+国内	搜索引擎	360 搜索	https://www.so.com/	好搜 360搜索 奇虎
+国外	搜索引擎	Yahoo!	https://www.yahoo.com/	雅虎 雅虎搜索
+国内	搜索引擎	夸克	https://www.quark.cn/	quark 夸克搜索
+国外	搜索引擎	Yandex	https://yandex.com/	俄罗斯 搜索引擎
+国内	搜索引擎	神马搜索	https://m.sm.cn/	神马 uc shenma
+国外	搜索引擎	Naver	https://www.naver.com/	韩国 搜索
+国外	搜索引擎	Yahoo! JAPAN	https://www.yahoo.co.jp/	日本 雅虎日本
+国外	搜索引擎	Brave Search	https://search.brave.com/	勇敢搜索 隐私搜索
+国外	搜索引擎	Ecosia	https://www.ecosia.org/	环保搜索
+国外	AI 助手	Microsoft Copilot	https://copilot.microsoft.com/	微软 必应副驾 bing chat
+国内	AI 助手	千问	https://www.qianwen.com/	阿里 通义 千问 通义千问 qwen
+国外	AI 助手	Grok	https://grok.com/	xai 马斯克
+国内	AI 助手	Kimi	https://www.kimi.com/	月之暗面 moonshot 智能助手
+国外	AI 助手	Perplexity	https://www.perplexity.ai/	人工智能 智能检索 问答 AI搜索
+国内	AI 助手	百度文心助手	https://chat.baidu.com/	文心一言 文小言 ernie 百度
+国外	AI 助手	NotebookLM	https://notebooklm.google.com/	谷歌 笔记 学习
+国内	AI 助手	智谱清言	https://chatglm.cn/	智谱 glm 清言
+国外	AI 助手	Poe	https://poe.com/	quora 聊天机器人
+国内	AI 助手	讯飞星火	https://xinghuo.xfyun.cn/	科大讯飞 xinghuo
+国外	AI 助手	Mistral Vibe	https://chat.mistral.ai/	法国 le chat mistral AI
+国内	AI 助手	秘塔 AI 搜索	https://metaso.cn/	秘塔 metaso 检索
+国外	AI 助手	Google AI Studio	https://aistudio.google.com/	谷歌 AI工作室 gemini 开发
+国内	AI 助手	纳米 Work	https://work.n.cn/	纳米AI 搜索 360 智能体
+国外	AI 助手	OpenAI	https://openai.com/	开放人工智能 模型 官网
+国内	AI 助手	扣子	https://www.coze.cn/	coze 智能体 工作流
+国外	AI 助手	Hugging Face	https://huggingface.co/	抱抱脸 模型库 hf
+国内	AI 助手	魔搭社区	https://www.modelscope.cn/	modelscope 模型库
+国内	AI 助手	DeepSeek 对话	https://chat.deepseek.com/	深度求索 直接对话 聊天 网页版
+国外	AI 助手	Claude 开发平台	https://platform.claude.com/	Anthropic 控制台 Claude API
+国内	AI 助手	阿里云百炼	https://bailian.console.aliyun.com/	大模型平台 通义千问 API
+国外	AI 助手	OpenAI 开发平台	https://platform.openai.com/	API 开发者 ChatGPT 开发文档
+国内	AI 助手	DeepSeek 开放平台	https://platform.deepseek.com/	API 开发者 深度求索
+国外	AI 创作	Midjourney	https://www.midjourney.com/	mj 绘画 图像 图片
+国内	AI 创作	即梦 AI	https://jimeng.jianying.com/	剪映 字节跳动 dreamina 绘画 视频
+国外	AI 创作	Runway	https://runwayml.com/	跑道 生成视频
+国内	AI 创作	可灵 AI	https://klingai.kuaishou.com/	快手 kling 视频
+国外	AI 创作	Adobe Firefly	https://firefly.adobe.com/	萤火虫 设计 图片
+国内	AI 创作	海螺视频	https://hailuoai.com/	海螺 AI minimax 视频
+国外	AI 创作	Leonardo.Ai	https://leonardo.ai/	绘画 图像 图片
+国内	AI 创作	通义万相	https://wanxiang.aliyun.com/	阿里 万相 视频
+国外	AI 创作	Suno	https://suno.com/	作曲 人工智能音乐
+国内	AI 创作	腾讯混元	https://hunyuan.tencent.com/	文生图 文生视频
+国外	AI 创作	ElevenLabs	https://elevenlabs.io/	语音 配音 音频
+国外	AI 创作	Higgsfield	https://higgsfield.ai/	图片 视频生成
+国内	社交聊天	微信公众平台	https://mp.weixin.qq.com/	微信公众号 公众号 订阅号
+国内	社交聊天	QQ 空间	https://qzone.qq.com/	qq空间 qzone 腾讯
+国外	社交聊天	Messenger	https://www.messenger.com/	脸书 消息 meta facebook
+国内	社交聊天	企业微信	https://work.weixin.qq.com/	企微 腾讯 企微办公 wecom
+国外	社交聊天	LINE	https://line.me/	连我 日本 即时消息
+国内	社交聊天	脉脉	https://maimai.cn/	职场 maimai 招聘
+国外	社交聊天	Signal	https://signal.org/	信使 消息
+国外	社交聊天	LinkedIn	https://www.linkedin.com/	领英 职场 求职 招聘
+国外	社交聊天	Threads	https://www.threads.com/	串文 脸书 meta instagram
+国外	社交聊天	Snapchat	https://www.snapchat.com/	快照 阅后即焚 即时聊天
+国外	社交聊天	KakaoTalk	https://www.kakaocorp.com/page/service/service/KakaoTalk	韩国 聊天 kakao
+国外	社交聊天	Bluesky	https://bsky.app/	蓝天 社交
+国外	社交聊天	WhatsApp 网页版	https://web.whatsapp.com/	WhatsApp Web 即时通讯 浏览器
+国内	社交聊天	微信网页版	https://wx.qq.com/	微信网页 WeChat Web weixin 聊天
+国外	社交聊天	Telegram Web	https://web.telegram.org/	电报网页版 纸飞机 网页版 tg
+国内	社交聊天	腾讯频道	https://pd.qq.com/	QQ 频道 qq频道 社区
+国外	社区论坛	Quora	https://www.quora.com/	问答 知识
+国外	社区论坛	Pinterest	https://www.pinterest.com/	拼趣 图片 灵感
+国内	社区论坛	豆瓣	https://www.douban.com/	书影音 douban 影评
+国外	社区论坛	Medium	https://medium.com/	博客 专栏 写作
+国内	社区论坛	虎扑	https://www.hupu.com/	篮球 论坛 体育 hupu
+国外	社区论坛	Tumblr	https://www.tumblr.com/	汤不热 博客
+国内	社区论坛	NGA 玩家社区	https://nga.cn/	艾泽拉斯 游戏 论坛
+国外	社区论坛	Hacker News	https://news.ycombinator.com/	黑客新闻 技术资讯 hn
+国内	社区论坛	V2EX	https://www.v2ex.com/	程序员 讨论 技术
+国外	社区论坛	Stack Exchange	https://stackexchange.com/	问答 社区
+国内	社区论坛	少数派	https://sspai.com/	效率 应用 软件 sspai
+国内	社区论坛	什么值得买	https://www.smzdm.com/	值得买 smzdm 消费
+国外	社区论坛	Substack	https://substack.com/	邮件订阅 写作 通讯
+国内	社区论坛	小众软件	https://www.appinn.com/	软件分享 应用推荐 appinn
+国内	社区论坛	百度知道	https://zhidao.baidu.com/	百科 问答
+国外	社区论坛	Product Hunt	https://www.producthunt.com/	新品 产品发现 软件
+国外	视频直播	Twitch	https://www.twitch.tv/	图奇 游戏直播 游戏视频
+国内	视频直播	快手	https://www.kuaishou.com/	kuaishou 短视频 ks
+国外	视频直播	Disney+	https://www.disneyplus.com/	迪士尼 disney plus 影视
+国外	视频直播	Prime Video	https://www.primevideo.com/	亚马逊 视频 影视 amazon
+国内	视频直播	爱奇艺	https://www.iqiyi.com/	iqiyi 电影 电视剧
+国外	视频直播	HBO Max	https://www.hbomax.com/	华纳 剧集 电影
+国内	视频直播	优酷	https://www.youku.com/	youku 剧集 电影
+国外	视频直播	Apple TV	https://www.apple.com/apple-tv/	苹果 电视 appletv
+国内	视频直播	芒果 TV	https://www.mgtv.com/	芒果tv 湖南卫视 综艺
+国外	视频直播	Vimeo	https://vimeo.com/	视频 创意
+国内	视频直播	央视频	https://www.yangshipin.cn/	央视 电视直播
+国外	视频直播	Niconico	https://www.nicovideo.jp/	日本 n站 动漫 弹幕
+国内	视频直播	虎牙直播	https://www.huya.com/	虎牙 huya 游戏直播
+国外	视频直播	Crunchyroll	https://www.crunchyroll.com/	动漫 番剧 动画
+国内	视频直播	斗鱼直播	https://www.douyu.com/	斗鱼 douyu 游戏直播
+国外	视频直播	IMDb	https://www.imdb.com/	电影 电视剧 评分 影库
+国内	视频直播	西瓜视频	https://www.ixigua.com/	头条 xigua
+国外	音乐播客	Apple Music	https://music.apple.com/	苹果音乐 歌曲
+国内	音乐播客	QQ 音乐	https://y.qq.com/	QQ音乐 腾讯 qqmusic 音乐 在线听歌
+国外	音乐播客	YouTube Music	https://music.youtube.com/	油管音乐 谷歌 歌曲
+国内	音乐播客	酷狗音乐	https://www.kugou.com/	酷狗 kugou 听歌
+国外	音乐播客	SoundCloud	https://soundcloud.com/	声音云 独立音乐
+国内	音乐播客	酷我音乐	https://www.kuwo.cn/	酷我 kuwo 听歌
+国外	音乐播客	Bandcamp	https://bandcamp.com/	独立音乐 唱片
+国内	音乐播客	汽水音乐	https://www.qishui.com/	字节 抖音 汽水
+国外	音乐播客	Apple Podcasts	https://podcasts.apple.com/	苹果播客 播客
+国内	音乐播客	喜马拉雅	https://www.ximalaya.com/	音频 听书 播客
+国外	音乐播客	Deezer	https://www.deezer.com/	音乐 法国
+国内	音乐播客	小宇宙	https://www.xiaoyuzhoufm.com/	播客 xiaoyuzhou podcast
+国外	游戏娱乐	Epic Games Store	https://store.epicgames.com/	epic商城 e宝 游戏商店
+国内	游戏娱乐	网易游戏	https://game.163.com/	网易 网游 手游
+国外	游戏娱乐	GOG	https://www.gog.com/	游戏商店 经典游戏
+国内	游戏娱乐	米哈游	https://www.mihoyo.com/	mihoyo 原神 星穹铁道 崩坏 绝区零
+国外	游戏娱乐	PlayStation	https://www.playstation.com/	索尼 ps4 ps5 psn
+国内	游戏娱乐	米游社	https://www.miyoushe.com/	米哈游 社区 游戏攻略
+国外	游戏娱乐	Xbox	https://www.xbox.com/	微软 xgp game pass
+国内	游戏娱乐	TapTap	https://www.taptap.cn/	手游 游戏社区
+国外	游戏娱乐	Nintendo	https://www.nintendo.com/	任天堂 switch ns
+国内	游戏娱乐	WeGame	https://www.wegame.com.cn/	腾讯 游戏平台
+国外	游戏娱乐	EA	https://www.ea.com/	艺电 electronic arts ea app
+国内	游戏娱乐	游民星空	https://www.gamersky.com/	游戏资讯 攻略
+国外	游戏娱乐	Ubisoft	https://www.ubisoft.com/	育碧 uplay
+国内	游戏娱乐	游侠网	https://www.ali213.net/	游戏 攻略
+国外	游戏娱乐	Battle.net 客户端	https://download.battle.net/en-us/desktop	战网 Blizzard 暴雪战网 battlenet
+国内	游戏娱乐	4399 小游戏	https://www.4399.com/	网页游戏 休闲游戏
+国外	游戏娱乐	Riot Games	https://www.riotgames.com/	拳头游戏 英雄联盟 无畏契约
+国外	游戏娱乐	Roblox	https://www.roblox.com/	罗布乐思 游戏
+国外	游戏娱乐	Minecraft	https://www.minecraft.net/	我的世界 mc 沙盒游戏
+国外	游戏娱乐	itch.io	https://itch.io/	独立游戏
+国外	游戏娱乐	IGN	https://www.ign.com/	游戏评测 攻略
+国外	游戏娱乐	Blizzard	https://www.blizzard.com/	暴雪娱乐 战网 魔兽世界
+国外	邮箱日历	Outlook	https://outlook.live.com/	微软邮箱 hotmail 电子邮件
+国内	邮箱日历	网易 163 邮箱	https://mail.163.com/	网易邮箱 163邮箱 电子邮件
+国外	邮箱日历	Yahoo Mail	https://mail.yahoo.com/	雅虎邮箱 雅虎邮件
+国内	邮箱日历	网易 126 邮箱	https://mail.126.com/	126邮箱 网易邮箱 电子邮件
+国外	邮箱日历	Proton Mail	https://proton.me/mail	质子邮箱 加密邮箱
+国内	邮箱日历	新浪邮箱	https://mail.sina.com.cn/	sina 电子邮件
+国外	邮箱日历	Google 日历	https://calendar.google.com/	谷歌日历 google calendar 日程
+国内	邮箱日历	中国移动 139 邮箱	https://mail.10086.cn/	139邮箱 移动邮箱
+国外	邮箱日历	iCloud	https://www.icloud.com/	苹果云 苹果邮箱 iCloud邮件
+国内	邮箱日历	阿里邮箱	https://mail.aliyun.com/	阿里云邮件 企业邮箱
+国外	邮箱日历	Zoho Mail	https://www.zoho.com/mail/	企业邮箱 电子邮件
+国内	邮箱日历	腾讯企业邮箱	https://exmail.qq.com/	企业邮 腾讯邮箱 企业微信
+国外	办公协作	Google 文档	https://docs.google.com/	谷歌文档 google docs 协作
+国内	办公协作	腾讯文档	https://docs.qq.com/	腾讯在线文档 表格
+国外	办公协作	Notion	https://www.notion.com/	笔记 知识库 工作区
+国内	办公协作	飞书	https://www.feishu.cn/	字节 lark feishu
+国外	办公协作	Slack	https://slack.com/	协作 企业聊天 团队
+国内	办公协作	钉钉	https://www.dingtalk.com/	阿里 dingtalk 办公
+国外	办公协作	Zoom	https://zoom.us/	会议 视频会议
+国内	办公协作	腾讯会议	https://meeting.tencent.com/	视频会议 在线会议
+国外	办公协作	Microsoft Teams	https://teams.microsoft.com/	微软 会议 团队
+国内	办公协作	金山文档	https://www.kdocs.cn/	wps 在线文档 表格
+国外	办公协作	Google Meet	https://meet.google.com/	谷歌会议 视频会议
+国内	办公协作	石墨文档	https://shimo.im/	协作文档 表格
+国外	办公协作	Trello	https://trello.com/	看板 项目管理 任务
+国内	办公协作	语雀	https://www.yuque.com/	蚂蚁 知识库 笔记
+国外	办公协作	Miro	https://miro.com/	白板 协作
+国内	办公协作	有道云笔记	https://note.youdao.com/	网易 知识库 笔记
+国外	办公协作	Obsidian	https://obsidian.md/	黑曜石 双向链接 笔记
+国内	办公协作	滴答清单	https://www.dida365.com/	待办 日程 todo
+国外	办公协作	Todoist	https://todoist.com/	待办 日程 任务管理
+国外	办公协作	Google 表格	https://sheets.google.com/	谷歌表格 spreadsheets sheets
+国外	办公协作	Asana	https://asana.com/	项目管理 团队 任务
+国外	办公协作	Evernote	https://evernote.com/	象笔记 笔记
+国外	办公协作	Google Keep	https://keep.google.com/	谷歌笔记 便签
+国外	办公协作	Google 幻灯片	https://slides.google.com/	谷歌幻灯片 slides 演示文稿 ppt
+国外	办公协作	Google 表单	https://forms.google.com/	谷歌表单 forms 问卷
+国内	办公协作	印象笔记	https://www.yinxiang.com/	中国 笔记 云笔记 evernote
+国内	办公协作	腾讯兔小巢	https://support.qq.com/	用户反馈 产品反馈 腾讯
+国外	网盘存储	OneDrive	https://onedrive.live.com/	微软网盘 微软云盘
+国内	网盘存储	阿里云盘	https://www.alipan.com/	阿里网盘 阿里盘 alipan
+国外	网盘存储	Dropbox	https://www.dropbox.com/	多宝箱 文件分享 云盘
+国内	网盘存储	夸克网盘	https://pan.quark.cn/	夸克云盘 quark
+国外	网盘存储	MEGA	https://mega.io/	云盘 文件存储
+国内	网盘存储	腾讯微云	https://www.weiyun.com/	腾讯网盘 微云 云盘
+国外	网盘存储	Box	https://www.box.com/	企业网盘 云存储
+国内	网盘存储	天翼云盘	https://cloud.189.cn/	中国电信 电信网盘
+国外	网盘存储	WeTransfer	https://wetransfer.com/	文件传输 分享
+国内	网盘存储	中国移动云盘	https://yun.139.com/	和彩云 移动网盘
+国外	网盘存储	pCloud	https://www.pcloud.com/	云备份 网盘
+国内	网盘存储	123 云盘	https://www.123pan.com/	123网盘 123云盘
+国内	网盘存储	坚果云	https://www.jianguoyun.com/	文件同步 网盘
+国内	网盘存储	迅雷	https://www.xunlei.com/	迅雷云盘 下载 xunlei
+国外	网盘存储	Google 相册	https://photos.google.com/	谷歌相册 Google Photos 照片 备份
+国内	网盘存储	115 生活	https://115.com/	115 115科技 115网盘 115云盘 网盘 文件
+国外	购物消费	eBay	https://www.ebay.com/	易贝 拍卖 海淘
+国外	购物消费	Walmart	https://www.walmart.com/	沃尔玛 超市
+国内	购物消费	天猫	https://www.tmall.com/	天猫商城 tmall 阿里
+国外	购物消费	Etsy	https://www.etsy.com/	手工艺 创意 电商
+国内	购物消费	拼多多	https://www.pinduoduo.com/	拼夕夕 pdd 拼团
+国外	购物消费	Best Buy	https://www.bestbuy.com/	百思买 数码
+国内	购物消费	闲鱼	https://www.goofish.com/	二手 交易 xianyu
+国外	购物消费	Costco	https://www.costco.com/	开市客 好市多 会员超市
+国内	购物消费	唯品会	https://www.vip.com/	特卖 vip
+国外	购物消费	Rakuten 日本乐天	https://www.rakuten.co.jp/	乐天市场 日本 海淘
+国内	购物消费	苏宁易购	https://www.suning.com/	苏宁 家电 suning
+国外	购物消费	Shopee	https://shopee.com/	虾皮 东南亚 跨境电商
+国内	购物消费	得物	https://www.dewu.com/	球鞋 潮流 毒
+国外	购物消费	IKEA	https://www.ikea.com/	宜家 家居
+国内	购物消费	美团	https://www.meituan.com/	外卖 酒店 团购
+国外	购物消费	Uber Eats	https://www.ubereats.com/	优食 外卖 美食
+国内	购物消费	大众点评	https://www.dianping.com/	点评 美食 店铺
+国内	购物消费	1688	https://www.1688.com/	阿里巴巴 批发 采购
+国内	购物消费	小米有品	https://www.xiaomiyoupin.com/	有品 生活购物
+国外	购物消费	AliExpress	https://www.aliexpress.com/	速卖通 全球速卖通 跨境 海淘
+国内	购物消费	当当	https://www.dangdang.com/	当当网 图书 购书
+国外	购物消费	Temu	https://www.temu.com/	拼多多海外版 海淘
+国内	购物消费	盒马	https://www.freshippo.com/	盒马鲜生 生鲜
+国外	生活出行	OpenStreetMap	https://www.openstreetmap.org/	开放街图 开源地图 osm
+国内	生活出行	百度地图	https://map.baidu.com/	百度 导航 baidumap
+国外	生活出行	Apple 地图	https://maps.apple.com/	苹果地图 apple maps
+国外	生活出行	Booking.com	https://www.booking.com/	缤客 订房 酒店
+国内	生活出行	携程旅行	https://www.ctrip.com/	携程 机票 酒店 ctrip
+国外	生活出行	Airbnb	https://www.airbnb.com/	爱彼迎 民宿
+国内	生活出行	去哪儿	https://www.qunar.com/	去哪儿网 旅行 机票 qunar
+国外	生活出行	Tripadvisor	https://www.tripadvisor.com/	猫途鹰 旅游 攻略
+国内	生活出行	飞猪	https://www.fliggy.com/	机票 火车票 酒店 fliggy
+国外	生活出行	Agoda	https://www.agoda.com/	安可达 订房 酒店
+国内	生活出行	同程旅行	https://www.ly.com/	同程 火车票 机票
+国外	生活出行	Uber	https://www.uber.com/	优步 打车 网约车
+国内	生活出行	滴滴出行	https://www.didiglobal.com/	滴滴 打车 网约车
+国外	生活出行	Google Flights	https://www.google.com/travel/flights	谷歌航班 机票
+国内	生活出行	腾讯地图	https://map.qq.com/	腾讯 导航 qqmap
+国外	生活出行	Skyscanner	https://www.skyscanner.com/	天巡 机票
+国内	生活出行	航旅纵横	https://www.umetrip.com/	航班 飞行
+国外	生活出行	Expedia	https://www.expedia.com/	旅行 酒店 机票
+国内	生活出行	马蜂窝	https://www.mafengwo.cn/	旅游 攻略
+国外	生活出行	Flightradar24	https://www.flightradar24.com/	航班追踪 飞机 实时航班
+国内	生活出行	中国国航	https://www.airchina.com.cn/	国际航空 机票 air china
+国内	生活出行	中国南方航空	https://www.csair.com/	南航 机票
+国内	生活出行	中国东方航空	https://www.ceair.com/	东航 机票
+国外	物流快递	DHL	https://www.dhl.com/	敦豪 物流 运单
+国内	物流快递	顺丰速运	https://www.sf-express.com/	顺丰快递 sf 运单
+国外	物流快递	FedEx	https://www.fedex.com/	联邦快递 运单
+国内	物流快递	快递 100	https://www.kuaidi100.com/	快递100 查快递 单号
+国外	物流快递	UPS	https://www.ups.com/	联合包裹 快递 物流
+国内	物流快递	中国邮政 EMS	https://www.ems.com.cn/	邮政快递 邮政速递 ems
+国外	物流快递	USPS	https://www.usps.com/	美国邮政 快递
+国内	物流快递	京东物流	https://www.jdl.com/	京东快递 京东配送
+国外	物流快递	Royal Mail	https://www.royalmail.com/	英国皇家邮政 英国快递
+国内	物流快递	菜鸟	https://www.cainiao.com/	菜鸟驿站 物流 快递
+国内	物流快递	中通快递	https://www.zto.com/	中通 zto
+国内	物流快递	圆通速递	https://www.yto.net.cn/	圆通 yto
+国内	物流快递	申通快递	https://www.sto.cn/	申通 sto
+国内	物流快递	韵达速递	https://www.yundaex.com/	韵达快递 yunda
+国外	新闻资讯	BBC	https://www.bbc.com/	英国广播公司 英国新闻
+国内	新闻资讯	人民网	https://www.people.com.cn/	人民日报 新闻
+国外	新闻资讯	Reuters	https://www.reuters.com/	路透社 新闻
+国内	新闻资讯	新华网	https://www.news.cn/	新华社 新闻
+国外	新闻资讯	AP News	https://apnews.com/	美联社 国际新闻
+国内	新闻资讯	央视网	https://www.cctv.com/	中央电视台 cctv 新闻
+国外	新闻资讯	CNN	https://www.cnn.com/	美国有线电视新闻网 新闻
+国内	新闻资讯	澎湃新闻	https://www.thepaper.cn/	澎湃 the paper
+国外	新闻资讯	The Guardian	https://www.theguardian.com/	卫报 英国新闻
+国内	新闻资讯	腾讯新闻	https://news.qq.com/	腾讯资讯 qq
+国外	新闻资讯	The New York Times	https://www.nytimes.com/	纽约时报 nyt
+国内	新闻资讯	网易新闻	https://news.163.com/	网易 163
+国外	新闻资讯	NHK WORLD-JAPAN	https://www3.nhk.or.jp/nhkworld/	日本 广播 新闻
+国内	新闻资讯	新浪新闻	https://news.sina.com.cn/	新浪网 新闻 sina
+国外	新闻资讯	The Verge	https://www.theverge.com/	科技 数码 新闻
+国内	新闻资讯	今日头条	https://www.toutiao.com/	头条 toutiao
+国外	新闻资讯	TechCrunch	https://techcrunch.com/	科技 创业
+国内	新闻资讯	IT 之家	https://www.ithome.com/	it之家 科技 数码
+国外	新闻资讯	Wired	https://www.wired.com/	连线 科技
+国内	新闻资讯	36 氪	https://36kr.com/	36氪 科技 创业
+国外	新闻资讯	ESPN	https://www.espn.com/	体育 篮球 足球
+国内	新闻资讯	懂球帝	https://www.dongqiudi.com/	足球 体育
+国外	新闻资讯	NBA	https://www.nba.com/news	美国职业篮球 篮球 体育
+国内	新闻资讯	财联社	https://www.cls.cn/	财经 新闻
+国内	新闻资讯	搜狐	https://www.sohu.com/	搜狐网 门户 新闻
+国内	新闻资讯	新浪	https://www.sina.com.cn/	新浪网 门户 新闻
+国内	新闻资讯	网易	https://www.163.com/	网易门户 门户 新闻
+国外	新闻资讯	Bloomberg	https://www.bloomberg.com/	彭博 财经 新闻资讯
+国外	新闻资讯	Financial Times	https://www.ft.com/	金融时报 财经 新闻
+国内	百科翻译	百度翻译	https://fanyi.baidu.com/	翻译 百度 字典
+国外	百科翻译	DeepL 翻译	https://www.deepl.com/translator	deepl 深度翻译
+国外	百科翻译	Cambridge Dictionary	https://dictionary.cambridge.org/	剑桥词典 英语词典
+国内	百科翻译	腾讯翻译君	https://fanyi.qq.com/	腾讯翻译 字典
+国外	百科翻译	Wiktionary	https://www.wiktionary.org/	维基词典 wiki
+国内	百科翻译	搜狗翻译	https://fanyi.sogou.com/	翻译 字典
+国外	百科翻译	Merriam-Webster	https://www.merriam-webster.com/	韦氏词典 英语
+国内	百科翻译	金山词霸	https://www.iciba.com/	金山 字典 词典
+国外	百科翻译	Britannica	https://www.britannica.com/	大英百科全书 不列颠百科
+国内	百科翻译	汉典	https://www.zdic.net/	汉语 字典 成语
+国外	百科翻译	Oxford Learner’s Dictionaries	https://www.oxfordlearnersdictionaries.com/	牛津词典 牛津英语
+国内	百科翻译	古文岛	https://www.gushiwen.cn/	古诗文网 古文 诗词 文言文
+国外	教育课程	Coursera	https://www.coursera.org/	慕课 在线课程
+国内	教育课程	中国大学 MOOC	https://www.icourse163.org/	中国大学mooc 慕课 网易
+国外	教育课程	Khan Academy	https://www.khanacademy.org/	可汗学院 免费课程
+国内	教育课程	学堂在线	https://www.xuetangx.com/	清华 慕课 公开课
+国外	教育课程	edX	https://www.edx.org/	大学 公开课
+国内	教育课程	国家智慧教育平台	https://www.smartedu.cn/	智慧教育 中小学 学习
+国外	教育课程	Duolingo	https://www.duolingo.com/	多邻国 外语 英语
+国内	教育课程	网易公开课	https://open.163.com/	公开课 课程
+国外	教育课程	Udemy	https://www.udemy.com/	在线课程 技能
+国内	教育课程	慕课网	https://www.imooc.com/	编程 前端 教学
+国外	教育课程	MIT OpenCourseWare	https://ocw.mit.edu/	麻省理工 公开课 ocw
+国内	教育课程	菜鸟教程	https://www.runoob.com/	编程 教程 学习
+国外	教育课程	TED	https://www.ted.com/	演讲 英语 学习
+国内	教育课程	中国教育考试网	https://www.neea.edu.cn/	考试 成绩查询 教育部
+国外	教育课程	freeCodeCamp	https://www.freecodecamp.org/	编程 教程 免费
+国内	教育课程	学信网	https://www.chsi.com.cn/	学历 学籍 查询
+国外	教育课程	Codecademy	https://www.codecademy.com/	编程 学习
+国内	教育课程	中国研究生招生信息网	https://yz.chsi.com.cn/	研招网 考研 研究生
+国内	教育课程	百度文库	https://wenku.baidu.com/	文档 学习 资料
+国外	教育课程	Quizlet	https://quizlet.com/	学习 单词 记忆卡
+国外	教育课程	Google Classroom	https://classroom.google.com/	谷歌课堂 在线学习
+国内	教育课程	哔哩哔哩课堂	https://www.bilibili.com/cheese/	b站课堂 课程 学习
+国外	学术科研	Google Scholar	https://scholar.google.com/	谷歌学术 论文 文献
+国内	学术科研	中国知网	https://www.cnki.net/	知网 cnki 论文 文献
+国外	学术科研	arXiv	https://arxiv.org/	预印本 论文 康奈尔
+国内	学术科研	万方数据	https://www.wanfangdata.com.cn/	论文 学术 文献
+国外	学术科研	PubMed	https://pubmed.ncbi.nlm.nih.gov/	医学 文献 生命科学 论文
+国内	学术科研	百度学术	https://xueshu.baidu.com/	百度论文 文献
+国外	学术科研	Semantic Scholar	https://www.semanticscholar.org/	语义学术 论文 文献
+国内	学术科研	维普	https://www.cqvip.com/	中文期刊 论文 文献
+国外	学术科研	ResearchGate	https://www.researchgate.net/	科研 学术社交
+国内	学术科研	中国科学院	https://www.cas.cn/	中科院 科研
+国外	学术科研	Nature	https://www.nature.com/	自然 期刊 论文
+国内	学术科研	科学网	https://www.sciencenet.cn/	科学新闻 学术
+国外	学术科研	Science	https://www.science.org/	科学 杂志 期刊
+国外	学术科研	IEEE Xplore	https://ieeexplore.ieee.org/	期刊 文献 论文
+国外	学术科研	Zotero	https://www.zotero.org/	文献管理 论文 写作
+国外	学术科研	Overleaf	https://www.overleaf.com/	论文 协作 latex
+国外	学术科研	WolframAlpha	https://www.wolframalpha.com/	知识引擎 数学 计算器
+国外	学术科研	Desmos	https://www.desmos.com/	图形计算器 数学 绘图
+国内	开发学习	Gitee	https://gitee.com/	码云 开源 代码托管
+国外	开发学习	Stack Overflow	https://stackoverflow.com/	编程问答 stackoverflow 技术问答
+国内	开发学习	CSDN	https://www.csdn.net/	开发者 技术博客 程序员
+国外	开发学习	GitLab	https://gitlab.com/	代码仓库 代码托管 devops
+国内	开发学习	稀土掘金	https://juejin.cn/	掘金 技术社区 juejin
+国外	开发学习	Visual Studio Code	https://code.visualstudio.com/	vscode vs code 微软 编辑器
+国内	开发学习	博客园	https://www.cnblogs.com/	程序员 博客 代码
+国外	开发学习	Python	https://www.python.org/	派森 编程语言 pip
+国内	开发学习	开源中国	https://www.oschina.net/	oschina osc 开源
+国外	开发学习	MDN Web 文档	https://developer.mozilla.org/zh-CN/	mozilla 前端 html css javascript
+国内	开发学习	力扣	https://leetcode.cn/	leetcode 刷题 算法 中文
+国外	开发学习	LeetCode	https://leetcode.com/	力扣国际站 英文 刷题 算法
+国内	开发学习	牛客网	https://www.nowcoder.com/	面试 刷题 nowcoder
+国外	开发学习	JetBrains	https://www.jetbrains.com/	idea pycharm webstorm 编程开发工具
+国内	开发学习	洛谷	https://www.luogu.com.cn/	算法 oj 编程
+国外	开发学习	Git	https://git-scm.com/	版本控制 工具
+国内	开发学习	微信开放平台	https://open.weixin.qq.com/	微信开发 微信登录 api
+国外	开发学习	Node.js	https://nodejs.org/	nodejs javascript 运行时
+国内	开发学习	微信开放文档	https://developers.weixin.qq.com/	小程序 文档 api
+国外	开发学习	npm	https://www.npmjs.com/	nodejs 包管理 javascript
+国外	开发学习	PyPI	https://pypi.org/	python 软件包 pip
+国外	开发学习	Docker	https://www.docker.com/	容器 镜像
+国外	开发学习	Visual Studio	https://visualstudio.microsoft.com/	微软 vs 开发工具 ide
+国外	开发学习	Microsoft Learn	https://learn.microsoft.com/	微软文档 dotnet .net azure
+国外	开发学习	Android Developers	https://developer.android.com/	安卓 Android Studio 谷歌开发
+国外	开发学习	Apple Developer	https://developer.apple.com/	苹果开发 ios macos xcode
+国外	开发学习	Java	https://www.java.com/	甲骨文 Oracle Java 运行环境 JRE
+国外	开发学习	Go	https://go.dev/	golang Go语言
+国外	开发学习	Rust	https://www.rust-lang.org/	编程语言 cargo
+国外	开发学习	React	https://react.dev/	前端 javascript 框架
+国外	开发学习	Vue.js	https://vuejs.org/	vuejs 前端 javascript 框架
+国外	开发学习	W3Schools	https://www.w3schools.com/	网页 前端 html 教程
+国外	开发学习	Cursor	https://cursor.com/	AI 编程 编辑器
+国外	开发学习	CodePen	https://codepen.io/	网页 在线编辑器 前端
+国外	开发学习	Postman	https://www.postman.com/	api 调试 接口
+国外	开发学习	OpenAI Codex	https://openai.com/codex/	AI 编程 代码 智能体
+国内	开发学习	TRAE	https://www.trae.cn/	字节跳动 编程 AI IDE
+国外	开发学习	Claude Code	https://claude.com/product/claude-code	Anthropic AI 编程 代码 智能体
+国内	开发学习	通义灵码	https://lingma.aliyun.com/	阿里云编程 代码 AI IDE
+国外	开发学习	GitHub Copilot	https://github.com/features/copilot	AI 编程 代码助手
+国内	开发学习	腾讯云代码助手	https://copilot.tencent.com/	WorkBuddy Code CodeBuddy AI 编程 代码助手
+国外	云与托管	AWS	https://aws.amazon.com/	亚马逊云 amazon web services 云计算
+国内	云与托管	阿里云	https://www.aliyun.com/	aliyun 域名 云服务器
+国外	云与托管	Google Cloud	https://cloud.google.com/	谷歌云 gcp 云计算
+国内	云与托管	腾讯云	https://cloud.tencent.com/	腾讯云服务器 域名
+国外	云与托管	Microsoft Azure	https://azure.microsoft.com/	微软云 云服务
+国内	云与托管	华为云	https://www.huaweicloud.com/	huawei 云计算
+国外	云与托管	Cloudflare	https://www.cloudflare.com/	cdn 云服务 域名
+国内	云与托管	百度智能云	https://cloud.baidu.com/	百度云计算 人工智能
+国外	云与托管	Vercel	https://vercel.com/	网页托管 next.js 部署
+国内	云与托管	火山引擎	https://www.volcengine.com/	字节跳动 云服务 火山方舟
+国外	云与托管	Netlify	https://www.netlify.com/	网站部署 托管
+国内	云与托管	七牛云	https://www.qiniu.com/	对象存储 cdn
+国外	云与托管	DigitalOcean	https://www.digitalocean.com/	云主机 部署
+国内	云与托管	又拍云	https://www.upyun.com/	cdn 云存储
+国外	云与托管	Firebase	https://firebase.google.com/	谷歌云 应用后端
+国内	云与托管	中国移动云	https://ecloud.10086.cn/	移动云 移动 云平台
+国外	云与托管	Supabase	https://supabase.com/	数据库 postgres 应用后端
+国内	云与托管	天翼云	https://www.ctyun.cn/	中国电信 云服务
+国外	云与托管	Namecheap	https://www.namecheap.com/	域名 注册
+国外	云与托管	GoDaddy	https://www.godaddy.com/	域名 注册
+国外	系统软件	Windows	https://www.microsoft.com/zh-cn/windows/	微软 视窗 win11 win10 操作系统
+国内	系统软件	360 安全中心	https://www.360.cn/	奇虎 360安全卫士 软件
+国外	系统软件	微软支持	https://support.microsoft.com/zh-cn/	微软帮助 microsoft support 技术支持
+国内	系统软件	腾讯电脑管家	https://guanjia.qq.com/	腾讯管家 安全软件
+国外	系统软件	Google Chrome	https://www.google.cn/chrome/	谷歌浏览器 chrome浏览器
+国内	系统软件	搜狗输入法	https://pinyin.sogou.com/	搜狗拼音 中文输入
+国外	系统软件	Microsoft Edge	https://www.microsoft.com/edge	微软浏览器 edge浏览器
+国内	系统软件	QQ 浏览器	https://browser.qq.com/	qq浏览器 腾讯浏览器
+国外	系统软件	Firefox	https://www.mozilla.org/firefox/	火狐 浏览器 mozilla
+国内	系统软件	360 安全浏览器	https://browser.360.cn/	360浏览器 安全浏览器
+国外	系统软件	7-Zip	https://www.7-zip.org/	压缩 解压缩 7zip
+国内	系统软件	火绒安全	https://www.huorong.cn/	火绒 杀毒 安全软件
+国外	系统软件	WinRAR	https://www.win-rar.com/	压缩 解压缩 rar
+国外	系统软件	Bandizip	https://www.bandisoft.com/bandizip/	压缩 解压 班迪
+国外	系统软件	VLC	https://www.videolan.org/vlc/	播放器 videolan
+国外	系统软件	Ubuntu	https://ubuntu.com/	乌班图 linux 系统
+国内	系统软件	深度操作系统	https://www.deepin.org/	deepin 国产 linux 系统
+国外	系统软件	Debian	https://www.debian.org/	linux 系统
+国内	系统软件	统信 UOS	https://www.uniontech.com/	统信软件 国产 linux 操作系统
+国外	系统软件	macOS	https://www.apple.com/macos/	苹果系统 apple mac
+国外	系统软件	Brave	https://brave.com/	浏览器 隐私
+国外	系统软件	Opera	https://www.opera.com/	欧朋 浏览器
+国外	系统软件	Vivaldi	https://vivaldi.com/	浏览器
+国外	系统软件	Notepad++	https://notepad-plus-plus.org/	文本编辑器 记事本
+国外	系统软件	LibreOffice	https://www.libreoffice.org/	开源办公套件 文档
+国外	系统软件	OBS Studio	https://obsproject.com/	录屏 直播 推流
+国外	系统软件	FFmpeg	https://ffmpeg.org/	视频转换 音频转码
+国外	系统软件	Everything	https://www.voidtools.com/	文件搜索 voidtools
+国外	系统软件	PowerToys	https://learn.microsoft.com/windows/powertoys/	微软工具箱 windows 实用工具
+国外	系统软件	TeamViewer	https://www.teamviewer.com/	远程桌面 协助
+国内	系统软件	向日葵远程控制	https://sunlogin.oray.com/	远程桌面 协助 贝锐
+国内	系统软件	ToDesk	https://www.todesk.com/	远程桌面 协助
+国外	数码硬件	Apple	https://www.apple.com/	苹果 apple store iphone mac ipad
+国内	数码硬件	华为	https://www.huawei.com/cn/	huawei 品牌 华为官网
+国外	数码硬件	Microsoft	https://www.microsoft.com/	微软 surface 官网
+国内	数码硬件	小米	https://www.mi.com/	小米商城 mi redmi 红米
+国外	数码硬件	Samsung	https://www.samsung.com/	三星 galaxy 手机
+国内	数码硬件	OPPO	https://www.oppo.com/cn/	欧珀 手机
+国外	数码硬件	Sony	https://www.sony.com/	索尼 相机 耳机
+国内	数码硬件	vivo	https://www.vivo.com.cn/	维沃 手机 iqoo
+国外	数码硬件	Intel	https://www.intel.com/	英特尔 cpu 处理器 驱动
+国内	数码硬件	荣耀	https://www.honor.com/cn/	honor 手机 笔记本
+国外	数码硬件	AMD	https://www.amd.com/	锐龙 radeon 驱动 显卡
+国内	数码硬件	联想	https://www.lenovo.com.cn/	lenovo thinkpad 电脑
+国外	数码硬件	NVIDIA	https://www.nvidia.com/	英伟达 n卡 显卡 驱动
+国内	数码硬件	一加	https://www.oneplus.com/cn	oneplus 手机
+国外	数码硬件	Dell	https://www.dell.com/	戴尔 电脑
+国内	数码硬件	大疆	https://www.dji.com/cn	无人机 dji 影像
+国外	数码硬件	HP	https://www.hp.com/	惠普 打印机 电脑
+国内	数码硬件	华为商城	https://www.vmall.com/	华为 手机 vmall
+国外	数码硬件	Logitech	https://www.logitech.com/	罗技 鼠标 键盘
+国内	数码硬件	魅族	https://www.meizu.com/	meizu 手机
+国外	数码硬件	Canon	https://www.canon.com/	佳能 相机 打印机
+国外	数码硬件	Nikon	https://www.nikon.com/	尼康 相机
+国外	数码硬件	Google Store	https://store.google.com/	谷歌商店 pixel 手机
+国外	设计创作	Figma	https://www.figma.com/	ui 原型 设计 协作
+国内	设计创作	即时设计	https://js.design/	ui 原型 在线设计
+国外	设计创作	Canva	https://www.canva.com/	可画 设计 海报
+国内	设计创作	稿定设计	https://www.gaoding.com/	在线设计 图片 海报
+国外	设计创作	Adobe	https://www.adobe.com/	ps photoshop illustrator creative cloud
+国内	设计创作	美图秀秀	https://xiuxiu.meitu.com/	美图 修图 图片编辑
+国外	设计创作	Behance	https://www.behance.net/	设计 作品集 灵感
+国内	设计创作	站酷	https://www.zcool.com.cn/	设计 灵感 zcool
+国外	设计创作	Dribbble	https://dribbble.com/	设计 作品 ui 灵感
+国内	设计创作	花瓣网	https://huaban.com/	图片 灵感 设计
+国外	设计创作	Blender	https://www.blender.org/	三维建模 3d 动画 渲染
+国内	设计创作	剪映	https://www.jianying.com/	剪辑 视频编辑
+国外	设计创作	CapCut	https://www.capcut.com/	剪映国际版 视频 剪辑
+国内	设计创作	墨刀	https://modao.cc/	原型 交互设计
+国外	设计创作	DaVinci Resolve	https://www.blackmagicdesign.com/products/davinciresolve	达芬奇 剪辑 调色 blackmagic
+国内	设计创作	创客贴	https://www.chuangkit.com/	海报 设计
+国外	设计创作	Photopea	https://www.photopea.com/	在线ps 图片编辑
+国内	设计创作	阿里巴巴矢量图标库	https://www.iconfont.cn/	iconfont 阿里图标 矢量图标
+国外	设计创作	GIMP	https://www.gimp.org/	开源修图 图片编辑
+国外	设计创作	Inkscape	https://inkscape.org/	矢量图 svg 编辑
+国外	设计创作	Krita	https://krita.org/	绘画 插画 绘图
+国外	设计创作	LottieFiles	https://lottiefiles.com/	动画 素材 lottie
+国外	图片素材	Unsplash	https://unsplash.com/	图片 照片 摄影 壁纸
+国内	图片素材	千图网	https://www.58pic.com/	设计素材 图片
+国外	图片素材	Pexels	https://www.pexels.com/	照片 图片 视频
+国内	图片素材	包图网	https://ibaotu.com/	设计素材 图片
+国外	图片素材	Pixabay	https://pixabay.com/	图片 插画 免版税
+国内	图片素材	摄图网	https://699pic.com/	照片 图片 素材
+国外	图片素材	Magnific（Freepik）	https://www.magnific.com/	Freepik 图片 设计 矢量
+国内	图片素材	视觉中国	https://www.vcg.com/	图片 版权 照片
+国外	图片素材	Flaticon	https://www.flaticon.com/	图标 icon
+国内	图片素材	图虫	https://tuchong.com/	摄影 图片 社区
+国外	图片素材	Google Fonts	https://fonts.google.com/	谷歌字体 字库
+国内	图片素材	字由	https://www.hellofont.cn/	字体 字库
+国外	图片素材	Font Awesome	https://fontawesome.com/	图标 icon
+国外	图片素材	Flickr	https://www.flickr.com/	摄影 相册 图片
+国外	图片素材	Adobe Stock	https://stock.adobe.com/	图片 素材
+国外	图片素材	Shutterstock	https://www.shutterstock.com/	图库 图片 视频
+国外	在线工具	Speedtest	https://www.speedtest.net/	网速测试 测速 ookla
+国内	在线工具	测速网	https://www.speedtest.cn/	网速测试 测速 国内
+国外	在线工具	Fast.com	https://fast.com/	网速 测速 netflix
+国内	在线工具	草料二维码	https://cli.im/	二维码 生成器 qr
+国外	在线工具	iLovePDF	https://www.ilovepdf.com/	pdf转换 合并 压缩
+国内	在线工具	白描	https://web.baimiaoapp.com/	文字识别 ocr
+国外	在线工具	Smallpdf	https://smallpdf.com/	pdf 工具 转换
+国内	在线工具	ProcessOn	https://www.processon.com/	流程图 思维导图
+国外	在线工具	diagrams.net	https://app.diagrams.net/	draw.io 流程图 绘图
+国内	在线工具	幕布	https://mubu.com/	大纲 笔记 思维导图
+国外	在线工具	Excalidraw	https://excalidraw.com/	白板 手绘 画图
+国内	在线工具	腾讯问卷	https://wj.qq.com/	问卷调查 表单
+国外	在线工具	TinyPNG	https://tinypng.com/	熊猫压缩 图片压缩
+国内	在线工具	问卷星	https://www.wjx.cn/	调查问卷 在线表单
+国外	在线工具	Squoosh	https://squoosh.app/	谷歌 图片压缩 图片转换
+国外	在线工具	Time and Date	https://www.timeanddate.com/	世界时钟 时区 时间 日历
+国外	在线工具	Wayback Machine	https://web.archive.org/	互联网档案馆 网页存档 时光机
+国外	在线工具	Internet Archive	https://archive.org/	互联网档案馆 数字图书馆
+国外	在线工具	Convertio	https://convertio.co/	在线格式转换 文件转换
+国外	在线工具	Cloudflare Speed Test	https://speed.cloudflare.com/	测速 测网速 带宽 speedtest
+国内	在线工具	百度指数	https://index.baidu.com/v2/index.html	搜索趋势 数据分析
+国外	在线工具	Google Trends	https://trends.google.com/	谷歌趋势 搜索趋势 数据分析
+国外	阅读漫画	Goodreads	https://www.goodreads.com/	读书 书评
+国内	阅读漫画	微信读书	https://weread.qq.com/	电子书 小说 阅读
+国外	阅读漫画	Kindle	https://read.amazon.com/	亚马逊 电子书 云阅读
+国内	阅读漫画	起点中文网	https://www.qidian.com/	起点 小说 网文
+国外	阅读漫画	Project Gutenberg	https://www.gutenberg.org/	古腾堡 电子书 公版书
+国内	阅读漫画	晋江文学城	https://www.jjwxc.net/	晋江 小说 文学
+国外	阅读漫画	Google Books	https://books.google.com/	谷歌图书 图书搜索 阅读
+国内	阅读漫画	番茄小说	https://fanqienovel.com/	番茄 免费小说 阅读
+国外	阅读漫画	Open Library	https://openlibrary.org/	开放图书馆 图书 阅读
+国内	阅读漫画	QQ 阅读	https://book.qq.com/	qq阅读 阅文 小说
+国外	阅读漫画	WEBTOON	https://www.webtoons.com/	网络漫画 条漫
+国内	阅读漫画	哔哩哔哩漫画	https://manga.bilibili.com/	b站漫画 动漫 哔漫
+国外	阅读漫画	pixiv	https://www.pixiv.net/	p站 插画 绘画 漫画
+国内	阅读漫画	腾讯动漫	https://ac.qq.com/	漫画 动漫
+国外	阅读漫画	MANGA Plus	https://mangaplus.shueisha.co.jp/	集英社 漫画 日本
+国内	阅读漫画	快看漫画	https://www.kuaikanmanhua.com/	快看 条漫 漫画
+国内	阅读漫画	国家图书馆	https://www.nlc.cn/	中国国家图书馆 国图 图书
+国内	阅读漫画	豆瓣读书	https://book.douban.com/	豆瓣图书 书评
+国外	求职招聘	Indeed	https://www.indeed.com/	求职 招聘 工作
+国内	求职招聘	BOSS 直聘	https://www.zhipin.com/	boss直聘 招聘 找工作
+国外	求职招聘	Glassdoor	https://www.glassdoor.com/	公司评价 求职 工资
+国内	求职招聘	智联招聘	https://www.zhaopin.com/	智联 工作 简历
+国外	求职招聘	Upwork	https://www.upwork.com/	自由职业 接单 外包
+国内	求职招聘	前程无忧	https://www.51job.com/	51job 招聘 工作
+国外	求职招聘	Fiverr	https://www.fiverr.com/	自由职业 接单 外包
+国内	求职招聘	猎聘	https://www.liepin.com/	求职 猎头 工作
+国外	求职招聘	Wellfound	https://wellfound.com/	angel list 初创公司 工作
+国内	求职招聘	拉勾	https://www.lagou.com/	拉勾招聘 互联网 求职
+国外	求职招聘	SEEK	https://www.seek.com.au/	澳洲 澳大利亚 招聘
+国内	求职招聘	中国就业网	https://chinajob.mohrss.gov.cn/	人社 求职 招聘
+国内	求职招聘	国家大学生就业服务平台	https://www.ncss.cn/	大学生就业 校招 毕业生 教育部 24365
+国内	求职招聘	就业在线	https://www.jobonline.cn/	人社部 招聘 工作
+国外	公共服务	联合国	https://www.un.org/	un united nations
+国内	公共服务	中国政府网	https://www.gov.cn/	国务院 政务 政策
+国外	公共服务	UNESCO	https://www.unesco.org/	联合国教科文组织 文化 教育
+国内	公共服务	国家政务服务平台	https://gjzwfw.www.gov.cn/	政务服务 办事
+国外	公共服务	WHO	https://www.who.int/	世界卫生组织 世卫组织
+国内	公共服务	国家统计局	https://www.stats.gov.cn/	中国统计 数据
+国外	公共服务	世界银行数据	https://data.worldbank.org/	world bank 公开数据
+国内	公共服务	中国气象局	https://www.cma.gov.cn/	中国气象局 天气 气象
+国外	公共服务	NASA	https://www.nasa.gov/	美国航天局 天文 太空
+国内	公共服务	国家移民管理局	https://www.nia.gov.cn/	出入境 护照
+国外	公共服务	美国政府	https://www.usa.gov/	美国政务 usa
+国内	公共服务	国家税务总局	https://www.chinatax.gov.cn/	税务 办税
+国外	公共服务	英国政府	https://www.gov.uk/	英国政务 gov uk
+国内	公共服务	中国领事服务网	https://cs.mfa.gov.cn/	外交部 海外 领事
+国外	公共服务	欧盟	https://european-union.europa.eu/	欧洲联盟 eu 欧洲
+国内	公共服务	中国邮政	https://www.chinapost.com.cn/	邮局 邮政集团
+国外	公共服务	日本外务省	https://www.mofa.go.jp/	日本 外交
+国内	公共服务	国家社会保险公共服务平台	https://si.12333.gov.cn/	社保 12333 人社
+国内	公共服务	中国移动	https://www.10086.cn/	10086 移动 营业厅
+国内	公共服务	中国联通	https://www.10010.com/wt_service_web/index.html	10010 联通 营业厅
+国内	公共服务	中国电信	https://www.189.cn/	10000 189 电信 营业厅
+国内	公共服务	国家企业信用信息公示系统	https://www.gsxt.gov.cn/	企业查询 工商
+国内	公共服务	天眼查	https://www.tianyancha.com/	企业查询 工商
+国内	公共服务	企查查	https://www.qcc.com/	企业查询 工商
+国外	天气旅游	AccuWeather	https://www.accuweather.com/	天气预报 气象
+国内	天气旅游	中国天气网	https://www.weather.com.cn/	天气预报 天气 雷达
+国外	天气旅游	The Weather Channel	https://weather.com/	天气频道 天气预报
+国内	天气旅游	墨迹天气	https://www.moji.com/	天气预报 moji
+国外	天气旅游	Windy	https://www.windy.com/	风力 天气 雷达 台风
+国内	天气旅游	中央气象台	https://www.nmc.cn/	气象 天气预报 台风
+国外	天气旅游	Japan Travel	https://www.japan.travel/	日本国家旅游局 日本旅行
+国内	天气旅游	故宫博物院	https://www.dpm.org.cn/	北京故宫 紫禁城 博物馆
+国外	天气旅游	Louvre	https://www.louvre.fr/	卢浮宫 法国 博物馆
+国内	天气旅游	中国国家博物馆	https://www.chnmuseum.cn/	国博 博物馆 北京
+国外	天气旅游	British Museum	https://www.britishmuseum.org/	大英博物馆 英国 伦敦
+国内	天气旅游	上海迪士尼度假区	https://www.shanghaidisneyresort.com/	上海迪士尼 乐园
+国外	天气旅游	The Met	https://www.metmuseum.org/	大都会艺术博物馆 纽约
+国内	天气旅游	北京环球度假区	https://www.universalbeijingresort.com/	环球影城 北京
+国外	应用商店	Google Play	https://play.google.com/	谷歌商店 谷歌应用市场 安卓
+国内	应用商店	华为应用市场	https://appgallery.huawei.com/	appgallery 华为 应用商店
+国外	应用商店	App Store	https://apps.apple.com/	苹果商店 ios 应用市场
+国内	应用商店	小米应用商店	https://app.mi.com/	小米应用市场 安卓
+国外	应用商店	Microsoft Store	https://apps.microsoft.com/	微软商店 windows 软件
+国内	应用商店	腾讯应用宝	https://sj.qq.com/	安卓 软件 qq
+国外	应用商店	Chrome 应用商店	https://chromewebstore.google.com/	谷歌浏览器 扩展 插件 chrome web store
+国内	应用商店	酷安	https://www.coolapk.com/	安卓 社区 应用市场
+国外	应用商店	Firefox 附加组件	https://addons.mozilla.org/	火狐 扩展 插件
+国外	应用商店	Edge 加载项	https://microsoftedge.microsoft.com/addons/	微软浏览器 扩展 插件
+国外	应用商店	F-Droid	https://f-droid.org/	开源安卓应用 fdroid
+国外	应用商店	Visual Studio Marketplace	https://marketplace.visualstudio.com/	vscode 扩展 插件
+国外	支付服务	PayPal	https://www.paypal.com/	贝宝 支付
+国内	支付服务	支付宝	https://www.alipay.com/	alipay 支付
+国外	支付服务	Visa	https://www.visa.com/	维萨支付 卡组织
+国内	支付服务	微信支付	https://pay.weixin.qq.com/	wechat pay 商户 微信收款 微信支付
+国外	支付服务	Mastercard	https://www.mastercard.com/	万事达卡 支付
+国内	支付服务	中国银联	https://www.unionpay.com/	银联卡 云闪付 unionpay
+国外	支付服务	Stripe	https://stripe.com/	支付平台 收款
+国外	支付服务	Wise	https://wise.com/	TransferWise 支付

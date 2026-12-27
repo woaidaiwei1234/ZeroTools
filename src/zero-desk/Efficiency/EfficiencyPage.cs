@@ -21,17 +21,45 @@ namespace Zero
         EfficiencyTool current;
         EfficiencyPane active;
         readonly Dictionary<string,EfficiencyPane> panes=new Dictionary<string,EfficiencyPane>();
+        internal FavoriteContext Favorites=new FavoriteContext();
+        internal string DataRoot=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData,
+            Environment.SpecialFolderOption.DoNotVerify),"ZeroTools","Desktop");
+        public override bool Writing { get { return panes.Values.Any(p=>p.Busy); } }
+        public override string ExitNotice
+        {
+            get { return panes.Values.OfType<NotesPane>().Any(p=>p.Dirty)?"当前便签尚未保存，退出后会丢失修改。":""; }
+        }
+        internal void ResumeReminders()
+        {
+            // Read only our own known profile if present. No directory scan or desktop hooks.
+            if(System.IO.File.Exists(System.IO.Path.Combine(DataRoot,"notes.json")))
+                Resolve(Tools.Single(t=>t.Id=="notes"));
+        }
+        internal void OpenById(string id)
+        {
+            var item=Tools.FirstOrDefault(t=>t.Id==id);
+            if(item==null || Owner.Current.Writing)return;
+            if(Owner.WindowState==WindowState.Minimized)Owner.WindowState=WindowState.Normal;
+            if(!Owner.IsVisible)Owner.Show();
+            if(!Owner.Testing)Owner.Activate();
+            Owner.CloseSheet();
+            Owner.ShowPage(Owner.Pages.IndexOf(this));
+            if(Owner.Current==this)OpenTool(item);
+        }
         public override string Help
         {
             get { return "在总览按分类浏览，或按 Ctrl + F 输入工具名。按 ↑ ↓ 预览，Enter 打开选中项，Esc 返回总览。Ctrl + K 可从任何页面直接找工具。\n\n"+
                 "点击框选或取色后才读取画面。若指针有光晕，勾选「移开指针后按回车」，选好位置后移开鼠标，再按回车确认。右键或 Esc 取消。贴图可拖动和缩放，英文提字在本机完成。\n\n"+
-                "文件工具仅读取你指定的本机文件与目录。文字工具共用一份输入，结果可单独复制。切换工具保留本次内容，退出后不保存历史。"; }
+                "文件按你选定的范围处理。下载整理先预览，游戏存档只在点击时备份。便签保存在本机，提醒只在工具箱运行时显示。\n\n"+
+                "剪贴板历史默认关闭，记录只存在内存中。局域网互传仅适合可信网络，使用临时明文 HTTP。关闭工具箱后，临时热键、监听、提醒和浮窗都会停止。\n\n"+
+                "官网和地点收藏保存在本机。Ctrl + L 查找收藏，Ctrl + N 新增，Esc 取消编辑。点击打开时才交给默认浏览器。"+
+                "百度路线可填地名，高德路线需两端坐标。工具箱不自动定位，不发送收藏备注。"; }
         }
 
-        internal EfficiencyPage() : base("Efficiency","效率中心","屏幕、文件与文字   ·   11 个本机工具",
+        internal EfficiencyPage() : base("Efficiency","效率中心","桌面、日用、屏幕、文件、传送、文字与收藏   ·   "+Tools.Length+" 个工具",
             "M3,3 H9 V9 H3 Z M13,3 H19 V9 H13 Z M3,13 H9 V19 H3 Z M16,12 V20 M12,16 H20")
         {
-            categories=new[]{Btn("AllTools"),Btn("ScreenTools"),Btn("FileTools"),Btn("WordTools")};
+            categories=EfficiencyTool.GroupKeys.Select(key=>Btn(key)).ToArray();
             for(int i=0;i<categories.Length;i++)
             {
                 int index=i;
@@ -49,7 +77,7 @@ namespace Zero
                 if(row!=null && row.IsMouseOver && row.IsVisible && current==null && matches.Contains(row))Preview(row);
             };
             View.Unloaded+=delegate { CancelHover(); if(active!=null)active.Leave(); };
-            for(int i=1;i<=3;i++)AddGroup(i);
+            foreach(int index in Tools.Select(t=>t.Category).Distinct())AddGroup(index);
             SelectCategory(0);
         }
 
@@ -110,24 +138,26 @@ namespace Zero
         void AddGroup(int index)
         {
             var group=Tools.Where(t=>t.Category==index).ToArray();
-            var panel=new Grid{Margin=new Thickness(0,0,0,index==3?0:10)};
-            panel.RowDefinitions.Add(new RowDefinition{Height=new GridLength(30)});
+            var groups=Get<Grid>("Groups");
+            groups.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
+            var panel=new Grid{Margin=new Thickness(0,0,0,9)};
+            panel.RowDefinitions.Add(new RowDefinition{Height=new GridLength(35)});
             var surface=new Border {Style=(Style)View.FindResource("SettingsGroup"),IsHitTestVisible=false};
             Grid.SetRow(surface,1);
             Grid.SetRowSpan(surface,group.Length);
             panel.Children.Add(surface);
             var label=Label(group[0].Group+"工具",14,"Ink",true);
-            label.Margin=new Thickness(1,0,0,6);
+            label.Margin=new Thickness(1,0,0,1);
             panel.Children.Add(label);
             for(int i=0;i<group.Length;i++)
             {
-                panel.RowDefinitions.Add(new RowDefinition());
+                panel.RowDefinitions.Add(new RowDefinition{Height=new GridLength(47)});
                 var row=ToolRow(group[i],i>0);
                 Grid.SetRow(row,i+1);
                 panel.Children.Add(row);
             }
-            Grid.SetRow(panel,index-1);
-            Get<Grid>("Groups").Children.Add(panel);
+            Grid.SetRow(panel,groups.Children.Count);
+            groups.Children.Add(panel);
         }
         void SelectCategory(int next)
         {
@@ -179,7 +209,9 @@ namespace Zero
             Text("SearchTip").Visibility=Text("FindKey").Visibility=Visible(query.Length==0);
             Btn("ClearFilter").Visibility=Visible(query.Length>0);
             var groups=Get<Grid>("Groups");
-            groups.Visibility=Visible(home);
+            var catalog=Get<ScrollViewer>("GroupView");
+            catalog.Visibility=Visible(home);
+            if(home)catalog.ScrollToTop();
             Get<Border>("Peek").VerticalAlignment=home?VerticalAlignment.Stretch:VerticalAlignment.Top;
             var list=Get<StackPanel>("Filtered");
             list.Children.Clear();
@@ -187,7 +219,7 @@ namespace Zero
             if(home)matches.AddRange(groups.Children.OfType<Panel>().SelectMany(p=>p.Children.OfType<Button>()));
             else
             {
-                foreach(var item in Tools.Where(t=>(category==0 || t.Category==category) && t.Matches(words)))
+                foreach(var item in Tools.Where(t=>(category==0 || t.Category==category) && t.Matches(words)).OrderByDescending(t=>t.Rank(words)))
                 {
                     var row=ToolRow(item,matches.Count>0);
                     row.Height=49;
@@ -234,7 +266,7 @@ namespace Zero
         }
         EfficiencyPane Resolve(EfficiencyTool tool)
         {
-            string key=tool.Category==1?"screen":tool.Category==3?"words":tool.Id;
+            string key=tool.Category==1 && tool.Id!="studio"?"screen":tool.Category==3?"words":tool.Id;
             EfficiencyPane pane;
             if(!panes.TryGetValue(key,out pane))
             {
@@ -245,6 +277,19 @@ namespace Zero
                     case "diff": pane=new DiffPane(Owner); break;
                     case "folders": pane=new FolderPane(Owner,OpenFiles); break;
                     case "words": pane=new WordPane(Owner); break;
+                    case "sites": case "maps": pane=new FavoritesPane(Owner,Favorites,key=="maps"); break;
+                    case "launch": case "work": pane=new LaunchPane(Owner,Favorites,DataRoot,key=="work");break;
+                    case "windows": pane=new ManagedWindowPane(Owner);break;
+                    case "orb": pane=new DragonOrbPane(Owner);break;
+                    case "notes": pane=new NotesPane(Owner,DataRoot);break;
+                    case "clip": pane=new ClipboardPane(Owner);break;
+                    case "game": pane=new GamePane(Owner,DataRoot);break;
+                    case "parcel": pane=new ParcelPane(Owner);break;
+                    case "organize": pane=new OrganizerPane(Owner);break;
+                    case "transfer": pane=new TransferPane(Owner);break;
+                    case "qr": pane=new QrPane(Owner);break;
+                    case "pdf": pane=new PdfPane(Owner);break;
+                    case "studio": pane=new StudioPane(Owner);break;
                 }
                 if(pane==null)throw new InvalidOperationException("不支持的工具。");
                 panes.Add(key,pane);
@@ -282,6 +327,8 @@ namespace Zero
         {
             if(modifiers==ModifierKeys.Control && key==Key.F){Catalog(true);return true;}
             if(modifiers==ModifierKeys.Control && key==Key.D9){Home();return true;}
+            var favorites=active as FavoritesPane;
+            if(favorites!=null && modifiers==ModifierKeys.Control)return favorites.Shortcut(key);
             if(modifiers!=ModifierKeys.None)return false;
             if(current==null && matches.Count>0)
             {
@@ -291,7 +338,8 @@ namespace Zero
                     var activeRow=Keyboard.FocusedElement as Button;
                     Preview(matches[next]);
                     if(activeRow!=null)selected.Focus();
-                    selected.BringIntoView();
+                    if(next==0)Get<ScrollViewer>(Get<ScrollViewer>("GroupView").IsVisible?"GroupView":"FilteredView").ScrollToTop();
+                    else selected.BringIntoView();
                     return true;
                 }
                 if(key==Key.Enter && (!(Keyboard.FocusedElement is Button) || matches.Contains(Keyboard.FocusedElement as Button)))
@@ -301,6 +349,7 @@ namespace Zero
                 }
             }
             if(key!=Key.Escape)return false;
+            if(favorites!=null && favorites.Dismiss())return true;
             var combo=Keyboard.FocusedElement as ComboBox;
             if(combo!=null && combo.IsDropDownOpen)return false;
             if(current!=null)Catalog(false);

@@ -47,6 +47,12 @@ namespace Zero
         }
         internal static BitmapSource Choose(bool color,bool waitForEnter)
         {
+            Rectangle area;
+            return Choose(color,waitForEnter,Rectangle.Empty,out area);
+        }
+        internal static BitmapSource Choose(bool color,bool waitForEnter,Rectangle repeat,out Rectangle area)
+        {
+            area=Rectangle.Empty;
             IntPtr saved=IntPtr.Zero;
             try
             {
@@ -54,7 +60,15 @@ namespace Zero
                 catch(EntryPointNotFoundException){}
                 var bounds=new Rectangle(GetSystemMetrics(76),GetSystemMetrics(77),GetSystemMetrics(78),GetSystemMetrics(79));
                 DwmFlush();
-                Rectangle area;
+                // Only the studio's explicit repeat action enters this branch.
+                // Use the same physical monitor coordinates as the original drag.
+                if(!repeat.IsEmpty)
+                {
+                    if(color || repeat.Width<=0 || repeat.Height<=0 || !bounds.Contains(repeat))
+                        throw new InvalidOperationException("原选区不在当前屏幕内，请重新框选。");
+                    area=repeat;
+                    return ScreenImages.Grab(area);
+                }
                 System.Diagnostics.Stopwatch still;
                 using(var form=new ScreenSelector(bounds,color,waitForEnter))
                 {

@@ -1,0 +1,39 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid.Resources>
+    <Style x:Key="Group" TargetType="Border">
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Background" Value="{DynamicResource SettingsSurface}"/>
+      <Setter Property="CornerRadius" Value="7"/>
+      <Setter Property="Padding" Value="18,16"/>
+    </Style>
+  </Grid.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel>
+      <Border Style="{StaticResource Group}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="15,0,0,0">
+            <Button x:Name="Toggle" Style="{DynamicResource Primary}" Content="开启悬浮球" MinWidth="115"/>
+            <Button x:Name="Reset" Style="{DynamicResource Plain}" Visibility="Collapsed" Content="重置位置" ToolTip="移回主屏幕右下角" Margin="0,5,0,0"/>
+          </StackPanel>
+          <Grid Width="84" Height="84" Margin="0,0,20,0">
+            <Ellipse Fill="{DynamicResource Lilac}" Stroke="{DynamicResource Anchor}" StrokeThickness="1"/>
+            <Image x:Name="Portrait" Margin="5" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="零的浅紫龙娘头像"/>
+          </Grid>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="Title" Style="{DynamicResource H2}"/>
+            <TextBlock Text="按住头像拖动，轻点展开菜单。" Style="{DynamicResource Note}" Margin="0,6,0,0"/>
+            <TextBlock Text="主窗口最小化时仍可使用，退出工具箱后自动关闭。" Style="{DynamicResource Note}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <TextBlock Text="悬浮球常用操作" FontWeight="SemiBold" Margin="1,22,0,10"/>
+      <Border Style="{StaticResource Group}" Padding="7">
+        <UniformGrid x:Name="Actions" Columns="3" Rows="2"/>
+      </Border>
+      <TextBlock Text="也可以点击上面的项目直接进入工具。截图、打开文件等操作仍由你确认。" Margin="1,10,0,0" Style="{DynamicResource Note}" TextWrapping="Wrap"/>
+    </StackPanel>
+  </ScrollViewer>
+  <TextBlock x:Name="Status" Grid.Row="1" Style="{DynamicResource Note}" Margin="1,10,0,0"/>
+</Grid>

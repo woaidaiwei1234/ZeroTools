@@ -1,10 +1,10 @@
-# 界面预览（ZeroTools 2.1.0）
+# 界面预览（ZeroTools 2.2.0）
 
 界面图由 `build.cmd test` 用内置示例和合成数据生成。点图可看原始尺寸。
 
 ## [效率中心](EFFICIENCY.md)
 
-按 **Ctrl + 9** 打开。上方分成屏幕、文件与文字三类，按 **Ctrl + K** 可在合辑内搜索具体功能。
+按 **Ctrl + 9** 打开。顶部可切换桌面、日用、屏幕、文件、传送、文字和收藏，按 **Ctrl + K** 可在合辑内搜索具体功能。
 
 | 浅色 | 深色 |
 | --- | --- |
@@ -13,6 +13,17 @@
 | [![文本差异](media/efficiency-diff.png)](media/efficiency-diff.png) | [![紧凑窗口](media/efficiency-compact-night.png)](media/efficiency-compact-night.png) |
 
 [查看去重排序](media/efficiency-sort-compact.png) · [查看字数统计](media/efficiency-words.png)
+
+## [桌面工具](DESKTOP.md)和[收藏与地图](FAVORITES.md)
+
+| 功能示例 | 功能示例 |
+| --- | --- |
+| [![国外官网](media/favorites-international.png)](media/favorites-international.png) | [![地图与路线](media/favorites-map-compact-night.png)](media/favorites-map-compact-night.png) |
+| [![书签导入核对](media/desktop-bookmark-preview.png)](media/desktop-bookmark-preview.png) | [![一键工作模式](media/launch-work.png)](media/launch-work.png) |
+| [![龙娘悬浮球开关](media/launch-orb-active.png)](media/launch-orb-active.png) | [![游戏存档手动备份](media/parcel-game.png)](media/parcel-game.png) |
+| [![便签与提醒](media/desktop-notes-compact.png)](media/desktop-notes-compact.png) | [![二维码识别](media/studio-qr-compact.png)](media/studio-qr-compact.png) |
+| [![截图标注](media/studio-editor.png)](media/studio-editor.png) | [![按序提取 PDF 页](media/studio-pdf-compact.png)](media/studio-pdf-compact.png) |
+| [![下载整理预览](media/parcel-organize-night.png)](media/parcel-organize-night.png) | [![局域网互传，未开启](media/desktop-transfer-idle.png)](media/desktop-transfer-idle.png) |
 
 ## 其他工具和快捷搜索
 

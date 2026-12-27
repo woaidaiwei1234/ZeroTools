@@ -64,6 +64,10 @@ namespace Zero
             Part<Button>("Help").Click+=delegate { OpenSheet(false); };
             Part<Button>("Find").Click+=delegate { OpenSheet(true); };
             Part<Button>("FindSmall").Click+=delegate { OpenSheet(true); };
+#if SUITE
+            Part<Button>("ClipActive").Click+=delegate { Pages.OfType<EfficiencyPage>().Single().OpenById("clip"); };
+            Part<Button>("LanActive").Click+=delegate { Pages.OfType<EfficiencyPage>().Single().OpenById("transfer"); };
+#endif
             Part<Button>("Dismiss").Click+=delegate { CloseSheet(); };
             Part<Border>("Veil").MouseLeftButtonDown+=delegate(object s,MouseButtonEventArgs e){ e.Handled=true; CloseSheet(); };
             Part<TextBox>("Query").TextChanged+=delegate { BuildResults(); };
@@ -82,8 +86,19 @@ namespace Zero
                 return;
             }
             AwakeOn = enable;
-            SideNote(AwakeOn ? "防休眠已开启" : "本机运行", AwakeOn ? "保持屏幕与系统唤醒" : "不驻留 · 不联网");
+            UpdateActivity();
             UpdateActions();
+        }
+        internal void UpdateActivity()
+        {
+            bool session=Part<Button>("ClipActive").Visibility==Visibility.Visible ||
+                Part<Button>("LanActive").Visibility==Visibility.Visible;
+            var tip=Part<TextBlock>("SideTip");
+            tip.Text=AwakeOn?"防休眠已开启":"本机运行";
+            tip.Visibility=AwakeOn || !session?Visibility.Visible:Visibility.Collapsed;
+            var note=Part<TextBlock>("SideNote");
+            note.Text="保持屏幕与系统唤醒";
+            note.Visibility=AwakeOn && !session?Visibility.Visible:Visibility.Collapsed;
         }
         internal void ReleaseAwake()
         {
@@ -170,7 +185,7 @@ namespace Zero
 #if SUITE
             var hub=Pages.OfType<EfficiencyPage>().Single();
             Action addTools=delegate {
-                foreach(var tool in EfficiencyPage.Tools)
+                foreach(var tool in EfficiencyPage.Tools.OrderByDescending(t=>t.Rank(words)))
                 {
                     var choice=tool;
                     AddHit(words,tool.Name,tool.GroupKey,tool.Icon,tool.Keywords,"效率中心 / "+tool.Group,
@@ -180,8 +195,11 @@ namespace Zero
                         },!Current.Writing || Current==hub);
                 }
             };
-            bool direct=words.Length>0 && EfficiencyPage.Tools.Any(t=>t.Matches(words)) &&
-                !Pages.Any(p=>words.All(w=>p.Title.IndexOf(w,StringComparison.OrdinalIgnoreCase)>=0));
+            // A title starting with 地图 should outrank the suffix in 空间地图.
+            bool leading=words.Length==1 && EfficiencyPage.Tools.Any(t=>t.Name.StartsWith(words[0],StringComparison.OrdinalIgnoreCase)) &&
+                !Pages.Any(p=>p.Title.StartsWith(words[0],StringComparison.OrdinalIgnoreCase));
+            bool direct=leading || (words.Length>0 && EfficiencyPage.Tools.Any(t=>t.Matches(words)) &&
+                !Pages.Any(p=>words.All(w=>p.Title.IndexOf(w,StringComparison.OrdinalIgnoreCase)>=0)));
             if(direct)addTools();
 #endif
             for(int i=0;i<Pages.Count;i++)

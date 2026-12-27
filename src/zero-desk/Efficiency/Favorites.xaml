@@ -1,0 +1,351 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.Resources>
+    <Style x:Key="Surface" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource SettingsSurface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="7"/>
+    </Style>
+    <Style x:Key="LineIcon" TargetType="Path">
+      <Setter Property="Stroke" Value="{DynamicResource Secondary}"/>
+      <Setter Property="StrokeThickness" Value="1.5"/>
+      <Setter Property="StrokeLineJoin" Value="Round"/>
+      <Setter Property="StrokeStartLineCap" Value="Round"/>
+      <Setter Property="StrokeEndLineCap" Value="Round"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="Stretch" Value="Uniform"/>
+      <Setter Property="Width" Value="16"/>
+      <Setter Property="Height" Value="16"/>
+    </Style>
+    <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource Plain}">
+      <Setter Property="MinHeight" Value="32"/>
+      <Setter Property="Padding" Value="9,5"/>
+      <Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource RowOver}"/></Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="InputLabel" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="0,10,0,5"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style x:Key="PickerLink" TargetType="Button" BasedOn="{StaticResource Action}">
+      <Setter Property="MinHeight" Value="24"/>
+      <Setter Property="Foreground" Value="{DynamicResource Violet}"/>
+      <Setter Property="Content" Value="打开高德坐标拾取 ↗"/>
+      <Setter Property="Padding" Value="5,2"/>
+      <Setter Property="ToolTip" Value="在浏览器中手动选点，再将经度和纬度填回这里。不会发送已填内容。"/>
+    </Style>
+    <Style x:Key="EntryStyle" TargetType="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Grid>
+              <Border x:Name="Row" Background="Transparent" CornerRadius="5" BorderThickness="1" BorderBrush="Transparent" Padding="14,9,10,9">
+                <ContentPresenter/>
+              </Border>
+              <Border Background="{DynamicResource RowRule}" Height="1" Margin="49,0,12,0" VerticalAlignment="Bottom" IsHitTestVisible="False"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource RowOver}"/></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource RowActive}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource FocusLine}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <DataTemplate x:Key="SavedRow">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="33"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Path x:Name="Symbol" Style="{StaticResource LineIcon}" Width="19" Height="19" HorizontalAlignment="Left"
+              Data="M20,11 A9,9 0 1 1 2,11 A9,9 0 1 1 20,11 M2,11 H20 M11,2 C5,5 5,17 11,20 C17,17 17,5 11,2"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+          <TextBlock Text="{Binding Entry.Name}" ToolTip="{Binding Entry.Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Detail}" ToolTip="{Binding Detail}" Style="{DynamicResource Note}" Margin="0,3,0,0"/>
+          <TextBlock x:Name="Note" Text="{Binding Entry.Note}" ToolTip="{Binding Entry.Note}" Style="{DynamicResource Note}" Margin="0,3,0,0"/>
+        </StackPanel>
+        <StackPanel x:Name="Group" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock x:Name="Region" Width="53" Text="{Binding Entry.Region}" Style="{DynamicResource Note}" Visibility="Collapsed"/>
+          <TextBlock Width="104" Text="{Binding Entry.Category}" ToolTip="{Binding Entry.Category}" Style="{DynamicResource Note}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="Bookmark" Tag="Bookmark" Style="{StaticResource Action}" Visibility="Collapsed" ToolTip="加入我的收藏" AutomationProperties.Name="加入我的收藏">
+            <StackPanel Orientation="Horizontal">
+              <Path x:Name="Star" Style="{StaticResource LineIcon}" Data="M10,1 L13,7 20,8 15,13 16,20 10,16.5 4,20 5,13 0,8 7,7 Z"/>
+              <TextBlock x:Name="Remember" Text="收藏" Margin="6,0,0,0"/>
+            </StackPanel>
+          </Button>
+          <StackPanel x:Name="Stops" Orientation="Horizontal" Visibility="Collapsed">
+            <Button Tag="Start" Style="{StaticResource Action}" Content="设为起点"/>
+            <Button Tag="End" Style="{StaticResource Action}" Content="设为终点"/>
+          </StackPanel>
+          <StackPanel x:Name="Modify" Orientation="Horizontal">
+            <Button Tag="Edit" Style="{StaticResource Action}" ToolTip="编辑" AutomationProperties.Name="编辑">
+              <Path Style="{StaticResource LineIcon}" Data="M3,14 L14,3 Q16,1 18,3 Q20,5 18,7 L7,18 2,19 Z M12,5 L16,9 M11,19 H20"/>
+            </Button>
+            <Button Tag="Remove" Style="{StaticResource Action}" ToolTip="删除" AutomationProperties.Name="删除">
+              <Path Style="{StaticResource LineIcon}" Data="M2,5 H20 M8,5 V2 H14 V5 M5,5 L6,20 H16 L17,5 M9,9 V16 M13,9 V16"/>
+            </Button>
+          </StackPanel>
+          <Border Background="{DynamicResource Divider}" Width="1" Height="16" Margin="7,0"/>
+          <Button Tag="Open" Style="{StaticResource Action}" ToolTip="{Binding Destination}" AutomationProperties.Name="在默认浏览器打开">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock x:Name="OpenText" Text="打开" Margin="0,0,7,0" Foreground="{DynamicResource Violet}" FontWeight="SemiBold"/>
+              <Path Style="{StaticResource LineIcon}" Stroke="{DynamicResource Violet}" Width="12" Height="12" Data="M2,15 L15,2 M3,2 H15 V14"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Entry.Note}" Value=""><Setter TargetName="Note" Property="Visibility" Value="Collapsed"/></DataTrigger>
+        <DataTrigger Binding="{Binding Mode}" Value="Official">
+          <Setter TargetName="Region" Property="Visibility" Value="Visible"/>
+          <Setter TargetName="Modify" Property="Visibility" Value="Collapsed"/>
+          <Setter TargetName="Bookmark" Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Saved}" Value="True">
+          <Setter TargetName="Bookmark" Property="IsEnabled" Value="False"/>
+          <Setter TargetName="Bookmark" Property="Opacity" Value=".85"/>
+          <Setter TargetName="Remember" Property="Text" Value="已收藏"/>
+          <Setter TargetName="Star" Property="Stroke" Value="{DynamicResource Violet}"/>
+          <Setter TargetName="Star" Property="Fill" Value="{DynamicResource Lilac}"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Mode}" Value="Personal">
+          <Setter TargetName="Symbol" Property="Data" Value="M5,20 V4 Q5,2 7,2 H15 Q17,2 17,4 V20 L11,16 Z M8,7 H14"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Mode}" Value="Place">
+          <Setter TargetName="Group" Property="Visibility" Value="Collapsed"/>
+          <Setter TargetName="Stops" Property="Visibility" Value="Visible"/>
+          <Setter TargetName="OpenText" Property="Text" Value="地图查看"/>
+          <Setter TargetName="Symbol" Property="Data" Value="M11,20 Q3,12 3,9 A8,8 0 1 1 19,9 Q19,12 11,20 Z M14,9 A3,3 0 1 1 8,9 A3,3 0 1 1 14,9"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Precise}" Value="True">
+          <Setter TargetName="OpenText" Property="Text" Value="查看标记"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </Grid.Resources>
+  <Grid x:Name="Browse">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <Border x:Name="RouteBox" Style="{StaticResource Surface}" Padding="17,13" Margin="0,0,0,17" Visibility="Collapsed">
+      <StackPanel>
+        <DockPanel>
+          <ComboBox x:Name="Provider" DockPanel.Dock="Right" Width="127" SelectedIndex="0" AutomationProperties.Name="地图服务">
+            <ComboBoxItem Content="百度地图"/><ComboBoxItem Content="高德地图"/>
+          </ComboBox>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,15,0">
+            <Button x:Name="Car" Style="{DynamicResource Tab}" Content="驾车"/>
+            <Button x:Name="Bus" Style="{DynamicResource Tab}" Content="公交"/>
+            <Button x:Name="Walk" Style="{DynamicResource Tab}" Content="步行"/>
+          </StackPanel>
+          <TextBlock Text="路线查询" Style="{DynamicResource H2}"/>
+        </DockPanel>
+        <Grid Margin="0,12,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition/><ColumnDefinition Width="50"/><ColumnDefinition/><ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Grid>
+            <TextBox x:Name="From" Padding="65,6,8,6" AutomationProperties.Name="路线起点" MaxLength="200" Height="39"/>
+            <StackPanel Orientation="Horizontal" Margin="12,0,0,0" IsHitTestVisible="False">
+              <Ellipse Width="9" Height="9" StrokeThickness="2" Stroke="{DynamicResource Success}"/>
+              <TextBlock Text="起点" Foreground="{DynamicResource Secondary}" VerticalAlignment="Center" Margin="7,0,0,0"/>
+            </StackPanel>
+            <TextBlock x:Name="FromHint" IsHitTestVisible="False" Style="{DynamicResource Note}" Margin="66,0,8,0"/>
+          </Grid>
+          <Button x:Name="Swap" Grid.Column="1" Style="{StaticResource Action}" Margin="5,0" ToolTip="交换起点和终点" AutomationProperties.Name="交换起点和终点">
+            <Path Style="{StaticResource LineIcon}" Width="18" Height="18" Data="M2,7 H20 L15,2 M20,15 H2 L7,20"/>
+          </Button>
+          <Grid Grid.Column="2">
+            <TextBox x:Name="To" Padding="65,6,8,6" AutomationProperties.Name="路线终点" MaxLength="200" Height="39"/>
+            <StackPanel Orientation="Horizontal" Margin="12,0,0,0" IsHitTestVisible="False">
+              <Ellipse Width="9" Height="9" StrokeThickness="2" Stroke="{DynamicResource Violet}"/>
+              <TextBlock Text="终点" Foreground="{DynamicResource Secondary}" VerticalAlignment="Center" Margin="7,0,0,0"/>
+            </StackPanel>
+            <TextBlock x:Name="ToHint" IsHitTestVisible="False" Style="{DynamicResource Note}" Margin="66,0,8,0"/>
+          </Grid>
+          <Button x:Name="Route" Grid.Column="3" Style="{DynamicResource Primary}" Margin="14,0,0,0" Height="39" AutomationProperties.Name="在默认浏览器打开路线">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="打开路线" VerticalAlignment="Center"/>
+              <Path Style="{StaticResource LineIcon}" Stroke="White" Width="12" Height="12" Margin="9,0,0,0" Data="M2,15 L15,2 M3,2 H15 V14"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+        <DockPanel Margin="0,9,0,0">
+          <Button x:Name="RoutePicker" DockPanel.Dock="Right" Style="{StaticResource PickerLink}" Visibility="Collapsed"/>
+          <TextBlock x:Name="RouteHint" Style="{DynamicResource Note}"/>
+        </DockPanel>
+      </StackPanel>
+    </Border>
+    <DockPanel Grid.Row="1" Margin="0,0,0,12">
+      <Button x:Name="New" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Padding="13,6" Margin="12,0,0,0"
+              AutomationProperties.AcceleratorKey="Ctrl+N" ToolTip="添加收藏   Ctrl + N">
+        <StackPanel Orientation="Horizontal">
+          <Path Style="{StaticResource LineIcon}" Stroke="White" Width="13" Height="13" Data="M10,2 V18 M2,10 H18"/>
+          <TextBlock x:Name="NewLabel" Text="添加网址" Margin="8,0,0,0"/>
+        </StackPanel>
+      </Button>
+      <StackPanel x:Name="Tabs" Orientation="Horizontal" DockPanel.Dock="Left" Margin="0,0,12,0">
+        <Button x:Name="Builtin" Style="{DynamicResource Tab}" Content="内置官网"/>
+        <Button x:Name="Personal" Style="{DynamicResource Tab}" Content="我的收藏" Margin="4,0,0,0"/>
+      </StackPanel>
+      <TextBlock x:Name="PlaceTitle" Style="{DynamicResource H2}" DockPanel.Dock="Left" Text="地点收藏" Visibility="Collapsed"/>
+      <ComboBox x:Name="GroupFilter" DockPanel.Dock="Right" Width="137" AutomationProperties.Name="按分类筛选"/>
+      <Button x:Name="Lookup" DockPanel.Dock="Right" Style="{DynamicResource Plain}" Content="在地图搜索 ↗" Visibility="Collapsed" ToolTip="在浏览器中搜索输入的地点"/>
+      <Grid Margin="16,0,10,0">
+        <TextBox x:Name="Query" Style="{DynamicResource SearchBox}" Padding="36,5,50,5" MaxLength="200" Height="36"
+                 AutomationProperties.Name="查找收藏" AutomationProperties.AcceleratorKey="Ctrl+L" ToolTip="查找收藏   Ctrl + L"/>
+        <Path Style="{StaticResource LineIcon}" Data="M14,8 A6,6 0 1 1 2,8 A6,6 0 1 1 14,8 M12,12 L17,17" HorizontalAlignment="Left" Margin="11,0,0,0" IsHitTestVisible="False"/>
+        <TextBlock x:Name="QueryHint" Style="{DynamicResource Note}" Text="搜索名称、网址或备注" Margin="36,0,65,0" IsHitTestVisible="False"/>
+        <TextBlock Style="{DynamicResource Note}" Text="Ctrl + L" Margin="0,0,12,0" FontSize="12" HorizontalAlignment="Right"
+                   Visibility="{Binding Visibility,ElementName=QueryHint}" IsHitTestVisible="False"/>
+        <Button x:Name="Clear" Style="{DynamicResource Plain}" Content="清空" Visibility="Collapsed" HorizontalAlignment="Right" Margin="0,0,2,0"/>
+      </Grid>
+    </DockPanel>
+    <Border Grid.Row="2" Style="{StaticResource Surface}">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+        <Border x:Name="Regions" Visibility="Collapsed" Padding="10,7,12,7" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource RowRule}">
+          <Grid>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" AutomationProperties.Name="按地区筛选"
+                        ToolTip="按服务及主要使用市场分组。数字表示当前分类和关键词下的匹配数量。">
+              <Button x:Name="RegionAll" Style="{DynamicResource Tab}" MinWidth="86" Content="全部"/>
+              <Button x:Name="Domestic" Style="{DynamicResource Tab}" MinWidth="86" Content="国内" Margin="4,0,0,0"/>
+              <Button x:Name="International" Style="{DynamicResource Tab}" MinWidth="86" Content="国外" Margin="4,0,0,0"/>
+            </StackPanel>
+            <Button x:Name="ResetFilters" HorizontalAlignment="Right" Style="{StaticResource Action}" AutomationProperties.Name="重置筛选"
+                    ToolTip="清空关键词，显示所有地区和分类">
+              <StackPanel Orientation="Horizontal">
+                <Path Style="{StaticResource LineIcon}" Width="14" Height="14" Data="M3,3 V9 H9 M3,9 A8.5,8.5 0 1 1 4,16"/>
+                <TextBlock Text="重置筛选" Margin="7,0,0,0"/>
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+        <Border x:Name="LibraryActions" Visibility="Collapsed" Padding="10,7,12,7" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource RowRule}">
+          <DockPanel LastChildFill="False">
+            <Button x:Name="ImportBookmarks" Style="{StaticResource Action}" ToolTip="选择浏览器导出的 HTML，预览后再合并">
+              <StackPanel Orientation="Horizontal">
+                <Path Style="{StaticResource LineIcon}" Data="M2,12 V18 H18 V12 M10,2 V13 M5,8 L10,13 15,8"/>
+                <TextBlock Text="导入书签" Margin="8,0,0,0"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="ExportBookmarks" Style="{StaticResource Action}" Margin="6,0" ToolTip="导出所有个人网址、分组和备注。请妥善保管 HTML 文件。">
+              <StackPanel Orientation="Horizontal">
+                <Path Style="{StaticResource LineIcon}" Data="M2,12 V18 H18 V12 M10,2 V13 M5,7 L10,2 15,7"/>
+                <TextBlock Text="导出书签" Margin="8,0,0,0"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="ManageGroups" Style="{StaticResource Action}" Content="管理分组" ToolTip="重命名或合并分类"/>
+            <Button x:Name="ExportVisible" Style="{StaticResource Action}" Visibility="Collapsed" Content="导出筛选结果" ToolTip="仅导出当前列表中的网址、分类和备注"/>
+            <Button x:Name="ReviewSimilar" DockPanel.Dock="Right" Style="{StaticResource Action}" Content="检查重复"/>
+          </DockPanel>
+        </Border>
+        <ListBox x:Name="Entries" Grid.Row="1" Background="Transparent" BorderThickness="0" Padding="1" ItemTemplate="{StaticResource SavedRow}"
+                 ItemContainerStyle="{StaticResource EntryStyle}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" VirtualizingPanel.VirtualizationMode="Recycling"
+                 ScrollViewer.CanContentScroll="True" VirtualizingPanel.ScrollUnit="Pixel" AutomationProperties.Name="收藏列表"/>
+        <StackPanel x:Name="Empty" Grid.Row="1" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center">
+          <Path x:Name="EmptyIcon" Style="{StaticResource LineIcon}" Width="30" Height="30" Stroke="{DynamicResource Violet}" Margin="0,0,0,12"/>
+          <TextBlock x:Name="EmptyTitle" Style="{DynamicResource H2}" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="EmptyHint" Style="{DynamicResource Note}" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <DockPanel Grid.Row="3" Margin="1,10,1,0">
+      <TextBlock x:Name="Count" DockPanel.Dock="Right" Style="{DynamicResource Note}" Margin="15,0,0,0"/>
+      <TextBlock x:Name="Status" Style="{DynamicResource Note}"/>
+    </DockPanel>
+  </Grid>
+  <Grid x:Name="Books" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <TextBlock x:Name="BooksHeading" Style="{DynamicResource H2}"/>
+    <TextBlock x:Name="BooksHint" Grid.Row="1" Style="{DynamicResource Note}" Margin="0,7,0,12" TextWrapping="Wrap"/>
+    <Grid x:Name="RenameArea" Grid.Row="2" Margin="0,0,0,12">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <ComboBox x:Name="OldGroup" AutomationProperties.Name="选择原分类"/>
+      <TextBlock Grid.Column="1" Margin="18,0" Text="改为" VerticalAlignment="Center"/>
+      <TextBox Grid.Column="2" x:Name="NewGroup" AutomationProperties.Name="新分类名" MaxLength="32"/>
+    </Grid>
+    <Border Grid.Row="3" Style="{StaticResource Surface}">
+      <ListBox x:Name="BookRows" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" Padding="2" AutomationProperties.Name="本次书签变更"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" VirtualizingPanel.VirtualizationMode="Recycling">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Grid Margin="10,6">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions>
+              <CheckBox Margin="0,0,14,0" VerticalAlignment="Center" Visibility="{Binding Selectable}" IsChecked="{Binding Include,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
+                        AutomationProperties.Name="{Binding Item.Name}"/>
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="{Binding Item.Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Item.Name}"/>
+                <TextBlock Text="{Binding Item.Address}" Style="{DynamicResource Note}" ToolTip="{Binding Item.Address}" Margin="0,3,0,0"/>
+                <TextBlock Text="{Binding Item.Note}" ToolTip="{Binding Item.Note}" Margin="0,3,0,0">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Note}">
+                      <Style.Triggers><DataTrigger Binding="{Binding Item.Note}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </StackPanel>
+              <TextBlock Grid.Column="2" Text="{Binding Item.Category}" Style="{DynamicResource Note}" ToolTip="{Binding Item.Category}" Margin="14,0,0,0"/>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+    <TextBlock x:Name="BooksWarning" Grid.Row="4" Style="{DynamicResource Note}" Margin="0,9,0,5" MinHeight="23" TextWrapping="Wrap" Foreground="{DynamicResource Danger}"/>
+    <DockPanel Grid.Row="5" LastChildFill="False">
+      <StackPanel x:Name="MarkBooks" Orientation="Horizontal">
+        <Button x:Name="ChooseBooks" Style="{DynamicResource Plain}" Content="全选"/>
+        <Button x:Name="UncheckBooks" Style="{DynamicResource Plain}" Content="取消全选"/>
+      </StackPanel>
+      <Button x:Name="AcceptBooks" DockPanel.Dock="Right" Style="{DynamicResource Primary}" MinWidth="100" Margin="12,0,0,0"/>
+      <Button x:Name="CancelBooks" DockPanel.Dock="Right" Content="取消" MinWidth="76"/>
+    </DockPanel>
+  </Grid>
+  <Grid x:Name="Editor" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+    <Border Style="{StaticResource Surface}" MaxWidth="650" Padding="24,18" VerticalAlignment="Top">
+      <StackPanel>
+        <TextBlock x:Name="EditorTitle" Style="{DynamicResource H2}" Margin="0,0,0,3"/>
+        <ScrollViewer x:Name="HintScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="122" Focusable="False">
+          <TextBlock x:Name="EditorHint" Style="{DynamicResource Note}" Margin="0,2,0,3" TextWrapping="Wrap" TextTrimming="None"/>
+        </ScrollViewer>
+        <StackPanel x:Name="Fields">
+          <TextBlock Text="名称" Style="{StaticResource InputLabel}"/>
+          <TextBox x:Name="NameField" MaxLength="80" AutomationProperties.Name="名称"/>
+          <TextBlock x:Name="AddressLabel" Text="网址" Style="{StaticResource InputLabel}"/>
+          <TextBox x:Name="Address" AutomationProperties.Name="网址" MaxLength="4096"/>
+          <StackPanel x:Name="SiteFields">
+            <TextBlock Text="分类（可选）" Style="{StaticResource InputLabel}"/>
+            <TextBox x:Name="Category" MaxLength="32" AutomationProperties.Name="自定义分类"/>
+          </StackPanel>
+          <StackPanel x:Name="PlaceFields" Visibility="Collapsed">
+            <DockPanel>
+              <Button x:Name="EditPicker" DockPanel.Dock="Right" Style="{StaticResource PickerLink}" Margin="0,5,0,0"/>
+              <TextBlock Text="高德坐标（可选，GCJ-02 经度,纬度）" Style="{StaticResource InputLabel}"/>
+            </DockPanel>
+            <TextBox x:Name="Coordinates" MaxLength="64" AutomationProperties.Name="高德坐标"/>
+          </StackPanel>
+          <TextBlock Text="备注（可选，仅保存在本机）" Style="{StaticResource InputLabel}"/>
+          <TextBox x:Name="Memo" MaxLength="240" AutomationProperties.Name="备注"/>
+        </StackPanel>
+        <TextBlock x:Name="Error" Margin="0,10,0,8" MinHeight="21" MaxHeight="51" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                   ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" Foreground="{DynamicResource Danger}" FontSize="13"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="Cancel" Style="{DynamicResource Plain}" Content="取消" MinWidth="76" ToolTip="取消   Esc"/>
+          <Button x:Name="Save" Style="{DynamicResource Primary}" Content="保存" MinWidth="88" Margin="10,0,0,0"/>
+          <Button x:Name="Delete" Visibility="Collapsed" Background="{DynamicResource Danger}" Foreground="{DynamicResource Panel}" Content="确认删除" MinWidth="88" Margin="10,0,0,0"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Grid>

@@ -5,7 +5,7 @@ using System.Windows.Controls;
 
 namespace Zero
 {
-    // Workspaces are created on first use. Navigation never starts a read.
+    // Workspaces are created on first use. Favorites load only their own local files.
     internal abstract class EfficiencyPane : IDisposable
     {
         internal readonly Grid View;
@@ -40,6 +40,7 @@ namespace Zero
             try { Clipboard.SetText(value); Status("已复制到剪贴板。"); }
             catch(ExternalException){Status("剪贴板正忙，请稍后再试。",true);}
         }
+        internal virtual bool Busy { get { return false; } }
         internal virtual void Enter(string id) {}
         internal virtual void Leave() {}
         public virtual void Dispose() { Leave(); }

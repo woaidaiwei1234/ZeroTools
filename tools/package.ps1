@@ -20,8 +20,15 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Verification failed. No release created.' }
     $null = New-Item -Path (Join-Path $target 'Standalone') -ItemType Directory
     $null = New-Item -Path (Join-Path $target 'Licenses') -ItemType Directory
+    $null = New-Item -Path (Join-Path $target 'Licenses\DeskKit') -ItemType Directory
+    & (Join-Path $PSScriptRoot 'Export-SiteList.ps1') -Destination $target
     $entries = @('ZeroTools.exe','LICENSE','QuickStart.txt','ZeroLens.example.ini',
+        'DesktopGuide.md','OfficialSites.csv','OfficialSites.html',
         'Licenses/Apache-2.0.txt','Licenses/Leptonica-LICENSE.txt','Licenses/THIRD-PARTY.txt')
+    foreach ($notice in @('THIRD-PARTY.txt','PDFsharp-MIT.txt','ZXing-Apache-2.0.txt','HtmlAgilityPack-MIT.txt',
+        'DotNet-MIT.txt','DotNet-Third-Party.txt','DotNet-AsyncInterfaces-Third-Party.txt','SOURCES.csv')) {
+        $entries += "Licenses/DeskKit/$notice"
+    }
     foreach ($name in @('Sweep','Space','Apps','Startup','Convert','Names','Pulse','Lens')) {
         $entries += "Standalone/Zero$name.exe"
     }
@@ -37,8 +44,15 @@ try {
                 throw "Wrong assembly or version at $from"
             }
             Copy-Item -LiteralPath $from -Destination $to
+        } elseif ($item.StartsWith('Licenses/DeskKit/')) {
+            $source = if ($file -eq 'SOURCES.csv') { 'vendor\DeskKit' } else { 'vendor\DeskKit\Licenses' }
+            Copy-Item -LiteralPath (Join-Path $root "$source\$file") -Destination $to
         } elseif ($item.StartsWith('Licenses/')) {
             Copy-Item -LiteralPath (Join-Path $root "vendor\ZeroLens\$file") -Destination $to
+        } elseif ($item -in @('OfficialSites.csv','OfficialSites.html')) {
+            if (-not (Test-Path -LiteralPath $to -PathType Leaf)) { throw "Missing $item" }
+        } elseif ($item -eq 'DesktopGuide.md') {
+            Copy-Item -LiteralPath (Join-Path $root 'docs\DESKTOP.md') -Destination $to
         } elseif ($item -eq 'QuickStart.txt') {
             $body = [IO.File]::ReadAllText((Join-Path $root $item))
             [IO.File]::WriteAllText($to, $body.Replace("`r`n","`n").Replace("`n","`r`n"), [Text.UTF8Encoding]::new($true))
@@ -52,6 +66,8 @@ try {
     }
     [IO.File]::WriteAllLines((Join-Path $target 'SHA256SUMS.txt'),[string[]]$hashes,[Text.Encoding]::ASCII)
     $entries += 'SHA256SUMS.txt'
+    # Windows PowerShell 5.1 needs ZipArchiveMode's assembly explicitly.
+    Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [IO.Compression.ZipFile]::Open($zip,[IO.Compression.ZipArchiveMode]::Create)
     try {

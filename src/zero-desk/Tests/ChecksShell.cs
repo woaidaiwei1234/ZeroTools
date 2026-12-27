@@ -74,7 +74,7 @@ namespace Zero
             var input = desk.Part<TextBox>("Query");
             var list = desk.Part<StackPanel>("Matches");
             Check(desk.Handle(Key.K, ModifierKeys.Control) && input.IsVisible, "command search shortcut");
-            Check(list.Children.Count == 25, "nine pages, eleven efficiency actions and five window actions");
+            Check(list.Children.Count == 40, "nine pages, twenty-six efficiency actions and five window actions");
             desk.Handle(Key.Down, ModifierKeys.None);
             Capture(desk, "finder", 1220, 800);
             desk.Handle(Key.Enter, ModifierKeys.None);
@@ -92,10 +92,43 @@ namespace Zero
                 AutomationProperties.GetName(list.Children[1])=="实时汉化","OCR prioritizes extraction and keeps the translation alias");
             input.Text = "DuPLiCate 磁盘";
             Check(list.Children.Count == 1, "case insensitive alias and multiple terms");
+            input.Text="地图";
+            Check(list.Children.Count>=2 && AutomationProperties.GetName(list.Children[0])=="地图与路线" &&
+                AutomationProperties.GetName(list.Children[1])=="空间地图","geographic map leads, disk map remains accessible");
+            Capture(desk,"finder-maps",960,600);
+            input.Text="空间地图";
+            Check(list.Children.Count==1 && AutomationProperties.GetName(list.Children[0])=="空间地图","disk map stays unambiguous");
+            input.Text="官网";
+            Check(list.Children.Count>0 && AutomationProperties.GetName(list.Children[0])=="官网收藏","official sites stand apart from text extraction");
+            foreach(var term in new[]{"国外网站","国内网站","常用网址","网站导航"})
+            {
+                input.Text=term;
+                Check(list.Children.Count>0 && AutomationProperties.GetName(list.Children[0])=="官网收藏",
+                    "quick switch leads to official sites for "+term);
+            }
+            input.Text="网址";
+            Check(list.Children.Count>=2 && AutomationProperties.GetName(list.Children[0])=="官网收藏" &&
+                AutomationProperties.GetName(list.Children[1])=="提取链接","direct website keyword takes priority over extraction");
+            input.Text="提取网址";
+            Check(list.Children.Count==1 && AutomationProperties.GetName(list.Children[0])=="提取链接","explicit extraction stays on the text tool");
+            foreach(var item in new[]{"快速启动","一键工作模式","游戏助手","窗口管理","龙娘悬浮球","桌面便签","剪贴板历史",
+                "二维码","截图增强","PDF 工具","文件中转站","下载整理","局域网互传"})
+            {
+                input.Text=item;
+                Check(list.Children.Count>0 && AutomationProperties.GetName(list.Children[0])==item,"direct command for "+item);
+            }
             input.Text = "启动";
             desk.Handle(Key.Enter, ModifierKeys.None);
             Check(desk.Current.ToolKey == "Startup" && !input.IsVisible, "Chinese search directly opens startup manager");
             desk.OpenSheet(true);
+            foreach(var words in new[]{"游戏存档|游戏助手","快捷启动|快速启动","浏览器书签|官网收藏","网址管理|官网收藏",
+                "文件传输|局域网互传","长截屏|截图增强","悬浮球|龙娘悬浮球","屏幕截图|选区截图","地图|地图与路线"})
+            {
+                var pair=words.Split('|');
+                input.Text=pair[0];
+                Check(list.Children.Count>0 && AutomationProperties.GetName(list.Children[0])==pair[1],"common search term "+pair[0]);
+            }
+            input.Clear();
             desk.Handle(Key.Up, ModifierKeys.None);
             desk.Handle(Key.Enter, ModifierKeys.None);
             Check(desk.Part<ScrollViewer>("HelpPane").IsVisible, "search wraps to last item");

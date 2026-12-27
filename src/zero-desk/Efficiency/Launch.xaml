@@ -1,0 +1,77 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.RowDefinitions>
+    <RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <Grid.Resources>
+    <Style x:Key="Row" TargetType="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Grid>
+              <Border x:Name="Face" Background="Transparent" CornerRadius="5" BorderBrush="Transparent" BorderThickness="1" Padding="14,9">
+                <ContentPresenter/>
+              </Border>
+              <Border Margin="49,0,15,0" VerticalAlignment="Bottom" Height="1" Background="{DynamicResource RowRule}"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource RowOver}"/></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource RowActive}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource FocusLine}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Grid.Resources>
+  <DockPanel Margin="0,0,0,12">
+    <Button x:Name="AddFolder" DockPanel.Dock="Right" Content="添加文件夹" Margin="7,0,0,0" Padding="12,6"/>
+    <Button x:Name="AddFile" DockPanel.Dock="Right" Content="添加程序或文件" Padding="12,6" ToolTip="选择要保存的本机程序、快捷方式或文件"/>
+    <ComboBox x:Name="Scope" Width="117" Margin="10,0,12,0" DockPanel.Dock="Right" AutomationProperties.Name="筛选来源"/>
+    <Grid>
+      <TextBox x:Name="Query" Style="{DynamicResource SearchBox}" Padding="36,5,48,5" Height="37" MaxLength="200" AutomationProperties.Name="搜索启动项目"/>
+      <Path Data="M14,8 A6,6 0 1 1 2,8 A6,6 0 1 1 14,8 M12,12 L17,17" Stroke="{DynamicResource Quiet}" StrokeThickness="1.5"
+            StrokeEndLineCap="Round" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="11,0,0,0" IsHitTestVisible="False"/>
+      <TextBlock x:Name="Hint" Style="{DynamicResource Note}" Margin="36,0,9,0" Text="搜索应用、文件、工具或网址" IsHitTestVisible="False"/>
+      <Button x:Name="Clear" Content="清空" Style="{DynamicResource Plain}" Visibility="Collapsed" HorizontalAlignment="Right"/>
+    </Grid>
+  </DockPanel>
+  <Border Grid.Row="1" Background="{DynamicResource SettingsSurface}" CornerRadius="7" BorderThickness="1" BorderBrush="{DynamicResource SettingsBorder}">
+    <Grid>
+      <ListBox x:Name="Results" ItemContainerStyle="{StaticResource Row}" Background="Transparent" BorderThickness="0" Padding="1"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
+               VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel" AutomationProperties.Name="启动项目列表">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Grid ToolTip="{Binding Detail}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <Path Data="{Binding Icon}" Stroke="{DynamicResource Secondary}" Width="19" Height="19" Stretch="Uniform"
+                    HorizontalAlignment="Left" VerticalAlignment="Center" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+              <StackPanel Grid.Column="1" Margin="0,0,13,0">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Detail}" Style="{DynamicResource Note}" Margin="0,3,0,0"/>
+              </StackPanel>
+              <TextBlock Grid.Column="2" Text="{Binding Source}" Style="{DynamicResource Note}" Margin="8,0,6,0"/>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <StackPanel x:Name="Empty" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock x:Name="EmptyTitle" Style="{DynamicResource H2}" HorizontalAlignment="Center"/>
+        <TextBlock x:Name="EmptyHint" Style="{DynamicResource Note}" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+      </StackPanel>
+    </Grid>
+  </Border>
+  <DockPanel Grid.Row="2" Margin="0,12,0,0">
+    <Button x:Name="Open" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Content="打开所选" MinWidth="99" Margin="10,0,0,0" AutomationProperties.AcceleratorKey="Enter"/>
+    <Button x:Name="Remove" DockPanel.Dock="Right" Style="{DynamicResource Plain}" Content="移除" ToolTip="仅从快速启动移除，不删除原文件"/>
+    <Button x:Name="LoadMenu" DockPanel.Dock="Left" Content="载入开始菜单" Padding="12,6" ToolTip="本次运行内查找开始菜单的 .lnk 快捷方式，最多 2,000 个"/>
+    <Button x:Name="AddSite" DockPanel.Dock="Left" Content="管理网址" Style="{DynamicResource Plain}" Margin="4,0,10,0" ToolTip="打开官网收藏，添加或修改个人网址"/>
+    <CheckBox x:Name="Hotkey" Content="全局快捷键   Ctrl + Alt + Space" ToolTip="临时启用全局快捷键，随工具箱退出自动注销" AutomationProperties.Name="启用全局快捷键 Ctrl + Alt + Space"/>
+  </DockPanel>
+  <DockPanel Grid.Row="3" Margin="1,10,1,0">
+    <TextBlock x:Name="Count" DockPanel.Dock="Right" Style="{DynamicResource Note}" Margin="12,0,0,0"/>
+    <TextBlock x:Name="Status" Style="{DynamicResource Note}"/>
+  </DockPanel>
+</Grid>

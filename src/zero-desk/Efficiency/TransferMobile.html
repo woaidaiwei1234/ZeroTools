@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>零的工具箱 · 局域网互传</title>
+<style>
+:root{color-scheme:light dark;--base:#f4f3f8;--panel:#fff;--line:#dedce8;--ink:#201e29;--muted:#64616e;--purple:#674cb1;--pale:#f0eafa;--warn:#9a361e}
+@media(prefers-color-scheme:dark){:root{--base:#1d1c20;--panel:#29282e;--line:#45424e;--ink:#f7f5ff;--muted:#c0bdca;--purple:#c9b9ff;--pale:#39314d;--warn:#ffbb9e}}
+*{box-sizing:border-box}
+body{font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;background:var(--base);color:var(--ink);margin:0}
+main{padding:34px 20px 32px;max-width:510px;margin:auto}
+header{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;color:var(--purple)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:28px;letter-spacing:-.6px;margin:18px 0 2px}
+h2{font-size:18px;margin:0;display:flex;gap:10px;align-items:center}
+p{margin:8px 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+section{border-radius:15px;background:var(--panel);border:1px solid var(--line);padding:18px 19px;margin:14px 0}
+section svg{stroke:var(--purple)}
+button,label,a{display:block;cursor:pointer;border:0;border-radius:9px;padding:12px 10px;text-decoration:none;width:100%;text-align:center;font-family:inherit;font-weight:600;font-size:15px;line-height:1.45}
+button,a{background:#674cb1;color:white;margin-top:11px}
+button:disabled{opacity:.56;cursor:default}
+label{background:var(--pale);color:var(--purple);overflow-wrap:anywhere;margin-top:14px}
+input{position:absolute;overflow:hidden;width:1px;height:1px;opacity:.01}
+input:focus+label,button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+[hidden]{display:none!important}
+#status{color:var(--purple);min-height:24px;font-size:15px;margin:14px 0;font-weight:500}
+#status.bad{color:var(--warn)}
+#desktop{color:var(--ink);margin-top:12px}
+footer{margin-top:18px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg>ZeroTools</header>
+<h1>局域网互传</h1>
+<p>保持手机和电脑连接同一个可信网络。</p>
+<p id="status" role="status">正在连接电脑…</p>
+<section>
+<h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5"/></svg>发给电脑</h2>
+<p>每次选择一个文件，最多 128 MiB。</p>
+<input type="file" id="pick" disabled><label for="pick" id="filename">选择文件</label>
+<button id="send" disabled>上传到电脑</button>
+</section>
+<section>
+<h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 15v5h16v-5"/></svg>从电脑接收</h2>
+<p id="desktop">电脑没有分享文件。</p>
+<button id="get" hidden>下载文件</button>
+<a id="save" hidden>保存到本机</a>
+</section>
+<footer>本次传输使用明文 HTTP。请勿转发链接或传输敏感文件。停止互传后链接失效。</footer>
+</main>
+<script>
+(function(){
+  "use strict";
+  var key=location.hash.slice(1),file,download,expected,blobUrl;
+  var byId=function(id){return document.getElementById(id)};
+  var hint=byId("status"),pick=byId("pick"),send=byId("send"),get=byId("get"),save=byId("save");
+  var size=function(bytes){return bytes<1024 ? bytes+" B" : bytes<1048576 ? (bytes/1024).toFixed(1)+" KiB" : (bytes/1048576).toFixed(1)+" MiB"};
+  function tell(message,bad){hint.textContent=message;hint.className=bad?"bad":""}
+  function fail(error){
+    var messages={400:"这个文件名不受支持，请换个名称。",403:"链接已失效，请重新扫码。",
+      409:"请先在电脑上处理待收文件，或检查分享内容是否变化。",413:"单个文件或本次传输总量超过上限。",
+      507:"电脑暂时无法接收，请检查接收目录权限和可用空间。"};
+    tell(messages[error.status]||"无法连接，请检查网络和电脑上的会话。",true)
+  }
+  if(!/^[A-Za-z0-9_-]{32}$/.test(key)){tell("缺少有效口令，请扫描电脑上的二维码。",true);return}
+  try{history.replaceState(null,"",location.pathname)}catch(ignore){}
+  function call(path,data){
+    var headers={"X-Zero-Key":key};
+    if(data)headers["X-Zero-File"]=encodeURIComponent(data.name);
+    return fetch(path,{method:data?"POST":"GET",headers:headers,body:data||undefined,credentials:"omit",
+      redirect:"error",cache:"no-store",mode:"same-origin"}).then(function(r){if(!r.ok)throw r;return r})
+  }
+  call("/item").then(function(r){return r.json()}).then(function(info){
+    pick.disabled=false;tell("已连接，请在电脑上确认收件。");
+    if(info.name){download=info.name;expected=info.bytes;byId("desktop").textContent=info.name+" · "+size(info.bytes);get.hidden=false}
+  }).catch(fail);
+  pick.onchange=function(){
+    file=pick.files[0];
+    byId("filename").textContent=file?file.name+" · "+size(file.size):"选择文件";
+    send.disabled=!file||file.size>134217728;
+    if(file)tell(send.disabled?"文件超过 128 MiB，请重新选择。":"文件已选好，点击上传后才会发送。",send.disabled)
+  };
+  send.onclick=function(){
+    if(!file||send.disabled)return;
+    send.disabled=pick.disabled=true;tell("正在上传，请保持页面打开。");
+    call("/upload",file).then(function(){
+      file=null;pick.value="";byId("filename").textContent="选择文件";
+      tell("已送达，请在电脑上点击「确认保存」。")
+    }).catch(fail).then(function(){pick.disabled=false;send.disabled=!file})
+  };
+  get.onclick=function(){
+    get.disabled=true;tell("正在接收文件…");
+    call("/download").then(function(r){return r.blob()}).then(function(blob){
+      if(blob.size!==expected)throw new Error("incomplete");
+      if(blobUrl)URL.revokeObjectURL(blobUrl);
+      blobUrl=URL.createObjectURL(blob);save.href=blobUrl;save.download=download;save.hidden=false;get.hidden=true;
+      tell("已接收。请点击保存，并核对文件来源。")
+    }).catch(function(error){get.disabled=false;fail(error)})
+  };
+  window.addEventListener("pagehide",function(){if(blobUrl)URL.revokeObjectURL(blobUrl)})
+})();
+</script>
+</body>
+</html>

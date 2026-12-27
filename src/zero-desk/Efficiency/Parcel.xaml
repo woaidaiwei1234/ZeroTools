@@ -1,0 +1,47 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid x:Name="Inputs">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,12">
+      <Button x:Name="Add" DockPanel.Dock="Right" Margin="9,0,0,0" AutomationProperties.Name="添加文件">
+        <StackPanel Orientation="Horizontal">
+          <Path Data="M2,8 H14 M8,2 V14" StrokeThickness="1.6" Stroke="{DynamicResource Violet}" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/>
+          <TextBlock Text="添加文件" Margin="9,0,0,0"/>
+        </StackPanel>
+      </Button>
+      <Button x:Name="Clear" DockPanel.Dock="Right" Style="{DynamicResource Plain}" Content="清空清单" ToolTip="移除所有记录，保留磁盘文件"/>
+      <Button x:Name="Remove" DockPanel.Dock="Right" Style="{DynamicResource Plain}" Content="移除选中" ToolTip="按 Ctrl 或 Shift 选择多项，移除时保留磁盘文件"/>
+      <TextBlock x:Name="Count" Style="{DynamicResource H2}" DockPanel.Dock="Left"/>
+      <TextBlock x:Name="Size" Style="{DynamicResource Note}" Margin="14,0,0,0"/>
+    </DockPanel>
+    <Border Grid.Row="1" x:Name="DropArea" Style="{DynamicResource Card}" Padding="1">
+      <Grid>
+        <DataGrid x:Name="Table" SelectionMode="Extended" AutomationProperties.Name="文件中转清单" Margin="3"/>
+        <StackPanel x:Name="Empty" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,34,0,0">
+          <Path Data="M2,12 L7,4 H13 M23,4 H29 L34,12 V26 Q34,29 31,29 H5 Q2,29 2,26 Z M2,16 H11 L14,21 H22 L25,16 H34 M18,0 V13 M13,8 L18,13 23,8"
+                HorizontalAlignment="Center" Stroke="{DynamicResource Violet}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+          <TextBlock Text="把文件拖到这里" Style="{DynamicResource H2}" HorizontalAlignment="Center" Margin="0,12,0,5"/>
+          <TextBlock Text="可分多次添加，自动忽略重复路径" Style="{DynamicResource Note}"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="2" Margin="0,13,0,0">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <DockPanel>
+        <TextBlock Text="输出目录" Foreground="{DynamicResource Secondary}" VerticalAlignment="Center" Margin="1,0,14,0"/>
+        <Button x:Name="Browse" DockPanel.Dock="Right" Content="选择目录" Margin="10,0,0,0"/>
+        <TextBox x:Name="Destination" MaxLength="260" AutomationProperties.Name="输出目录"/>
+      </DockPanel>
+      <DockPanel Grid.Row="1" Margin="0,11,0,0">
+        <Button x:Name="CopyFiles" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Content="复制" MinWidth="90" Margin="10,0,0,0"/>
+        <Button x:Name="MoveFiles" DockPanel.Dock="Right" Content="移动…" MinWidth="80" Margin="10,0,0,0" ToolTip="确认后同盘移动，跨盘请用复制"/>
+        <Button x:Name="Zip" DockPanel.Dock="Right" Content="打包 ZIP" Margin="10,0,0,0" ToolTip="按文件名打包，重名时保留第一项"/>
+        <TextBlock Text="处理整张清单，重名跳过。移动仅限同盘，跨盘请用复制。" Style="{DynamicResource Note}" TextWrapping="Wrap" Margin="1,0,0,0"/>
+      </DockPanel>
+    </Grid>
+  </Grid>
+  <DockPanel Grid.Row="1" Margin="1,10,0,0">
+    <Button x:Name="Stop" DockPanel.Dock="Right" Content="停止" Visibility="Collapsed" MinHeight="28" Padding="12,3" Margin="8,0,0,0"/>
+    <TextBlock x:Name="Status" Style="{DynamicResource Note}"/>
+  </DockPanel>
+</Grid>

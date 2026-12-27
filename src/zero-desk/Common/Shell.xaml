@@ -26,6 +26,14 @@
         <DockPanel>
           <Path Data="M9,1 L16,4 V9 Q16,14 9,17 Q2,14 2,9 V4 Z M6,9 L8,11 12,7" VerticalAlignment="Center" Margin="0,0,10,0" Stroke="{DynamicResource Quiet}" StrokeLineJoin="Round" StrokeThickness="1.45"/>
           <StackPanel VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Margin="-4,0,0,0">
+              <Button x:Name="ClipActive" Visibility="Collapsed" Content="剪贴板记录中" Foreground="{DynamicResource Violet}"
+                      Style="{DynamicResource Plain}" Padding="4,1" FontSize="12" MinHeight="20"
+                      ToolTip="查看剪贴板历史，可关闭记录并清空"/>
+              <Button x:Name="LanActive" Visibility="Collapsed" Content="互传中" Foreground="{DynamicResource Violet}"
+                      Style="{DynamicResource Plain}" Padding="4,1" FontSize="12" MinHeight="20"
+                      ToolTip="查看局域网互传，可停止本次连接"/>
+            </StackPanel>
             <TextBlock x:Name="SideTip" Text="本机运行" FontSize="13" Foreground="{DynamicResource Quiet}"/>
             <TextBlock x:Name="SideNote" Visibility="Collapsed" Margin="0,4,0,0" Foreground="{DynamicResource Quiet}" FontSize="12"/>
           </StackPanel>

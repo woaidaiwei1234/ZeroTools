@@ -1,0 +1,94 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.Resources>
+    <Style x:Key="Box" TargetType="Border" BasedOn="{StaticResource Card}">
+      <Setter Property="Background" Value="{DynamicResource SettingsSurface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsBorder}"/>
+      <Setter Property="Padding" Value="19,15"/>
+    </Style>
+    <Style x:Key="Label" TargetType="TextBlock">
+      <Setter Property="Margin" Value="0,15,0,6"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+  </Grid.Resources>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,13">
+    <Button x:Name="Begin" DockPanel.Dock="Right" Content="开始互传" MinWidth="105" Style="{DynamicResource Primary}" IsEnabled="False"/>
+    <Button x:Name="Stop" DockPanel.Dock="Right" Content="停止互传" MinWidth="105" Visibility="Collapsed" Foreground="{DynamicResource Danger}"/>
+    <TextBlock x:Name="Timer" DockPanel.Dock="Right" Foreground="{DynamicResource Violet}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="15,0"/>
+    <TextBlock x:Name="Heading" Style="{DynamicResource H2}" Text="与手机互传文件"/>
+  </DockPanel>
+  <Grid Grid.Row="1">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="1.46*" MinWidth="434"/><ColumnDefinition Width="1*" MinWidth="295"/></Grid.ColumnDefinitions>
+    <Border Style="{StaticResource Box}" Margin="0,0,14,0">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <Grid Margin="0,0,4,2">
+          <StackPanel x:Name="Setup">
+            <TextBlock Style="{StaticResource Label}" Text="本机地址" Margin="0,0,0,6"/>
+            <DockPanel>
+              <Button x:Name="Refresh" DockPanel.Dock="Right" Margin="9,0,0,0" Content="获取地址"/>
+              <Grid>
+                <ComboBox x:Name="Network" AutomationProperties.Name="本机局域网地址"/>
+                <TextBlock x:Name="NetworkHint" Style="{DynamicResource Note}" Text="点击右侧获取私网 IPv4" IsHitTestVisible="False" Margin="11,0,28,0"/>
+              </Grid>
+            </DockPanel>
+            <TextBlock Style="{StaticResource Label}" Text="电脑接收目录"/>
+            <DockPanel>
+              <Button x:Name="Browse" DockPanel.Dock="Right" Content="选择目录" Margin="9,0,0,0"/>
+              <Grid>
+                <TextBox x:Name="Folder" AutomationProperties.Name="电脑接收目录" MaxLength="240"/>
+                <TextBlock x:Name="FolderHint" Text="收到文件后，确认才会保存" Style="{DynamicResource Note}" IsHitTestVisible="False" Margin="11,0,9,0"/>
+              </Grid>
+            </DockPanel>
+            <TextBlock Style="{StaticResource Label}" Text="给手机下载的文件（可选）"/>
+            <DockPanel>
+              <Button x:Name="Share" DockPanel.Dock="Right" Content="选择文件" Margin="9,0,0,0"/>
+              <Button x:Name="Unshare" DockPanel.Dock="Right" Style="{DynamicResource Plain}" Content="移除" Visibility="Collapsed"/>
+              <TextBlock x:Name="Shared" Style="{DynamicResource Note}" Text="当前不分享任何文件"/>
+            </DockPanel>
+            <Border Background="{DynamicResource WarnBg}" CornerRadius="5" Margin="0,16,0,0" Padding="12,10">
+              <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="21" Text="仅用于可信网络。明文 HTTP 没有加密，拿到链接的人可以收发文件。请勿传输敏感资料。"/>
+            </Border>
+          </StackPanel>
+          <StackPanel x:Name="Receiving" Visibility="Collapsed">
+            <TextBlock x:Name="ReceiveTitle" Style="{DynamicResource H2}" Text="等待手机发送文件"/>
+            <TextBlock x:Name="ReceiveInfo" Margin="0,7,0,11" Style="{DynamicResource Note}" TextWrapping="Wrap" Text="手机上传后，在这里确认保存。"/>
+            <StackPanel x:Name="Offer" Visibility="Collapsed">
+              <TextBox x:Name="FileName" MaxLength="170" AutomationProperties.Name="确认接收文件名"/>
+              <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <Button x:Name="Accept" Style="{DynamicResource Primary}" IsEnabled="False" Content="确认保存"/>
+                <Button x:Name="Decline" Margin="9,0,0,0" Content="拒收"/>
+              </StackPanel>
+            </StackPanel>
+            <Border Background="{DynamicResource RowRule}" Height="1" Margin="0,18,0,4"/>
+            <TextBlock Style="{StaticResource Label}" Text="接收目录"/>
+            <TextBlock x:Name="ReceivingFolder" Style="{DynamicResource Note}"/>
+            <TextBlock Style="{StaticResource Label}" Text="电脑正在分享"/>
+            <TextBlock x:Name="SharingFile" Style="{DynamicResource Note}"/>
+            <TextBlock Text="停止或超时后，未确认的文件会被清除。" Style="{DynamicResource Note}" Margin="0,16,0,0"/>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+    </Border>
+    <Border Grid.Column="1" Style="{StaticResource Box}">
+      <Grid>
+        <StackPanel x:Name="Intro" VerticalAlignment="Center" MaxWidth="325">
+          <Viewbox Width="120" Height="86" Margin="0,0,0,20">
+            <Path Data="M4,8 H67 V50 H4 Z M35,50 V58 M18,58 H53 M85,3 H112 V62 H85 Z M95,55 H102 M56,24 H96 M89,17 L96,24 89,31 M96,39 H56 M63,32 L56,39 63,46"
+                  Stroke="{DynamicResource Violet}" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeThickness="2.6"/>
+          </Viewbox>
+          <TextBlock Style="{DynamicResource H2}" Text="同一网络，扫码收发" HorizontalAlignment="Center"/>
+          <TextBlock Style="{DynamicResource Note}" Text="选择私网地址和接收目录，再开始互传。手机扫码打开网页，无需安装应用。" TextWrapping="Wrap" LineHeight="22" Margin="2,14,2,0"/>
+          <TextBlock Style="{DynamicResource Note}" Text="每次 10 分钟。单个文件最多 128 MiB，收发合计最多 512 MiB。" TextWrapping="Wrap" LineHeight="22" Margin="2,9,2,0"/>
+        </StackPanel>
+        <Grid x:Name="Scan" Visibility="Collapsed">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock x:Name="ScanLabel" Style="{DynamicResource H2}" Text="用手机浏览器扫码" HorizontalAlignment="Center"/>
+          <Image x:Name="Code" Grid.Row="1" Stretch="Uniform" MaxHeight="294" MaxWidth="294" Margin="0,12" RenderOptions.BitmapScalingMode="NearestNeighbor" AutomationProperties.Name="本次互传的临时二维码"/>
+          <TextBox x:Name="Link" Grid.Row="2" IsReadOnly="True" IsUndoEnabled="False" TextWrapping="Wrap" FontSize="12" Padding="8,6" AutomationProperties.Name="含临时口令的本次链接"/>
+          <TextBlock Grid.Row="3" Style="{DynamicResource Note}" Text="明文 HTTP。请勿转发链接或二维码。" HorizontalAlignment="Center" Margin="0,11,0,0" TextWrapping="Wrap"/>
+        </Grid>
+      </Grid>
+    </Border>
+  </Grid>
+  <TextBlock x:Name="Status" Grid.Row="2" Style="{DynamicResource Note}" Margin="1,10,1,0" Text="默认关闭。仅在本次互传期间监听所选地址，不会修改防火墙设置。"/>
+</Grid>

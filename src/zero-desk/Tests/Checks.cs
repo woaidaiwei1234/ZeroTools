@@ -90,6 +90,7 @@ namespace Zero
                 RunSweep(desk);
                 RunFind(desk);
                 RunEfficiency(desk);
+                CheckDesktop(desk);
                 RunLens(desk);
 #if SUITE || SPACE
                 RunSpace(desk);

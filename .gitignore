@@ -10,6 +10,7 @@
 *.pdb
 *.exe
 *.dll
+!/vendor/DeskKit/*.dll
 *.zip
 !/vendor/ZeroLens/english-ocr-x64.zip
 ZeroLens.local.ini

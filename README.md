@@ -1,15 +1,15 @@
 <div align="center">
 
-# ZeroTools 2.1.0 · 零的工具箱
+# ZeroTools 2.2.0 · 零的工具箱
 
 **九个常用工具入口，一个 Windows 便携程序。**<br>
-按 Ctrl + 9 打开效率中心，截图提字、核对文件、整理文字。原有八个工具仍可独立运行。
+按 Ctrl + 9 打开效率中心，使用 26 项工具。按 Ctrl + K 搜「官网」「地图」「长截图」或「游戏存档」。
 
-[下载 Windows x64 便携版](https://github.com/woaidaiwei1234/ZeroTools/releases/download/v2.1.0/ZeroTools-2.1.0-win-x64.zip) · [更新说明与校验值](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v2.1.0) · [界面预览](docs/GALLERY.md) · [English](README.en.md) · [设计参考](docs/REFERENCES.md) · [MIT](LICENSE)
+[下载 Windows x64 便携版](https://github.com/woaidaiwei1234/ZeroTools/releases/download/v2.2.0/ZeroTools-2.2.0-win-x64.zip) · [更新说明与校验值](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v2.2.0) · [界面预览](docs/GALLERY.md) · [English](README.en.md) · [设计参考](docs/REFERENCES.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/efficiency-night.png">
-  <img src="docs/media/efficiency.png" width="980" alt="零的工具箱 2.1.0 效率中心，按屏幕、文件和文字分组">
+  <img src="docs/media/efficiency.png" width="980" alt="零的工具箱 2.2.0 效率中心，七组工具与快速启动示例">
 </picture>
 
 </div>
@@ -18,17 +18,32 @@
 
 解压到新的可写目录，双击 `ZeroTools.exe`。按 **Ctrl + 9** 打开效率中心，或按 **Ctrl + K** 搜索「提字」「校验」或「去重」后回车。前八个工具另有独立程序，放在 `Standalone` 文件夹中。原有快捷键不变。
 
-从 2.0.1 升级时，请保留旧目录中的 `LensData` 和 `ZeroLens.local.ini`（如有）。确认新版可用后，再按需迁移自定义词条和本机配置。图片处理已整合到「格式转换」。如需窗口分屏、专注时钟或原版文本整理，可继续使用 [1.1.0 便携版](https://github.com/woaidaiwei1234/ZeroTools/releases/tag/v1.1.0)。
+升级时请保留旧目录中的 `LensData` 和 `ZeroLens.local.ini`（如有）。确认新版可用后，再按需迁移自定义词条和本机配置。窗口分屏可以在「窗口管理」里找到，图片处理在「格式转换」里。
 
 ## 效率中心
 
+**7 组，26 项工具**。按 `Ctrl + F` 查找，按方向键浏览，回车打开，按 `Esc` 返回总览。详见[效率中心指南](docs/EFFICIENCY.md)和[桌面工具指南](docs/DESKTOP.md)。
+
 | 分类 | 工具 | 可以这样用 |
 | --- | --- | --- |
-| [屏幕](docs/media/efficiency-ocr.png) | 选区截图、贴图置顶、屏幕取色、英文 OCR 提字 | 框选一次，在同一张图上提取英文、读取颜色，或贴在其他窗口旁边。 |
-| [文件](docs/media/efficiency-diff.png) | 双目录对比、文件校验、文本差异对照 | 按相对路径对比两个文件夹，选中一对不同的文本文件，点「对照文本」逐行查看。 |
-| [文字](docs/media/efficiency-words.png) | 去重排序、清理空白、提取链接、字数统计 | 同一份原文可切换处理方式。点「用作原文」继续处理，按 Ctrl + Z 撤销。 |
+| [桌面](docs/media/launch-work.png) | 快速启动、一键工作模式、窗口管理、游戏助手、龙娘悬浮球 | 把项目文件夹、编辑器和官网存成工作组，下次一键打开。 |
+| [日用](docs/media/desktop-notes-compact.png) | 桌面便签、剪贴板历史、二维码 | 把待办钉在桌面，设置倒计时。离线生成二维码或从图片识别。 |
+| [屏幕](docs/media/studio-editor.png) | 选区截图、截图增强、贴图置顶、屏幕取色、英文 OCR 提字 | 手动滚动分段截图，自动匹配重叠处，确认接缝后画箭头、打马赛克。 |
+| [文件](docs/media/studio-pdf-compact.png) | 双目录对比、文件校验、文本差异对照、PDF 工具 | 对照两份文本，核对 ZIP 的 SHA-256，或从 PDF 中按顺序提取指定页面。 |
+| [传送](docs/media/desktop-transfer-idle.png) | 文件中转站、下载整理、局域网互传 | 分批拖入文件再打包。整理下载前先预览，确认后移动，本次运行内可撤销。 |
+| [文字](docs/media/efficiency-words.png) | 去重排序、清理空白、提取链接、字数统计 | 点「用作原文」继续处理，按 Ctrl + Z 撤销。 |
+| [收藏](docs/FAVORITES.md) | 官网收藏、地图与路线 | 用别名查官网，预览并导入浏览器导出的书签，或用常用地点填写路线。 |
 
-这 11 项工具都在合辑内。按 `Ctrl + F` 搜索，按 `Esc` 返回总览。进入页面不会自动截图、读剪贴板或扫描文件夹。英文识别在本机完成，数字和标点请校对。鼠标带光晕时，勾选「移开指针后按回车」，固定位置后将指针移开，再按回车。详见[效率中心指南](docs/EFFICIENCY.md)。
+### 官网收藏与地图
+
+[内置目录](src/zero-desk/Efficiency/OfficialSites.tsv)收录 **640 个官网**，国外 350 个、国内 290 个，共 31 类。按 `Ctrl + L` 搜「油管」或「B站」。内置官网和个人收藏分开展示。压缩包内的 `OfficialSites.html` 和 `OfficialSites.csv` 可离线查阅。
+
+按 `Ctrl + K` 搜「地图」进入路线查询。百度支持地名，高德路线需要两端的高德坐标。无需密钥，不自动定位。点击打开后才交给默认浏览器。磁盘「空间地图」仍用 `Ctrl + 2`。[查看地图与书签用法](docs/FAVORITES.md)
+
+| 国外官网 | 收藏地点与路线 |
+| --- | --- |
+| [![官网收藏](docs/media/favorites-international.png)](docs/media/favorites-international.png) | [![地图与路线](docs/media/favorites-map-compact-night.png)](docs/media/favorites-map-compact-night.png) |
+
 
 ## 快捷键
 
@@ -42,7 +57,7 @@
 | `Ctrl + 6` | [批量改名](docs/media/names.png) | 自然排序或按修改时间重排编号，支持链式/互换两阶段安全中转与会话内撤销 |
 | `Ctrl + 7` | [系统速览](docs/media/pulse.png) | 实时 CPU/内存曲线与内存增长对比、磁盘余量、TCP/UDP 监听端口查询、拖入文件查锁定进程 |
 | `Ctrl + 8` | [实时汉化](docs/media/lens.png) | 直接在原窗口覆盖简体中文，支持离线 OCR、术语修正和可选的本机 Qwen3.6 35B |
-| `Ctrl + 9` | [效率中心](docs/EFFICIENCY.md) | 在合辑中按分类或关键词打开 11 个屏幕、文件和文字工具 |
+| `Ctrl + 9` | [效率中心](docs/EFFICIENCY.md) | 按分类或关键词打开合辑内的工具 |
 
 顶栏右侧附带一键 **防休眠开关（Awake）**、**窗口置顶**、**减少透明度** 与 **深浅外观切换**；按 `Ctrl + K` 可随时中英文关键词搜索所有工具与操作。
 
@@ -72,11 +87,16 @@
 
 ## 数据与安全边界
 
+- **本机资料**保存在当前用户的 `%LOCALAPPDATA%\ZeroTools\Favorites` 和 `%LOCALAPPDATA%\ZeroTools\Desktop`。网址、地点、便签、启动项、工作组和游戏档案使用明文文件，请勿记录口令或私密链接。
+- **剪贴板历史**默认关闭，开启后只在内存中记录新内容，关闭记录或退出即清空。**悬浮球**和全局启动器快捷键需要手动开启。最小化可继续使用，关闭主窗口后停止，无托盘常驻。
+- **局域网互传**按次开启，在可信局域网内使用明文 HTTP，会话有效期 10 分钟。持有临时链接的人可使用当前会话。请勿转发二维码或传输敏感文件。工具箱不修改防火墙。
+- **游戏存档**只备份选定目录。等游戏写入结束，再手动生成带时间的 ZIP。已有备份会保留。
+
 - **C盘清理**与**应用删除**、**启动管理**默认进入示例模式，不自动读取注册表或扫描磁盘。C 盘浏览器清理仅限缓存目录，不触碰书签、密码与登录态；默认跳过 24 小时内新文件并优先移入回收站。应用删除的残留扫描内置系统与大厂公共目录白名单，目录统一移入回收站。
 - **启动管理**通过 Windows 官方 `StartupApproved` 注册表值启停，与系统任务管理器完全同步，不删原配置。
 - **格式转换**始终在新建子目录输出副本，绝不覆盖源文件；音视频转码仅调用用户本机已有或手动指定的 `ffmpeg.exe`。
 - **批量改名**每批最多 300 个同目录普通文件，执行前锁定整批句柄，链式重排走两阶段安全中转，绝不覆盖外部同名文件。
-- **系统速览**仅做只读监控、端口枚举与 Restart Manager 文件占用排查，不自动结束进程。应用无需访问互联网，无遥测。
+- **系统速览**仅做只读监控、端口枚举与 Restart Manager 文件占用排查，不自动结束进程。没有遥测。打开网站和查地图时，浏览器按你的操作联网。
 
 ## 从源码构建
 
@@ -84,6 +104,7 @@
 
 ```powershell
 .\build.cmd quick     # 只生成合辑 ZeroTools.exe
+.\build.cmd local-preview  # 带本机预览标识，直接进入效率中心
 .\build.cmd           # 合辑与八个独立版
 .\build.cmd test      # 编译并执行全部单元测试与冒烟验证
 .\tools\package.ps1   # 重新构建、测试并生成 dist 便携包及 SHA-256 校验

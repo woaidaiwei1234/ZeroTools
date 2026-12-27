@@ -27,7 +27,8 @@ set "LENSDIR=%D%\Lens"
 set "LENSREF=/r:System.Web.Extensions.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:"%FX%\WPF\UIAutomationTypes.dll" /r:"%FX%\WPF\UIAutomationClient.dll""
 set "LENS=%LENSREF% /resource:%LENSDIR%\Lens.xaml,Lens /resource:%LENSDIR%\TermEditor.xaml,TermEditor /resource:%LENSDIR%\terms.tsv,terms /resource:%LENSDIR%\prompt.txt,prompt /resource:vendor\ZeroLens\english-ocr-x64.zip,EnglishOcr %LENSDIR%\*.cs %LENSDIR%\Core\*.cs"
 set "HUB=%D%\Efficiency"
-set "EFFICIENCY=/resource:%HUB%\Efficiency.xaml,Efficiency /resource:%HUB%\Words.xaml,Words /resource:%HUB%\Checksum.xaml,Checksum /resource:%HUB%\Folders.xaml,Folders /resource:%HUB%\Difference.xaml,Difference /resource:%HUB%\Screens.xaml,Screens %HUB%\*.cs"
+set "DESKVIEW=/resource:%HUB%\Launch.xaml,Launch /resource:%HUB%\LaunchWork.xaml,LaunchWork /resource:%HUB%\ManagedWindow.xaml,ManagedWindow /resource:%HUB%\DragonOrb.xaml,DragonOrb /resource:%HUB%\Notes.xaml,Notes /resource:%HUB%\Game.xaml,Game /resource:%HUB%\Parcel.xaml,Parcel /resource:%HUB%\Organizer.xaml,Organizer /resource:%HUB%\Qr.xaml,Qr /resource:%HUB%\Pdf.xaml,Pdf /resource:%HUB%\Studio.xaml,Studio /resource:%HUB%\ClipboardHistory.xaml,ClipboardHistory /resource:%HUB%\Transfer.xaml,Transfer"
+set "EFFICIENCY=@vendor\DeskKit\references.rsp %DESKVIEW% /resource:%HUB%\TransferMobile.html,TransferMobile /resource:%HUB%\Efficiency.xaml,Efficiency /resource:%HUB%\Words.xaml,Words /resource:%HUB%\Checksum.xaml,Checksum /resource:%HUB%\Folders.xaml,Folders /resource:%HUB%\Difference.xaml,Difference /resource:%HUB%\Screens.xaml,Screens /resource:%HUB%\Favorites.xaml,Favorites /resource:%HUB%\OfficialSites.tsv,OfficialSites %HUB%\*.cs"
 set "ALL=%SWEEP% %SPACE% %APPS% %STARTUP% %CONVERT% %NAMES% %PULSE% %LENS% %EFFICIENCY%"
 call :compile /target:exe /out:bin\MakeIcon.exe /resource:%D%\Common\Zero.png,Zero.png %D%\Common\Art.cs %D%\Tests\MakeIcon.cs || goto failed
 bin\MakeIcon.exe || goto failed

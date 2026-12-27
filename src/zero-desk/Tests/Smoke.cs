@@ -51,7 +51,99 @@ internal static class Smoke
         Demand(content!=null && content.IsVisible && !input.IsVisible,"open efficiency workspace "+term);
         return content;
     }
-    static async Task ExerciseEfficiency(Grid shell,FrameworkElement view)
+    static async Task ExerciseFavorites(Grid shell,FrameworkElement view,object page,string folder)
+    {
+        // Test the packaged XAML and event handlers without reading a user's library
+        // or starting a real browser. Only use this smoke run's unique test directory.
+        int visits=0;
+        string url=null;
+        Action<string> open=delegate(string address){ visits++;url=address; };
+        var context=page.GetType().GetField("Favorites",Any);
+        context.SetValue(page,Activator.CreateInstance(context.FieldType,Any,null,new object[]{folder,open},null));
+        var sites=await OpenEfficiency(shell,view,"网址");
+        var directory=(ListBox)sites.FindName("Entries");
+        int total=directory.Items.Count;
+        Demand(total>=500,"domestic and international websites in the suite");
+        Click(sites,"International");
+        ((ComboBox)sites.FindName("GroupFilter")).SelectedItem="视频直播";
+        ((TextBox)sites.FindName("Query")).Text="油管";
+        Demand(directory.Items.Count==1 && directory.Items[0].ToString().Contains("www.youtube.com/"),
+            "international official site by Chinese alias");
+        Click(sites,"Domestic");
+        Demand(directory.Items.Count==0,"domestic filter excludes overseas video sites");
+        Click(sites,"ResetFilters");
+        Demand(directory.Items.Count==total,"reset all directory filters");
+        Click(sites,"New");
+        ((TextBox)sites.FindName("NameField")).Text="示例站";
+        ((TextBox)sites.FindName("Address")).Text="example.org";
+        Click(sites,"Save");
+        Demand(((ListBox)sites.FindName("Entries")).Items.Count==1 &&
+            File.ReadAllText(Path.Combine(folder,"sites.tsv")).Contains("https://example.org/"),"save a personal website");
+        var maps=await OpenEfficiency(shell,view,"地图");
+        Click(maps,"New");
+        ((TextBox)maps.FindName("NameField")).Text="出发站";
+        ((TextBox)maps.FindName("Address")).Text="北京站";
+        ((TextBox)maps.FindName("Memo")).Text="本机备注";
+        Click(maps,"Save");
+        ((TextBox)maps.FindName("Query")).Text="备注";
+        Demand(((ListBox)maps.FindName("Entries")).Items.Count==1 &&
+            File.ReadAllText(Path.Combine(folder,"places.tsv")).Contains("本机备注"),"save and search a place");
+        ((TextBox)maps.FindName("From")).Text="北京站";
+        ((TextBox)maps.FindName("To")).Text="北京南站";
+        Demand(visits==0,"no implicit browser requests");
+        Click(maps,"Route");
+        Demand(visits==1 && Uri.UnescapeDataString(url).StartsWith(
+            "https://api.map.baidu.com/direction?origin=北京站&destination=北京南站&mode=driving&"),"named route");
+        ((ComboBox)maps.FindName("Provider")).SelectedIndex=1;
+        Demand(!((Button)maps.FindName("Route")).IsEnabled,"no text-only Amap routing");
+        ((TextBox)maps.FindName("Query")).Text="测试站 A+B & #2?/100% 西门";
+        Click(maps,"Lookup");
+        Demand(visits==2 && Uri.UnescapeDataString(url)==
+            "https://www.amap.com/search?query=测试站 A+B & #2?/100% 西门&src=ZeroTools&callnative=0","Amap reserved characters");
+    }
+    static async Task ExerciseDesktop(Grid shell,FrameworkElement view,object page,string folder)
+    {
+        page.GetType().GetField("DataRoot",Any).SetValue(page,folder);
+        var launch=await OpenEfficiency(shell,view,"快速启动");
+        ((TextBox)launch.FindName("Query")).Text="示例站";
+        Demand(((ListBox)launch.FindName("Results")).Items.Count==1 && ((CheckBox)launch.FindName("Hotkey")).IsChecked==false,
+            "the launcher searches the isolated personal library without a global registration");
+        var work=await OpenEfficiency(shell,view,"一键工作模式");
+        Demand(((ComboBox)work.FindName("Groups")).Items.Count==0,"empty work groups do not launch anything");
+        var windows=await OpenEfficiency(shell,view,"窗口管理");
+        Demand(((DataGrid)windows.FindName("Windows")).Items.Count==0,"window list waits for refresh");
+        var games=await OpenEfficiency(shell,view,"游戏助手");
+        Demand(games.FindName("Backup")!=null && !File.Exists(Path.Combine(folder,"games.json")),"game helper does not auto-scan or save");
+        var orb=await OpenEfficiency(shell,view,"龙娘悬浮球");
+        Demand(((Image)orb.FindName("Portrait")).Source!=null,"orb preview uses the embedded art");
+        var notes=await OpenEfficiency(shell,view,"桌面便签");
+        ((TextBox)notes.FindName("Body")).Text="行前准备 · 示例";
+        Click(notes,"Save");
+        Demand(((ListBox)notes.FindName("Rows")).Items.Count==1 && File.Exists(Path.Combine(folder,"notes.json")),
+            "shipping assembly saves a local note to the injected profile");
+        Click(notes,"ToggleDone");Click(notes,"Reload");
+        Demand(((ListBox)notes.FindName("Rows")).Items[0].ToString().Contains("已完成"),"note completion survives reloading");
+        var clipboard=await OpenEfficiency(shell,view,"剪贴板历史");
+        Demand(((ListBox)clipboard.FindName("Rows")).Items.Count==0 && ((Button)clipboard.FindName("Listen")).Content.ToString()=="开启记录",
+            "history starts disabled");
+        var qr=await OpenEfficiency(shell,view,"二维码");
+        ((TextBox)qr.FindName("Input")).Text="ZeroTools · 本机验证 + 🐉";
+        Click(qr,"Generate");
+        await Until(()=>((Image)qr.FindName("Code")).Source!=null,"embedded QR generation");
+        var studio=await OpenEfficiency(shell,view,"截图增强");
+        Demand(((Image)studio.FindName("Photo")).Source==null,"screenshot studio starts empty");
+        var pdf=await OpenEfficiency(shell,view,"PDF 工具");
+        Demand(!((Button)pdf.FindName("Export")).IsEnabled,"PDF export requires inputs");
+        var parcel=await OpenEfficiency(shell,view,"文件中转站");
+        Demand(((DataGrid)parcel.FindName("Table")).Items.Count==0,"new file shelf starts empty");
+        var organize=await OpenEfficiency(shell,view,"下载整理");
+        Demand(!((Button)organize.FindName("MoveFiles")).IsEnabled,"a move needs a preview");
+        var transfer=await OpenEfficiency(shell,view,"局域网互传");
+        Demand(!((Button)transfer.FindName("Begin")).IsEnabled && ((ComboBox)transfer.FindName("Network")).Items.Count==0 &&
+            ((Image)transfer.FindName("Code")).Source==null,"no network collection or session on entry");
+        Console.WriteLine("  Desktop workspaces: 13 via command palette, isolated profile, no hooks or sharing");
+    }
+    static async Task ExerciseEfficiency(Grid shell,FrameworkElement view,object page)
     {
         Demand(((Grid)view.FindName("Catalog")).IsVisible,"catalog is initially visible");
         var words=await OpenEfficiency(shell,view,"去重");
@@ -107,10 +199,14 @@ internal static class Smoke
             Click(diff,"Previous");
             Demand(changes.SelectedIndex==1 && ((TextBox)diff.FindName("LeftText")).SelectedText=="before",
                 "previous from an empty selection highlights the final change");
+            await ExerciseFavorites(shell,view,page,folder);
+            await ExerciseDesktop(shell,view,page,folder);
         }
         finally
         {
             File.Delete(file);File.Delete(other);
+            File.Delete(Path.Combine(folder,"sites.tsv"));File.Delete(Path.Combine(folder,"places.tsv"));
+            File.Delete(Path.Combine(folder,"notes.json"));
             Directory.Delete(a);Directory.Delete(b);Directory.Delete(folder);
         }
         var screen=await OpenEfficiency(shell,view,"ocr");
@@ -175,7 +271,7 @@ internal static class Smoke
             else if (keys[i]=="Efficiency")
             {
                 Demand(sampling==null || !sampling.IsEnabled,"monitor stays idle in the efficiency center");
-                await ExerciseEfficiency(shell,view);
+                await ExerciseEfficiency(shell,view,page);
             }
             else if (keys[i]=="Lens")
             {
@@ -249,6 +345,12 @@ internal static class Smoke
         var start=assembly.GetType("Zero.Program").GetMethod("Start",BindingFlags.Static|BindingFlags.NonPublic);
         var app=(Application)start.Invoke(null,null);
         var w=(Window)Activator.CreateInstance(assembly.GetType("Zero.Desk"),new object[]{false});
+        // Bind a fresh, nonexistent profile before Loaded can resume reminders.
+        foreach(var page in (IList)Field(w,"Pages"))
+        {
+            var data=page.GetType().GetField("DataRoot",Any);
+            if(data!=null)data.SetValue(page,Path.GetFullPath(Path.Combine("test-output","unused-"+Guid.NewGuid().ToString("N"))));
+        }
         w.WindowStartupLocation=WindowStartupLocation.Manual;
         w.Left=w.Top=-26000;
         w.ShowInTaskbar=w.ShowActivated=false;

@@ -28,7 +28,7 @@ namespace Zero
 {
     internal static class Program
     {
-        internal const string ReleaseVersion = "2.1.0";
+        internal const string ReleaseVersion = "2.2.0";
 
         [STAThread]
         static void Main()
@@ -55,6 +55,9 @@ namespace Zero
         }
         internal static Application Start()
         {
+#if SUITE
+            DesktopLibraries.Attach();
+#endif
             var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
             var flags = Environment.GetCommandLineArgs();
             Glass.Apply(flags.Contains("--dark"), SystemParameters.HighContrast || flags.Contains("--solid"));
@@ -166,6 +169,9 @@ namespace Zero
             };
             Deactivated += delegate { ShowMenuHints(false); };
             Loaded += delegate {
+#if SUITE
+                if(!Testing)Pages.OfType<EfficiencyPage>().Single().ResumeReminders();
+#endif
                 if (Current != null && !Testing) Current.SetActive(WindowState != WindowState.Minimized);
             };
             StateChanged += delegate {
@@ -297,12 +303,6 @@ namespace Zero
                 AutomationProperties.SetItemStatus(Menu[i],i==index ? "当前工具" : "");
             }
             if (!Testing && IsLoaded) Current.SetActive(WindowState != WindowState.Minimized);
-        }
-        internal void SideNote(string heading, string note)
-        {
-            Part<TextBlock>("SideTip").Text = heading;
-            Part<TextBlock>("SideNote").Text = note;
-            Part<TextBlock>("SideNote").Visibility=AwakeOn?Visibility.Visible:Visibility.Collapsed;
         }
         void BeforeClose(object sender, CancelEventArgs e)
         {

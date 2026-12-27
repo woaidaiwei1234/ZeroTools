@@ -1,0 +1,57 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid IsEnabled="{Binding Idle}">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <DockPanel Margin="0,2,0,16">
+      <Button x:Name="Open" Content="打开图片识别" DockPanel.Dock="Left"/>
+      <Button x:Name="Grab" Content="框选识别" DockPanel.Dock="Left" Margin="8,0,0,0" ToolTip="暂时隐藏工具箱，框选完整二维码。右键或 Esc 取消。"/>
+      <Button x:Name="Clear" Style="{DynamicResource Plain}" Content="清空" DockPanel.Dock="Right"/>
+      <StackPanel Orientation="Horizontal" Margin="17,0,0,0">
+        <Path Data="M3,3 L10,1 17,3 V9 Q17,15 10,19 Q3,15 3,9 Z M7,9 L9,11 13,7" Stroke="{DynamicResource Success}" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center"/>
+        <TextBlock Text="离线生成与识别" Style="{DynamicResource Note}" Margin="7,0,0,0"/>
+      </StackPanel>
+    </DockPanel>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*" MinWidth="350"/><ColumnDefinition Width="24"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <DockPanel Margin="1,0,0,12">
+          <TextBlock x:Name="Heading" Style="{DynamicResource H2}" DockPanel.Dock="Left"/>
+          <TextBlock x:Name="Bytes" Style="{DynamicResource Note}" HorizontalAlignment="Right" ToolTip="最多 2300 个 UTF-8 字节"/>
+        </DockPanel>
+        <Grid Grid.Row="1">
+          <TextBox x:Name="Input" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
+                   Padding="13,11" FontSize="15" IsUndoEnabled="False" AutomationProperties.Name="生成内容或二维码识别结果"/>
+          <TextBlock x:Name="Hint" Text="在这里输入文字或网址" Margin="14,12,14,0" Style="{DynamicResource Note}" VerticalAlignment="Top" IsHitTestVisible="False"/>
+        </Grid>
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+          <Button x:Name="Generate" Style="{DynamicResource Primary}" Content="生成二维码" DockPanel.Dock="Left" MinWidth="114"/>
+          <Button x:Name="Copy" Content="复制内容" DockPanel.Dock="Left" Margin="9,0,0,0"/>
+          <Button x:Name="OpenLink" Content="打开网页" HorizontalAlignment="Right" ToolTipService.ShowOnDisabled="True"/>
+        </DockPanel>
+      </Grid>
+      <Grid Grid.Column="2">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <TextBlock x:Name="PreviewTitle" Style="{DynamicResource H2}" Margin="0,0,0,12"/>
+        <Border x:Name="DropZone" Grid.Row="1" BorderThickness="1" CornerRadius="7" BorderBrush="{DynamicResource Hairline}" Background="{DynamicResource Field}" Padding="9">
+          <Grid>
+            <Image x:Name="Code" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" SnapsToDevicePixels="True" AutomationProperties.Name="二维码或识别原图"/>
+            <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center">
+              <Viewbox Width="76" Height="76">
+                <Canvas Width="80" Height="80">
+                  <Rectangle Width="80" Height="80" RadiusX="16" RadiusY="16" Fill="{DynamicResource Lilac}"/>
+                  <Path Data="M16,16 H34 V34 H16 Z M46,16 H64 V34 H46 Z M16,46 H34 V64 H16 Z M45,45 H53 V53 H64 M45,56 V64 H53 M62,60 V66"
+                        Stroke="{DynamicResource Violet}" StrokeThickness="4" StrokeLineJoin="Round"/>
+                  <Path Data="M22,25 H28 M52,25 H58 M22,55 H28" Stroke="{DynamicResource Plot}" StrokeThickness="6"/>
+                </Canvas>
+              </Viewbox>
+              <TextBlock Text="可拖入二维码图片" Style="{DynamicResource Note}" Margin="0,14,0,0" HorizontalAlignment="Center"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Button x:Name="Save" Grid.Row="2" Content="另存 PNG" Margin="0,12,0,0"/>
+      </Grid>
+    </Grid>
+  </Grid>
+  <TextBlock x:Name="Status" Grid.Row="1" Style="{DynamicResource Note}" Margin="2,12,0,1"/>
+</Grid>
